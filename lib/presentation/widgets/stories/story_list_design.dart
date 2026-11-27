@@ -140,7 +140,7 @@ class StoryGradientButton extends StatelessWidget {
     child: DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(height / 2),
-        gradient: const LinearGradient(colors: [Color(0xFFD97C84), storyPink]),
+        gradient: const LinearGradient(colors: [Color(0xFFB65360), Color(0xFFA84955)]),
         boxShadow: const [
           BoxShadow(
             color: Color(0x47BF5D67),
