@@ -1,0 +1,50 @@
+{
+  "schema_version": "yorisoi-voicevox-profiles-v1",
+  "profile_version": "yorisoi-voicevox-local-v1",
+  "settings": {
+    "speedScale": 1.0,
+    "pitchScale": 0.0,
+    "intonationScale": 1.0,
+    "volumeScale": 1.0,
+    "pauseLengthScale": 1.0,
+    "prePhonemeLength": 0.1,
+    "postPhonemeLength": 0.1,
+    "outputSamplingRate": 24000,
+    "outputStereo": false
+  },
+  "pets": {
+    "cat": {
+      "style_id": 3,
+      "speaker_uuid": "388f246b-8c41-4ac1-8e2d-5d79f3ff56d9",
+      "credit": "VOICEVOX:ずんだもん",
+      "speedScale": 1.0,
+      "local_generation_permitted": true,
+      "terms_url": "https://zunko.jp/con_ongen_kiyaku.html"
+    },
+    "rabbit": {
+      "style_id": 10,
+      "speaker_uuid": "3474ee95-c274-47f9-aa1a-8322163d96f1",
+      "credit": "VOICEVOX:雨晴はう",
+      "speedScale": 1.0,
+      "local_generation_permitted": true,
+      "terms_url": "https://amehau.com/rules/amehare-hau-rule"
+    },
+    "dog": {
+      "style_id": 51,
+      "speaker_uuid": "471e39d2-fb11-4c8c-8d89-4b322d2498e0",
+      "credit": "VOICEVOX:†聖騎士 紅桜†",
+      "speedScale": 0.85,
+      "local_generation_permitted": true,
+      "terms_url": "https://commons.nicovideo.jp/works/nc296132",
+      "terms_revision": "2026-10-25"
+    },
+    "dolphin": {
+      "style_id": 12,
+      "speaker_uuid": "e5020595-5c5d-4e87-b849-270a518d0dcf",
+      "credit": "VOICEVOX:白上虎太郎",
+      "speedScale": 1.0,
+      "local_generation_permitted": true,
+      "terms_url": "https://virvoxproject.wixsite.com/official/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84"
+    }
+  }
+}
