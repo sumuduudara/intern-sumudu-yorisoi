@@ -1,0 +1,110 @@
+{
+  "source": "User-approved fixed-base JavaScript controller, 2026-11-29",
+  "samples": [
+    {
+      "level": 0,
+      "n": 10,
+      "dt": 16,
+      "state": "closed",
+      "filtered": 0,
+      "openness": 0
+    },
+    {
+      "level": 0.35,
+      "n": 20,
+      "dt": 16,
+      "state": "halfOpen",
+      "filtered": 0.3497144042577247,
+      "openness": 0.41749007038409747
+    },
+    {
+      "level": 0.9,
+      "n": 25,
+      "dt": 16,
+      "state": "open",
+      "filtered": 0.8999241085675538,
+      "openness": 0.9994910046063055
+    },
+    {
+      "level": 0.5,
+      "n": 10,
+      "dt": 16,
+      "state": "open",
+      "filtered": 0.5675924994998178,
+      "openness": 0.9999792522259382
+    },
+    {
+      "level": 0.3,
+      "n": 20,
+      "dt": 16,
+      "state": "halfOpen",
+      "filtered": 0.30764391375440187,
+      "openness": 0.43246625430653723
+    },
+    {
+      "level": 0,
+      "n": 2,
+      "dt": 16,
+      "state": "halfOpen",
+      "filtered": 0.215591935715193,
+      "openness": 0.4265733614520311
+    },
+    {
+      "level": 0.8,
+      "n": 10,
+      "dt": 16,
+      "state": "open",
+      "filtered": 0.7833060909811748,
+      "openness": 0.883167964263431
+    },
+    {
+      "level": 0,
+      "n": 6,
+      "dt": 16,
+      "state": "closed",
+      "filtered": 0,
+      "openness": 0
+    },
+    {
+      "level": 1,
+      "n": 20,
+      "dt": 16,
+      "state": "open",
+      "filtered": 0.9991840121649278,
+      "openness": 0.9862102443485012
+    },
+    {
+      "level": 1,
+      "n": 1,
+      "audible": false,
+      "dt": 16,
+      "state": "closed",
+      "filtered": 0,
+      "openness": 0
+    },
+    {
+      "level": 0.6,
+      "n": 20,
+      "dt": 16,
+      "state": "halfOpen",
+      "filtered": 0.5995104072989568,
+      "openness": 0.41817741702628963
+    },
+    {
+      "level": 0.9,
+      "n": 20,
+      "dt": 16,
+      "state": "open",
+      "filtered": 0.8997548041477901,
+      "openness": 0.9981693269469063
+    },
+    {
+      "level": 0.4,
+      "n": 12,
+      "dt": 16,
+      "state": "open",
+      "filtered": 0.4591918730616995,
+      "openness": 0.9999606522432036
+    }
+  ]
+}

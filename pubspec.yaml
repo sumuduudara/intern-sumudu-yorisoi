@@ -17,6 +17,7 @@ dependencies:
   firebase_app_check: 0.5.1
   speech_to_text: 7.5.0
   cloud_firestore: ^7.1.0
+  just_audio: ^0.10.6
 
 dev_dependencies:
   flutter_test:
@@ -32,6 +33,11 @@ flutter:
     - assets/images/auth/
     - assets/images/pets/
     - assets/images/story_list/
+    - assets/audio/test/cat_test.wav
+    - assets/audio/test/dog_test.wav
+    - assets/audio/test/rabbit_test.wav
+    - assets/audio/test/dolphin_test.wav
+    - assets/audio/test/story_preview.json
   fonts:
     - family: Zen Maru Gothic
       fonts:

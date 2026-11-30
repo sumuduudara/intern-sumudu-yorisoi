@@ -8,9 +8,11 @@
 Text-to-Speech（第一候補）でMP3にする。アプリ利用者のセッション中には生成しない。
 OllamaはTTSに使用しない。Geminiによる原稿制作（Issue #10）と音声合成を分離する。
 
-今回追加するものは本仕様、[音声設定](story_tts_profiles.json)、ネットワークを持たない
-Python標準ライブラリの事前検証、ローカルテストのみ。SDK、生成APIクライアント、音声、
-player、Firestore書込、公開処理は追加しない。既存Flutter UI・認証・App Checkは変更しない。
+本仕様と[音声設定](story_tts_profiles.json)、offline検証に加え、Google REST生成CLI、
+MP3検査、最大24話のresumable batchとmock testsを実装する。CLIはdefault dry-run。
+実API・音声生成はまだ実施していない。player、Firestore書込、公開処理は追加しない。
+既存Flutter UI・認証・App Checkは変更しない。具体的な手順・要件別判定は
+[実行runbook](story_audio_generation_runbook.md)を参照する。
 
 ## 2. 現在の原稿と既存仕様
 
@@ -44,7 +46,7 @@ rootは`yorisoi-local-drafts-v1`、`drafts`内は`yorisoi-story-record-v2`。
 - 現在のSpark維持・課金禁止条件では、**実生成は保留**する。API有効化、billing link、
   Blaze変更、別project作成をこの作業では行わない。将来の費用承認なしに実行しない。
 - Firebase AI LogicのGeminiやFirebase App Check debug tokenはCloud TTSの認証方式ではない。
-  将来の制作用CLIはADC等のGoogle Cloud IAM認証を使用する。必要最小限のTTS利用権限と
+  制作用CLIはgcloud経由のADCによるGoogle Cloud IAM認証を使用する。必要最小限のTTS利用権限と
   quota project利用権限を管理者が確認する。サービスアカウント秘密鍵をrepo/Flutterへ入れない。
 - 利用者の入力、Auth UID、email、tokenを送らない。承認済み創作本文だけを送る。
   ログはID/revision・安全なerror code・hashまでとし、資格情報や本文を出さない。
@@ -83,7 +85,7 @@ Chirp等へ無断変更しない。声の種類でpitch/rateの対応が違う�
 5. profileを変えたら版を上げる。既存音声の上書きはしない。同じ原稿版で設定比較する場合は
    制作用保管先のconfiguration hash別directoryに分け、採用版を人が選ぶ。
 
-request構造（説明用、実行しない）：
+request構造（CLI実装と同じ形式。本文は説明用の置換値）：
 
 ```json
 {
@@ -117,21 +119,24 @@ APIの[入力上限](https://docs.cloud.google.com/text-to-speech/quotas)は5000
 - 最終assetをpubspec.yamlへ明示登録し、存在確認・MP3 decode/再生テストを行う。
   directory指定が任意の深さのsubdirectoryを自動登録すると仮定しない。
 
-## 7. 将来の制作パイプラインと承認gate
+## 7. 制作パイプラインと承認gate
 
 ```text
 既存draft → 人の全文・安全性・権利・読み確認
- → approved_text + human_approved=true（対象revision/hash一致）
+ → 別紙TTS制作authorization（対象revision/本文hash/config hash一致）
  → offline plan検証 → 費用・IAM・voice availability確認と人の実行許可
- → 制作用CLIで一話生成 → MP3検査・実測duration → audio in_review
- → 人の全編試聴 → ready → release review → metadata/asset同時配布
+ → 制作用CLIで一話生成 → MP3検査・実測duration → 未承認audio in_review
+ → 原稿の正式採用・人の全編試聴 → ready → release review → metadata/asset同時配布
 ```
 
 **現在のoffline validatorはdraft専用のplanning auditであり、approved_text入力を拒否する。**
-将来の実行CLIとは別物。`generation_allowed=false`を常に出力し、承認権限を持たない。
-実行CLIは今後作成し、上記承認情報・費用許可・入力hashを別途厳格に検証する。
+`generation_allowed=false`を常に出力し、承認権限を持たない。
+追加した実行CLIは別紙のTTS制作review・費用許可・入力hashを厳格に検証する。
+元JSONはdraft/falseのまま保存し、TTS制作reviewを公開承認として扱わない。
+Issue #10/#11の正式採用・公開条件は一切緩和しない。
 
-人が開始/停止する一話ずつの非並列ジョブとする。タイムアウトや不明な結果で自動再送せず、
+人が開始/停止する一話ずつの非並列ジョブとする。429だけ最大一回retryする。
+タイムアウトや不明な結果で自動再送せず、
 既存出力を調査してから人が再試行する。401/403は認証/IAM、429はquota、400は入力/voice、
 5xx/通信エラーはprovider failureとして安全なcodeで記録する。エラーから公開flagを変更しない。
 成功レスポンスのaudioContentをbase64 decodeし、非空・MP3 decode可能・実測duration>0を確認する。
@@ -173,7 +178,59 @@ python3 -B -m unittest discover -s tool/tests -p 'test_tts_plan.py' -v
 - [x] 実24draftのoffline検証と境界テストを用意。
 - [ ] 人の原稿承認、音声profileの試聴・承認。
 - [ ] 費用の別途許可、Cloud TTS API/IAM/ADC設定・実voice一覧確認。
-- [ ] 実生成CLI、実MP3生成/聴取/実測時間・device再生確認。
+- [x] 実Google REST生成CLI、MP3検査、retry/batch/resume、mock tests。
+- [ ] 実Cloud TTS MP3生成/聴取/実測時間・device再生確認。
 
 後半は**実音声制作の前提**であり、今回の仕様作成を実生成成功として報告しない。
 既存Spark設定のままCloud TTS APIを使えるとは主張しない。billingを変更せず仕様・offline検証で止める。
+
+### 実装追加の検証範囲
+
+[runbook](story_audio_generation_runbook.md)にexact Issue本文（利用者提供）の各要件を対応付けた。
+mock HTTP/MP3 fixture testsは実Cloud TTS成功を意味しない。
+全24候補と既存production公開gateは変更しない。
+
+## 10. VOICEVOXによる音声サンプル検証（2026-11-26）
+
+課金を伴わない代替候補として、VOICEVOXで
+4種類のペットの日本語音声サンプルを作成した。
+
+| pet | ファイル名 | 再生時間 |
+| --- | --- | --- |
+| cat | cat_test.wav | 3.360秒 |
+| dog | dog_test.wav | 7.147秒 |
+| dolphin | dolphin_test.wav | 1.493秒 |
+| rabbit | rabbit_test.wav | 6.485秒 |
+
+共通形式：WAV / Mono / 24000 Hz / 16-bit PCM
+
+保存先：assets/audio/test/
+
+### 検証結果
+
+- Python tests：39件成功
+- Flutter tests：498件成功、3件スキップ
+- Flutter analyze：問題なし
+- Flutter assets登録済み
+- just_audio 0.10.6 導入済み
+
+### 今後の対応
+
+- メンターによる音声サンプルの確認
+- VOICEVOXおよび各音声の利用規約・クレジット確認
+- 音声設定の正式決定
+- 承認済み原稿のMP3生成
+- 実機での再生確認
+
+現時点では試聴用サンプルであり、正式採用・公開は
+行っていない。Google Cloud TTSの実生成も未実施。
+既存の公開承認条件は変更しない。
+
+## 11. 個別storyのVOICEVOXローカル検証（2026-11-28）
+
+[個別音声の制作・試聴手順と実測結果](voicevox_story_audio_preview.md)を参照。
+元の24draftを変更せず、Cat=3、Rabbit=10、Dog=51（speedScale=0.85）、Dolphin=12で
+24個の個別WAVを生成した。voice利用条件とcreditを確認し、repo外のlocal folderで保存する。
+Google Cloud TTSによる実MP3生成成功を意味しない。本文・音声は未承認で公開しない。
+Chrome実media検証24/24、Pet Radioの自然終了後replay、Python48件、Flutter506件成功/3skip、
+analyze問題なし。24話の人による全編試聴、MP3化、iOS/Android、production公開は未実施。

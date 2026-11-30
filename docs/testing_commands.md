@@ -1,5 +1,38 @@
 # Yorisoi Testing Commands
 
+## Main App — Individual Story Audio (local debug)
+
+Use the original application, **lib/main.dart**, at http://localhost:8891/.
+The optional 8894 content-review app is not required.
+If 8891/8895 are already running, use them rather than starting duplicate processes.
+
+Terminal 1 — local-only, unapproved audio files (no Firebase upload):
+
+```bash
+cd /Users/sumuduudara/intern-sumudu-yorisoi
+python3 -B tool/voicevox_story_audio.py serve
+```
+
+Terminal 2 — original Firebase application:
+
+```bash
+cd /Users/sumuduudara/intern-sumudu-yorisoi
+flutter run --no-pub -d web-server --target lib/main.dart \
+  --web-hostname localhost --web-port 8891 \
+  --dart-define=YORISOI_APP_CHECK_DEBUG=true \
+  --dart-define=YORISOI_VOICE_PREVIEW=true
+```
+
+Use the existing authenticated Chrome profile and registered App Check debug token.
+Home → enter Japanese text → 気持ちを伝える → select 聴く → Pet Radio → 再生.
+The selected story ID/revision resolves its own generated WAV; no shared-pet substitution.
+Keep 8895 running for this local debug path. Production approval/publication is unchanged.
+
+Verified 2026-11-28: user confirmed the real 8891 authenticated Home → Gemini →
+Story List → Pet Radio → full-story playback flow. Fresh Flutter regression:
+506 passed / 3 skipped; analyze: no issues. Fresh login was not repeated in that browser check.
+
+
 Run these commands in macOS Terminal. They use the existing root Flutter app.
 Stop a running Flutter app with `q` or `Control+C` before starting another run.
 
