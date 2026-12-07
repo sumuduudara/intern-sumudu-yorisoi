@@ -1,0 +1,51 @@
+{
+  "schema": "yorisoi-dolphin-radio-layers-v1",
+  "visualApproval": "User approved fixed-base preview, 2026-11-29",
+  "width": 381,
+  "height": 660,
+  "recipeSha256": "95109b6e5c2f3667764c7a835f9df848ac29b4f4b0a546ba665b4057e4f84510",
+  "sources": {
+    "closed": {
+      "file": "dolphin_mouth_closed.png",
+      "sha256": "e59953d08ca73a23a3e792a92d5a1f69555d8bea744cd91dac6cb7667a87bb39"
+    },
+    "half": {
+      "file": "dolphin_mouth_half_open.png",
+      "sha256": "2b6438b528aa15c0691f3bb544298e3e5b4e0795ac6489bafed9799e8f559883"
+    },
+    "open": {
+      "file": "dolphin_mouth_open.png",
+      "sha256": "d23d680a9328665cfd6276180bbdcab5b219ddb29fdf9a843daa17297065e5f8"
+    },
+    "blink": {
+      "file": "dolphin_blink.png",
+      "sha256": "8b6f3371ce099cbd532b6fc7d0f39c38e37ff8e3b4b816d7c067b75c63f450f2"
+    }
+  },
+  "layers": {
+    "base": {
+      "file": "dolphin_radio_base.png",
+      "sha256": "7ba85bb004bd108429ee15f0e667ca433a7bf604247a5ff3a06519d5b226e111"
+    },
+    "half": {
+      "file": "dolphin_radio_half.png",
+      "sha256": "ecba3d1db29db6c887df5a07eaf33b8ee000416c80e3a97de248826bab109e79"
+    },
+    "open": {
+      "file": "dolphin_radio_open.png",
+      "sha256": "0db294c8db531dcc70104bd4492f9b16cbcc2e22c9798eef623e4f36ea1301ae"
+    },
+    "leftEye": {
+      "file": "dolphin_radio_left_eye.png",
+      "sha256": "70e7e2eb57349c94760680b5b9a9b8999fd46a22a4057fb59764f873352fbd03"
+    },
+    "rightEye": {
+      "file": "dolphin_radio_right_eye.png",
+      "sha256": "77f9bdd2e260b4a9db9b2833194cf055dded08232b3cadab3cc046e772db2161"
+    },
+    "lashes": {
+      "file": "dolphin_radio_lashes.png",
+      "sha256": "4c57c82e4deb7e7ec016695afbf631404a9417ec9abd37f545bd8105763a983c"
+    }
+  }
+}

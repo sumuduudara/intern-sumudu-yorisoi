@@ -1,0 +1,17 @@
+{
+  "schema_version": "yorisoi-tts-config-v1",
+  "profile_version": "yorisoi-ja-standard-v1",
+  "provider": "google_cloud_text_to_speech",
+  "endpoint": "https://texttospeech.googleapis.com/v1/text:synthesize",
+  "language_code": "ja-JP",
+  "input_type": "text",
+  "audio_encoding": "MP3",
+  "volume_gain_db": 0.0,
+  "max_input_bytes": 5000,
+  "pets": {
+    "cat": {"voice_name": "ja-JP-Standard-A", "speaking_rate": 0.90, "pitch": -1.0},
+    "rabbit": {"voice_name": "ja-JP-Standard-B", "speaking_rate": 0.88, "pitch": 1.0},
+    "dog": {"voice_name": "ja-JP-Standard-D", "speaking_rate": 0.95, "pitch": 0.0},
+    "dolphin": {"voice_name": "ja-JP-Standard-C", "speaking_rate": 0.85, "pitch": -2.0}
+  }
+}
