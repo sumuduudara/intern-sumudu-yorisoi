@@ -34,11 +34,44 @@ class VoicevoxTests(unittest.TestCase):
     def setUp(self):
         self.archive, self.profiles = vox.load_inputs()
 
-    def test_user_confirmed_mapping_and_dog_speed(self):
+    def test_user_confirmed_mapping_and_version_c_settings(self):
         self.assertEqual({k: p['style_id'] for k,p in self.profiles['pets'].items()},
                          dict(cat=3, rabbit=10, dog=51, dolphin=12))
-        self.assertEqual(self.profiles['pets']['dog']['speedScale'], .85)
+        self.assertEqual({k: p['speedScale'] for k,p in self.profiles['pets'].items()},
+                         dict(cat=.82, rabbit=.8, dog=.74, dolphin=.81))
+        self.assertEqual(self.profiles['profile_version'], 'yorisoi-voicevox-local-v2-c')
+        self.assertEqual(self.profiles['settings'], dict(
+            speedScale=1.0, pitchScale=0.0, intonationScale=.95, volumeScale=1.0,
+            pauseLengthScale=1.3, prePhonemeLength=.14, postPhonemeLength=.22,
+            outputSamplingRate=24000, outputStereo=False))
         self.assertTrue(self.profiles['pets']['dog']['local_generation_permitted'])
+
+    def test_engine_applies_approved_controls_to_every_chunk_without_changing_reading(self):
+        output = io.BytesIO()
+        with wave.open(output, 'wb') as audio:
+            audio.setnchannels(1); audio.setsampwidth(2); audio.setframerate(24000)
+            audio.writeframes(b'\x00\x10' * 2400)
+        for pet, profile in self.profiles['pets'].items():
+            submitted = []
+            original = dict(accent_phrases=[{'accent': 1}], kana='テスト',
+                            speedScale=1, intonationScale=1, pauseLengthScale=1)
+            def request(path, payload=None, post=False):
+                if path.startswith('/audio_query?'):
+                    return json.dumps(original).encode()
+                submitted.append(copy.deepcopy(payload))
+                return output.getvalue()
+            engine = vox.Engine()
+            text = ('やさしい風が吹いています。' * 9)
+            with patch.object(engine, 'request', side_effect=request), patch('builtins.print'):
+                data, queries = engine.synthesize(text, profile, self.profiles['settings'])
+            self.assertEqual(len(submitted), len(vox.split_text(text)), pet)
+            self.assertEqual(queries, submitted)
+            self.assertAlmostEqual(vox.wav_info(data)['durationSeconds'], .1 * len(submitted))
+            for query in submitted:
+                expected = dict(self.profiles['settings'], speedScale=profile['speedScale'])
+                self.assertEqual({k:query[k] for k in expected}, expected, pet)
+                self.assertEqual(query['accent_phrases'], original['accent_phrases'])
+                self.assertEqual(query['kana'], original['kana'])
 
     def test_all_24_texts_preserved_exactly_by_chunking(self):
         for record in self.archive['drafts']:

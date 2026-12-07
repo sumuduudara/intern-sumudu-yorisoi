@@ -38,6 +38,8 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
   SpeechEnvelope? _envelope;
   bool _actionBusy = false;
   bool _ready = false;
+  bool _leaving = false;
+  Future<void>? _playerDisposal;
   String? _error;
 
   @override
@@ -53,9 +55,9 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
       final audio = await (widget.audioLoader ?? LocalStoryAudio.load)(
         widget.story,
       );
-      if (!mounted) return;
+      if (!mounted || _leaving) return;
       await _player.load(audio.uri);
-      if (!mounted) return;
+      if (!mounted || _leaving) return;
       setState(() {
         _audio = audio;
         _ready = true;
@@ -63,19 +65,20 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
       if (kDebugMode) {
         try {
           final envelope = await SpeechEnvelope.load(audio);
-          if (mounted) setState(() => _envelope = envelope);
+          if (mounted && !_leaving) setState(() => _envelope = envelope);
         } catch (_) {
           // Missing/mismatched sidecar keeps the mouth closed, audio unchanged.
         }
       }
     } catch (_) {
-      if (mounted) {
+      if (mounted && !_leaving) {
         setState(() => _error = 'このお話の未承認ローカル音声は準備中です。');
       }
     }
   }
 
   void _play() {
+    if (!mounted || !_ready || _leaving) return;
     // just_audio play() completes on pause/end; awaiting it would block pause.
     unawaited(
       _player.play().catchError((Object _) {
@@ -85,7 +88,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
   }
 
   Future<void> _togglePlayback() async {
-    if (!_ready || _actionBusy) return;
+    if (!_ready || _actionBusy || _leaving) return;
     _actionBusy = true;
     try {
       if (_player.processingState == ProcessingState.completed) {
@@ -105,10 +108,42 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
   }
 
   Future<void> _seek(Duration value) async {
+    if (!_ready || _leaving) return;
     try {
       await _player.seek(value);
     } catch (_) {
       if (mounted) setState(() => _error = '再生位置を変更できませんでした。');
+    }
+  }
+
+  // Home and route disposal share one teardown, including a pending load/play.
+  Future<void> _disposePlayer() =>
+      _playerDisposal ??= Future<void>.sync(_player.dispose);
+
+  Future<void> _goHome() async {
+    if (_leaving) return;
+    setState(() {
+      _leaving = true;
+      _ready = false;
+    });
+    try {
+      try {
+        await _player.pause();
+      } catch (_) {
+        // Disposal must still stop/release the player if pause fails.
+      }
+      await _disposePlayer();
+      if (!mounted) return;
+      // Login/registration and session restoration retain Home at the root.
+      // Reuse it so its input and Firebase session remain untouched.
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } catch (_) {
+      _playerDisposal = null; // Allow the user to retry teardown.
+      if (!mounted) return;
+      setState(() {
+        _leaving = false;
+        _error = '音声を停止できませんでした。もう一度ホームボタンを押してください。';
+      });
     }
   }
 
@@ -120,7 +155,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
 
   @override
   void dispose() {
-    unawaited(_player.dispose());
+    unawaited(_disposePlayer().catchError((Object _) {}));
     super.dispose();
   }
 
@@ -128,7 +163,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
   Widget build(BuildContext context) {
     final design = StoryPetDesign.forPet(widget.story.petType);
 
-    return Scaffold(
+    final screen = Scaffold(
       backgroundColor: storyPaper,
       body: Center(
         child: ConstrainedBox(
@@ -149,7 +184,10 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
                       Row(
                         children: [
                           IconButton(
-                            onPressed: () => Navigator.of(context).pop(),
+                            key: const Key('pet-radio-back'),
+                            onPressed: _leaving
+                                ? null
+                                : () => Navigator.of(context).pop(),
                             icon: const Icon(Icons.arrow_back),
                           ),
                           Expanded(
@@ -159,7 +197,16 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
                               style: storyText(16, weight: FontWeight.w700),
                             ),
                           ),
-                          const SizedBox(width: 48),
+                          SizedBox(
+                            width: 48,
+                            child: IconButton(
+                              key: const Key('pet-radio-home'),
+                              tooltip: 'ホーム',
+                              onPressed: _leaving ? null : _goHome,
+                              icon: const Icon(Icons.home_outlined, size: 22),
+                              color: storyPink,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 28),
@@ -324,5 +371,6 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
         ),
       ),
     );
+    return TickerMode(enabled: !_leaving, child: screen);
   }
 }

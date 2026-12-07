@@ -4,7 +4,68 @@
 Google Cloud TTS仕様は維持し、この経路はVOICEVOXを用いる**ローカルdebug制作・試聴**である。
 生成物はWAVであり、MP3変換・production公開を実施したという意味ではない。
 
-## 確定したvoiceと設定
+## 2026-12-01 承認済み Version C の試聴設定
+
+利用者が4petそれぞれのA/B/C試聴を行い、全petの**Version C**を選択した。
+これは読み方・設定の選択であり、原稿や全24音声の公開承認ではない。
+
+| pet | voice / style ID（変更なし） | speedScale |
+| --- | --- | --- |
+| cat | ずんだもん / 3 | **0.82** |
+| rabbit | 雨晴はう / 10 | **0.80** |
+| dog | †聖騎士 紅桜† / 51 | **0.74** |
+| dolphin | 白上虎太郎 / 12 | **0.81** |
+
+共通：pitchScale=0、intonationScale=**0.95**、volumeScale=1、
+pauseLengthScale=**1.3**、prePhonemeLength=**0.14秒**、postPhonemeLength=**0.22秒**、
+24000Hz / mono / PCM16 WAV。`profile_version=yorisoi-voicevox-local-v2-c`。
+共通JSONのspeedScaleは既存の仕組みどおり各petの値で上書きする。
+元の日本語本文、音声style、読み・accent、80文字単位の文境界分割は変更しない。
+
+試聴時の全controlsとvoice identityを以下の保存済みmanifestと照合する：
+`~/Yorisoi_Local_Story_Audio/voice-comparison-2026-12-01_192307/manifest.json`。
+旧24音声・envelope・query・manifestの検証済みbackupは同folderの
+`backup/voicevox-local-v1/`、旧4pet sampleは`backup/pet-samples/`。
+
+再生成は別staging folderで行い、全24件の音声・設定・hash・原稿と対応する40ms envelopeを
+検証してからdebug serverのactive manifestを一括切り替えする。
+旧configuration hashの音声/envelopeは上書き・削除しない。
+再生中の旧音声を勝手に差し替えないため、更新後はStory Listへ戻り、storyを選び直す。
+元のHome/Story List/Pet Radio、4petのanimation design、production公開条件は変更しない。
+`draft / humanApproved=false / audioApproved=false`を維持する。
+
+### Version C 再生成・検証結果（2026-12-01）
+
+- 実VOICEVOX 0.26.2で**24/24 WAV**生成、blocked=0。
+- staging：`~/Yorisoi_Local_Story_Audio/voicevox-version-c-2026-12-01_194244/`。
+  `version_c_validation.json`に各story ID・実測duration・音声hashを記録。
+- 全chunkのcontrolsを承認済みC試聴manifestと照合し、元の読み・accent・本文hashが不変。
+- 新WAVから40ms amplitude envelopeを**24件**再計測。
+  音声hash、duration、frame数、無音を照合し、旧envelopeを流用していない。
+- 既存`voicevox-local-v1/`へ新configuration folderを追加し、全件検証後にmanifestをatomic切替。
+  旧WAV/envelope各24件も残り、同rootには現在それぞれ48件ある。
+  stagingの`previous_active_manifest.json`に切替前manifestも保存。
+  旧libraryの全99ファイルと、別backupの一致を検証済み。
+- 実測duration：**112.128〜183.061秒**。
+  `angry_dog_002`=112.128秒、`anxious_rabbit_003`=183.061秒は120〜180秒目安の範囲外。
+  承認済み設定・原稿を守り、時間合わせの加筆・切取り・再調整はしていない。
+- `flutter analyze --no-pub`：No issues found。
+- `flutter test --no-pub --concurrency=2 --reporter expanded`：**530 passed / 3 skipped**。
+- Python全suite：**53 passed**。
+- 別途、実際の新envelope24件で変更していない4pet widgetsを動かすlocal Flutter監査：
+  **24 passed**。speech時の口の動き、pause/buffering/completion時の閉口、先頭への戻りを確認。
+  native audio出力ではなく、実測envelopeとposition/state streamによるwidget検証である。
+- `localhost:8891`のmain app originから、isolated Chromeの実media decoderで**24/24**の
+  duration/play/pause/seek、末尾へseek後のended、先頭replay、対応envelope hashを確認。
+  人が24話を全編聴いた、またはsigned-in app UIを24件操作したという意味ではない。
+- signed-inの既存Chrome tabのUI自動検証は、Chromeの
+  `Executing JavaScript through AppleScript is turned off`でblock。
+  `View → Developer → Allow JavaScript from Apple Events`を利用者が有効にしてからの
+  最終UI確認は未完了。設定の自動変更・session copy・credential取得はしていない。
+- app/UI/4pet animation/artwork/原稿/Firebase/公開条件は変更なし。
+  Git操作、commit、push、stash操作は行っていない。
+
+## 初回生成時のvoiceと設定（2026-11-28・履歴）
 
 | pet | voice | style ID | speedScale |
 | --- | --- | --- | --- |
