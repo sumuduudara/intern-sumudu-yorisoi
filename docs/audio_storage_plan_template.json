@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "yorisoi-audio-storage-plan-v1",
+  "mode": "planning_only",
+  "billingAuthorized": false,
+  "bucket": null,
+  "sourceArchiveCanonicalSha256": null,
+  "objects": []
+}

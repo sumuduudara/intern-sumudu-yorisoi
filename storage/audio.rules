@@ -1,0 +1,60 @@
+// Issue #14 future template only. Not referenced by firebase.json or deployed.
+// Requires reviewed audioStorage/contentSha256 fields and default Firestore.
+// Emulator/compiler and cross-product IAM verification are deployment blockers.
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function approvedPair(emotion, pet) {
+      return (emotion in ['sad', 'lonely'] && pet == 'cat')
+        || (emotion in ['anxious', 'stressed'] && pet == 'rabbit')
+        || (emotion in ['angry', 'happy'] && pet == 'dog')
+        || (emotion in ['calm', 'other'] && pet == 'dolphin');
+    }
+    function publishedObject(emotion, pet, storyId, revisionTag, build, filename) {
+      let library = firestore.get(/databases/(default)/documents/storyLibraries/current).data;
+      let story = firestore.get(/databases/(default)/documents/stories/$(storyId)).data;
+      let audio = story.audioStorage;
+      let path = 'audio/ja-JP/' + emotion + '/' + pet + '/' + storyId
+        + '/' + revisionTag + '/' + build + '/' + filename;
+      return library.publicationStatus == 'approved'
+        && library.language == 'ja-JP'
+        && library.schemaVersion == 'yorisoi-story-data-v1'
+        && story.storyId == storyId && story.emotion == emotion && story.petType == pet
+        && story.language == 'ja-JP'
+        && story.isActive == true && story.humanApproved == true
+        && story.approvalStatus == 'approved_text' && story.audioStatus == 'ready'
+        && story.revision is int && story.revision > 0
+        && story.audioSourceRevision is int && story.audioSourceRevision == story.revision
+        && audio.schemaVersion == 'yorisoi-audio-object-v1'
+        && audio.bucket == bucket && audio.objectPath == path
+        && audio.sourceRevision == story.revision && audio.revisionTag == revisionTag
+        && story.duration == audio.durationSeconds
+        && audio.sourceContentSha256 == story.contentSha256
+        && audio.configurationSha256 == build
+        && audio.audioStatus == 'ready' && audio.audioApproved == true
+        && audio.audioSha256.matches('[0-9a-f]{64}')
+        && audio.sourceContentSha256.matches('[0-9a-f]{64}')
+        && approvedPair(emotion, pet)
+        && storyId.matches(emotion + '_' + pet + '_[0-9]{3}')
+        && !storyId.matches('.*_000')
+        && revisionTag.matches('r[0-9]{3,}') && build.matches('[0-9a-f]{64}')
+        && filename == storyId + '_' + revisionTag + '.mp3'
+        && resource.contentType == 'audio/mpeg'
+        && audio.sizeBytes is int
+        && resource.size > 0 && resource.size <= 10 * 1024 * 1024
+        && resource.size == audio.sizeBytes
+        && resource.metadata.audioSha256 == audio.audioSha256
+        && resource.metadata.sourceContentSha256 == audio.sourceContentSha256
+        && resource.metadata.configurationSha256 == build
+        && resource.metadata.sourceRevisionTag == revisionTag;
+    }
+    match /audio/ja-JP/{emotion}/{pet}/{storyId}/{revisionTag}/{build}/{filename} {
+      allow get: if request.auth != null
+        && publishedObject(emotion, pet, storyId, revisionTag, build, filename);
+      // Even an end-user with an admin custom claim cannot write via client SDK.
+      // Trusted content tooling uses separate, least-privilege GCS IAM instead.
+      allow list, create, update, delete: if false;
+    }
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}
