@@ -1,0 +1,1368 @@
+{
+  "sourceFiles": {
+    "05_cat_actions_and_ball.png": "f19e6e6621393cddf34e1f0f2042cc1597d6cca7f5650bb15263537ac53f54c9",
+    "04_cat_actions_c.png": "b4567a1b5b8c24e84ee8e4d16f21943c43be12967ba5afc68bc5f63e6c8ce595",
+    "01_cat_jumping.png": "8ab828960b282ea4e57d4ee5c4bd77d0017e17102c66c592aad0d8cecce6ab1b",
+    "03_cat_actions_b.png": "22c9d7f730db30c78d11b51778db3ec5b8330db254e83b2eeec5344d08e0342f",
+    "02_cat_actions_a.png": "7c6c9c3964d89dba6b615dcb1a494f053b447d3f56dee052d4a642dd94f01c2d"
+  },
+  "frames": [
+    {
+      "file": "jump_up_01.png",
+      "source": "01_cat_jumping.png",
+      "sourceBox": [
+        16,
+        80,
+        196,
+        229
+      ],
+      "scale": 1.12,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        66,
+        130,
+        254,
+        283
+      ],
+      "sha256": "66725a2e393286229c9bf254a92fedd0293e53abefc3d86d4a91363d5ca6a167"
+    },
+    {
+      "file": "jump_up_02.png",
+      "source": "01_cat_jumping.png",
+      "sourceBox": [
+        206,
+        77,
+        396,
+        229
+      ],
+      "scale": 1.12,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        68,
+        132,
+        253,
+        282
+      ],
+      "sha256": "66fa5bd8454b2e8d99b96b84f38d0d5c7b7384ef0e836cd9fae31de8754f0032"
+    },
+    {
+      "file": "jump_up_03.png",
+      "source": "01_cat_jumping.png",
+      "sourceBox": [
+        401,
+        64,
+        584,
+        229
+      ],
+      "scale": 1.12,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        66,
+        110,
+        254,
+        283
+      ],
+      "sha256": "dde24a4c1399220c0160a74979391acd82390474c1860bc23585f47b0342cae0"
+    },
+    {
+      "file": "jump_up_04.png",
+      "source": "01_cat_jumping.png",
+      "sourceBox": [
+        590,
+        34,
+        789,
+        210
+      ],
+      "scale": 1.12,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        56,
+        88,
+        263,
+        282
+      ],
+      "sha256": "99fd8fa376a8e3e1489c2b878bc95bb58b21ed496bcc2102f0c88815dca3e068"
+    },
+    {
+      "file": "jump_up_05.png",
+      "source": "01_cat_jumping.png",
+      "sourceBox": [
+        790,
+        5,
+        996,
+        211
+      ],
+      "scale": 1.12,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        52,
+        87,
+        270,
+        281
+      ],
+      "sha256": "eef69baad6f9c5e88cd89db1fe41e7e645d9e51d12aa8d03476056a5ea1ac6ab"
+    },
+    {
+      "file": "jump_up_06.png",
+      "source": "01_cat_jumping.png",
+      "sourceBox": [
+        998,
+        28,
+        1190,
+        220
+      ],
+      "scale": 1.12,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        69,
+        97,
+        253,
+        281
+      ],
+      "sha256": "1e5de99bab09f6ee42001b031fde2cb5f5a384557920ea7f27d9f8f305c741f9"
+    },
+    {
+      "file": "jump_up_07.png",
+      "source": "01_cat_jumping.png",
+      "sourceBox": [
+        1191,
+        84,
+        1360,
+        230
+      ],
+      "scale": 1.12,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        79,
+        126,
+        239,
+        283
+      ],
+      "sha256": "4dd4ba2940d5fdb9bf21092c9d41840c815864da69efc2eedb4a4814686d59a5"
+    },
+    {
+      "file": "jump_up_08.png",
+      "source": "01_cat_jumping.png",
+      "sourceBox": [
+        1361,
+        52,
+        1536,
+        230
+      ],
+      "scale": 1.12,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        77,
+        91,
+        241,
+        282
+      ],
+      "sha256": "e8147680fa9c7613526d4ed908a651f1e982f24f8ac89e460c127546530b42b7"
+    },
+    {
+      "file": "jump_down_01.png",
+      "source": "01_cat_jumping.png",
+      "sourceBox": [
+        586,
+        326,
+        777,
+        545
+      ],
+      "scale": 1.12,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        85,
+        77,
+        236,
+        281
+      ],
+      "sha256": "5e63e83b08c84a7e13a0461b1196e59b27e6429b146614bf70fb8766ea78e2ea"
+    },
+    {
+      "file": "jump_down_02.png",
+      "source": "01_cat_jumping.png",
+      "sourceBox": [
+        778,
+        326,
+        965,
+        545
+      ],
+      "scale": 1.12,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        83,
+        81,
+        238,
+        281
+      ],
+      "sha256": "dc9a64ada706dbee19acd8cbaa6ceff328265d80d323d39abac465f285a43c67"
+    },
+    {
+      "file": "jump_down_03.png",
+      "source": "01_cat_jumping.png",
+      "sourceBox": [
+        1160,
+        392,
+        1362,
+        545
+      ],
+      "scale": 1.12,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        83,
+        113,
+        238,
+        280
+      ],
+      "sha256": "316757ce0d75da970773c91adae2b07b46e88adc0a2167d0e9f3c8bf56a20444"
+    },
+    {
+      "file": "jump_down_04.png",
+      "source": "01_cat_jumping.png",
+      "sourceBox": [
+        1363,
+        388,
+        1536,
+        545
+      ],
+      "scale": 1.12,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        78,
+        121,
+        246,
+        281
+      ],
+      "sha256": "ff4929a3ece66808a2458b648d535f049219c1e7eb53b399df59e5c99264ad50"
+    },
+    {
+      "file": "chair.png",
+      "source": "01_cat_jumping.png",
+      "sourceBox": [
+        860,
+        699,
+        1007,
+        790
+      ],
+      "scale": 1.6,
+      "anchor": [
+        128,
+        232
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "bbox": [
+        32,
+        87,
+        223,
+        232
+      ],
+      "sha256": "3fb07f92f4d4000b7a8dab79ddae9b13c4e3b5b875154681f0d047db902381ab"
+    },
+    {
+      "file": "curl.png",
+      "source": "03_cat_actions_b.png",
+      "sourceBox": [
+        1310,
+        850,
+        1515,
+        973
+      ],
+      "scale": 1.25,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        68,
+        166,
+        252,
+        281
+      ],
+      "sha256": "ea7078c41449268ce2b1b15ce99888cf9ffdd71ec4cafa599711d67088f6ae57"
+    },
+    {
+      "file": "talk_candidate_01.png",
+      "source": "02_cat_actions_a.png",
+      "sourceBox": [
+        95,
+        29,
+        235,
+        184
+      ],
+      "scale": 1.15,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        88,
+        114,
+        233,
+        282
+      ],
+      "sha256": "e8f9fb28c6c5909ea8b84b5be04f1f017489c0a7d6629f86d1032f1a8eaee2e7"
+    },
+    {
+      "file": "walk_talk_candidate_01.png",
+      "source": "03_cat_actions_b.png",
+      "sourceBox": [
+        12,
+        251,
+        222,
+        383
+      ],
+      "scale": 1.1,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        79,
+        148,
+        240,
+        281
+      ],
+      "sha256": "9eda077816fdd5d230fe3dc0be181ce5b0cda468d340b10830e962e06bc11b41"
+    },
+    {
+      "file": "talk_candidate_02.png",
+      "source": "02_cat_actions_a.png",
+      "sourceBox": [
+        271,
+        29,
+        411,
+        184
+      ],
+      "scale": 1.15,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        85,
+        113,
+        234,
+        282
+      ],
+      "sha256": "96719a4789e48cc762ef8ba771323ec428158a0d483996dac9228570465804dd"
+    },
+    {
+      "file": "walk_talk_candidate_02.png",
+      "source": "03_cat_actions_b.png",
+      "sourceBox": [
+        204,
+        251,
+        414,
+        383
+      ],
+      "scale": 1.1,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        76,
+        141,
+        243,
+        281
+      ],
+      "sha256": "56b18cd03fa60f7a6c062613e822a1bab430cc246af5d856d483891c212beeeb"
+    },
+    {
+      "file": "talk_candidate_03.png",
+      "source": "02_cat_actions_a.png",
+      "sourceBox": [
+        447,
+        29,
+        587,
+        184
+      ],
+      "scale": 1.15,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        88,
+        113,
+        233,
+        282
+      ],
+      "sha256": "250992289d1e43d1fce94701d9dbaacf258ad914820072293bbf7a66b0899da9"
+    },
+    {
+      "file": "walk_talk_candidate_03.png",
+      "source": "03_cat_actions_b.png",
+      "sourceBox": [
+        396,
+        251,
+        606,
+        383
+      ],
+      "scale": 1.1,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        77,
+        142,
+        243,
+        282
+      ],
+      "sha256": "b535c4a731e9d1225d3afe8d24c12908910c31dfc748c3b0d38d54de7c01d9b4"
+    },
+    {
+      "file": "talk_candidate_04.png",
+      "source": "02_cat_actions_a.png",
+      "sourceBox": [
+        623,
+        29,
+        763,
+        184
+      ],
+      "scale": 1.15,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        88,
+        114,
+        233,
+        282
+      ],
+      "sha256": "43c955c79e8f8e9e0fa3fcdab08c50e6e3ac1a95f3cecea2ce2229d50edc0bcb"
+    },
+    {
+      "file": "walk_talk_candidate_04.png",
+      "source": "03_cat_actions_b.png",
+      "sourceBox": [
+        588,
+        251,
+        798,
+        383
+      ],
+      "scale": 1.1,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        77,
+        142,
+        244,
+        281
+      ],
+      "sha256": "048cff5f86284addfc890f089aca6d05e692b4bf704f0e8fa684b24a7032c4ed"
+    },
+    {
+      "file": "talk_candidate_05.png",
+      "source": "02_cat_actions_a.png",
+      "sourceBox": [
+        799,
+        29,
+        939,
+        184
+      ],
+      "scale": 1.15,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        86,
+        113,
+        235,
+        282
+      ],
+      "sha256": "40b95317464a3b5ceaf47477025f790ad5f1d6e8a37c4cdc711ff653df65b832"
+    },
+    {
+      "file": "walk_talk_candidate_05.png",
+      "source": "03_cat_actions_b.png",
+      "sourceBox": [
+        780,
+        251,
+        990,
+        383
+      ],
+      "scale": 1.1,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        75,
+        141,
+        243,
+        281
+      ],
+      "sha256": "6c532f135a7d7d6282c5a67a0b391aadcb0f6f89fb9492dd7b5dd77c1f22864d"
+    },
+    {
+      "file": "talk_candidate_06.png",
+      "source": "02_cat_actions_a.png",
+      "sourceBox": [
+        975,
+        29,
+        1115,
+        184
+      ],
+      "scale": 1.15,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        86,
+        114,
+        235,
+        282
+      ],
+      "sha256": "9a185e57a0787bc1194d363cac7750e0f2ce0abeb401602d47f777487e3bcc74"
+    },
+    {
+      "file": "walk_talk_candidate_06.png",
+      "source": "03_cat_actions_b.png",
+      "sourceBox": [
+        972,
+        251,
+        1182,
+        383
+      ],
+      "scale": 1.1,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        75,
+        141,
+        244,
+        281
+      ],
+      "sha256": "58c18849be280bad68840833fc4726a59169a8afa636faece73f7143fc6d19e4"
+    },
+    {
+      "file": "talk_candidate_07.png",
+      "source": "02_cat_actions_a.png",
+      "sourceBox": [
+        1151,
+        29,
+        1291,
+        184
+      ],
+      "scale": 1.15,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        86,
+        113,
+        235,
+        282
+      ],
+      "sha256": "a73c992872a2f96312aaad64a4c297f964f8f4c392a5368845858c73b16c8e96"
+    },
+    {
+      "file": "walk_talk_candidate_07.png",
+      "source": "03_cat_actions_b.png",
+      "sourceBox": [
+        1164,
+        251,
+        1374,
+        383
+      ],
+      "scale": 1.1,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        76,
+        137,
+        245,
+        280
+      ],
+      "sha256": "e1a9216aba328fa0c33c04c5f68971aa121b4689dea5fef5dde94da372abb9f0"
+    },
+    {
+      "file": "talk_candidate_08.png",
+      "source": "02_cat_actions_a.png",
+      "sourceBox": [
+        1327,
+        29,
+        1467,
+        184
+      ],
+      "scale": 1.15,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        86,
+        113,
+        235,
+        282
+      ],
+      "sha256": "3366483c9ae2dedbf8e8fee1ce21433b45cbd0c64cda08ed69859c923f2e1068"
+    },
+    {
+      "file": "walk_talk_candidate_08.png",
+      "source": "03_cat_actions_b.png",
+      "sourceBox": [
+        1356,
+        251,
+        1536,
+        383
+      ],
+      "scale": 1.1,
+      "anchor": [
+        160,
+        280
+      ],
+      "canvas": [
+        320,
+        320
+      ],
+      "bbox": [
+        77,
+        142,
+        243,
+        281
+      ],
+      "sha256": "9cbf3c48a4b524a1a6c5a916d88ceb773e3d31556f3928f3ad367344a4287142"
+    },
+    {
+      "file": "blue_ball_candidate_01.png",
+      "source": "05_cat_actions_and_ball.png",
+      "sourceBox": [
+        889,
+        902,
+        982,
+        968
+      ],
+      "scale": 2,
+      "anchor": [
+        96,
+        166
+      ],
+      "canvas": [
+        192,
+        192
+      ],
+      "bbox": [
+        27,
+        64,
+        170,
+        169
+      ],
+      "sha256": "27caf55d17ca6faeb116a00c411155130eb774b7da4b2cc390a32a453f56d63f"
+    },
+    {
+      "file": "blue_ball_candidate_02.png",
+      "source": "05_cat_actions_and_ball.png",
+      "sourceBox": [
+        999,
+        902,
+        1092,
+        968
+      ],
+      "scale": 2,
+      "anchor": [
+        96,
+        166
+      ],
+      "canvas": [
+        192,
+        192
+      ],
+      "bbox": [
+        29,
+        64,
+        171,
+        169
+      ],
+      "sha256": "823364c4540c6cc6b496a93fca1308f479d8ad445017d560b7dcda892e17053b"
+    },
+    {
+      "file": "blue_ball_candidate_03.png",
+      "source": "05_cat_actions_and_ball.png",
+      "sourceBox": [
+        1109,
+        902,
+        1202,
+        968
+      ],
+      "scale": 2,
+      "anchor": [
+        96,
+        166
+      ],
+      "canvas": [
+        192,
+        192
+      ],
+      "bbox": [
+        26,
+        60,
+        174,
+        169
+      ],
+      "sha256": "85a3d269536e972309fd2925b2d9ca190467de7c1bd58bcb2369b953a611420b"
+    },
+    {
+      "file": "blue_ball_candidate_04.png",
+      "source": "05_cat_actions_and_ball.png",
+      "sourceBox": [
+        1219,
+        902,
+        1312,
+        968
+      ],
+      "scale": 2,
+      "anchor": [
+        96,
+        166
+      ],
+      "canvas": [
+        192,
+        192
+      ],
+      "bbox": [
+        26,
+        62,
+        173,
+        170
+      ],
+      "sha256": "3ffca1316ff9d6cdd6ea9172c5b8ded526f971e90df72ecacddfce3cca19e7ac"
+    },
+    {
+      "file": "blue_ball_candidate_05.png",
+      "source": "05_cat_actions_and_ball.png",
+      "sourceBox": [
+        1329,
+        902,
+        1422,
+        968
+      ],
+      "scale": 2,
+      "anchor": [
+        96,
+        166
+      ],
+      "canvas": [
+        192,
+        192
+      ],
+      "bbox": [
+        28,
+        54,
+        173,
+        168
+      ],
+      "sha256": "5ddc46b8abc4fb7217f0ab6ee4f46184b0f244d837fb5da6472a9b304b3e3af0"
+    },
+    {
+      "file": "blue_ball_candidate_06.png",
+      "source": "05_cat_actions_and_ball.png",
+      "sourceBox": [
+        1439,
+        902,
+        1532,
+        968
+      ],
+      "scale": 2,
+      "anchor": [
+        96,
+        166
+      ],
+      "canvas": [
+        192,
+        192
+      ],
+      "bbox": [
+        29,
+        52,
+        170,
+        168
+      ],
+      "sha256": "9a43b626f037a031eaee3f9c025eec4758d1e599ef1822230ec8f6083f879b1f"
+    }
+  ],
+  "cleanFloor": "Built-in imagegen object removal; only feathered original yarn region composited. Original background unchanged.",
+  "limitations": [
+    "Full-body talking rows are not a Cartesian gait/mouth set; do not cycle them as interchangeable mouth layers.",
+    "02 C labels skip 2 and repeat 4; 04 A has seven actual figures, not eight.",
+    "Cushions/bed fragments and blue ball candidates are not replacements for the approved room objects.",
+    "Only selected complete silhouettes extracted; redundant/overlapping or inconsistent rows remain reference-only.",
+    "Original seated tail split contains visible pixels only; no hidden tail anatomy invented."
+  ],
+  "pngFiles": {
+    "walk_talk_candidate_04.png": {
+      "sha256": "048cff5f86284addfc890f089aca6d05e692b4bf704f0e8fa684b24a7032c4ed",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "jump_up_07.png": {
+      "sha256": "4dd4ba2940d5fdb9bf21092c9d41840c815864da69efc2eedb4a4814686d59a5",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "jump_up_06.png": {
+      "sha256": "1e5de99bab09f6ee42001b031fde2cb5f5a384557920ea7f27d9f8f305c741f9",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "walk_talk_candidate_05.png": {
+      "sha256": "6c532f135a7d7d6282c5a67a0b391aadcb0f6f89fb9492dd7b5dd77c1f22864d",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "talk_candidate_08.png": {
+      "sha256": "3366483c9ae2dedbf8e8fee1ce21433b45cbd0c64cda08ed69859c923f2e1068",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "walk_talk_candidate_07.png": {
+      "sha256": "e1a9216aba328fa0c33c04c5f68971aa121b4689dea5fef5dde94da372abb9f0",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "jump_up_04.png": {
+      "sha256": "99fd8fa376a8e3e1489c2b878bc95bb58b21ed496bcc2102f0c88815dca3e068",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "jump_up_05.png": {
+      "sha256": "eef69baad6f9c5e88cd89db1fe41e7e645d9e51d12aa8d03476056a5ea1ac6ab",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "walk_talk_candidate_06.png": {
+      "sha256": "58c18849be280bad68840833fc4726a59169a8afa636faece73f7143fc6d19e4",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "ball.png": {
+      "sha256": "53ee1dcf645d1fbb9b508a02f54c21d7ee33217d520572fc22fdc3d304115342",
+      "size": [
+        136,
+        130
+      ]
+    },
+    "walk_talk_candidate_02.png": {
+      "sha256": "56b18cd03fa60f7a6c062613e822a1bab430cc246af5d856d483891c212beeeb",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "jump_up_01.png": {
+      "sha256": "66725a2e393286229c9bf254a92fedd0293e53abefc3d86d4a91363d5ca6a167",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "walk_talk_candidate_03.png": {
+      "sha256": "b535c4a731e9d1225d3afe8d24c12908910c31dfc748c3b0d38d54de7c01d9b4",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "walk_talk_candidate_01.png": {
+      "sha256": "9eda077816fdd5d230fe3dc0be181ce5b0cda468d340b10830e962e06bc11b41",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "jump_up_02.png": {
+      "sha256": "66fa5bd8454b2e8d99b96b84f38d0d5c7b7384ef0e836cd9fae31de8754f0032",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "jump_up_03.png": {
+      "sha256": "dde24a4c1399220c0160a74979391acd82390474c1860bc23585f47b0342cae0",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "seated_tail.png": {
+      "sha256": "74e4d21edc9e7f4c5f6b722bfb7a627b6e357e4a9135584df9365d8539d452d4",
+      "size": [
+        573,
+        752
+      ]
+    },
+    "curl.png": {
+      "sha256": "ea7078c41449268ce2b1b15ce99888cf9ffdd71ec4cafa599711d67088f6ae57",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "jump_down_01.png": {
+      "sha256": "5e63e83b08c84a7e13a0461b1196e59b27e6429b146614bf70fb8766ea78e2ea",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "blue_ball_candidate_06.png": {
+      "sha256": "9a43b626f037a031eaee3f9c025eec4758d1e599ef1822230ec8f6083f879b1f",
+      "size": [
+        192,
+        192
+      ]
+    },
+    "blue_ball_candidate_04.png": {
+      "sha256": "3ffca1316ff9d6cdd6ea9172c5b8ded526f971e90df72ecacddfce3cca19e7ac",
+      "size": [
+        192,
+        192
+      ]
+    },
+    "jump_down_03.png": {
+      "sha256": "316757ce0d75da970773c91adae2b07b46e88adc0a2167d0e9f3c8bf56a20444",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "jump_down_02.png": {
+      "sha256": "dc9a64ada706dbee19acd8cbaa6ceff328265d80d323d39abac465f285a43c67",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "blue_ball_candidate_05.png": {
+      "sha256": "5ddc46b8abc4fb7217f0ab6ee4f46184b0f244d837fb5da6472a9b304b3e3af0",
+      "size": [
+        192,
+        192
+      ]
+    },
+    "chair.png": {
+      "sha256": "3fb07f92f4d4000b7a8dab79ddae9b13c4e3b5b875154681f0d047db902381ab",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "seated_body.png": {
+      "sha256": "755d1f6b4603e7edb29c9b23a7ef242aeb1e945f1db1d2d0812dfde5d52f9225",
+      "size": [
+        573,
+        752
+      ]
+    },
+    "blue_ball_candidate_01.png": {
+      "sha256": "27caf55d17ca6faeb116a00c411155130eb774b7da4b2cc390a32a453f56d63f",
+      "size": [
+        192,
+        192
+      ]
+    },
+    "blue_ball_candidate_02.png": {
+      "sha256": "823364c4540c6cc6b496a93fca1308f479d8ad445017d560b7dcda892e17053b",
+      "size": [
+        192,
+        192
+      ]
+    },
+    "jump_down_04.png": {
+      "sha256": "ff4929a3ece66808a2458b648d535f049219c1e7eb53b399df59e5c99264ad50",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "blue_ball_candidate_03.png": {
+      "sha256": "85a3d269536e972309fd2925b2d9ca190467de7c1bd58bcb2369b953a611420b",
+      "size": [
+        192,
+        192
+      ]
+    },
+    "talk_candidate_02.png": {
+      "sha256": "96719a4789e48cc762ef8ba771323ec428158a0d483996dac9228570465804dd",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "talk_candidate_03.png": {
+      "sha256": "250992289d1e43d1fce94701d9dbaacf258ad914820072293bbf7a66b0899da9",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "talk_candidate_01.png": {
+      "sha256": "e8f9fb28c6c5909ea8b84b5be04f1f017489c0a7d6629f86d1032f1a8eaee2e7",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "talk_candidate_04.png": {
+      "sha256": "43c955c79e8f8e9e0fa3fcdab08c50e6e3ac1a95f3cecea2ce2229d50edc0bcb",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "jump_up_08.png": {
+      "sha256": "e8147680fa9c7613526d4ed908a651f1e982f24f8ac89e460c127546530b42b7",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "talk_candidate_05.png": {
+      "sha256": "40b95317464a3b5ceaf47477025f790ad5f1d6e8a37c4cdc711ff653df65b832",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "talk_candidate_07.png": {
+      "sha256": "a73c992872a2f96312aaad64a4c297f964f8f4c392a5368845858c73b16c8e96",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "walk_talk_candidate_08.png": {
+      "sha256": "9cbf3c48a4b524a1a6c5a916d88ceb773e3d31556f3928f3ad367344a4287142",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "room_clean_floor.png": {
+      "sha256": "d2103af8102b5b691d0eafb0605e6d4a369244b58586dfc29224a12cd4857965",
+      "size": [
+        1024,
+        1536
+      ]
+    },
+    "talk_candidate_06.png": {
+      "sha256": "9a185e57a0787bc1194d363cac7750e0f2ce0abeb401602d47f777487e3bcc74",
+      "size": [
+        320,
+        320
+      ]
+    }
+  },
+  "protectedOriginals": {
+    "assets/images/home/bg_analysis_loading.png": "1069090a001e94ac8aea796e1be921adb33d3a0651c998131655d103defbf18e",
+    "assets/images/home/loading_pet_group.png": "d79365f8e8f7ebfacad04f793beca60a575554633787bedc55493870a7abbaea",
+    "assets/images/home/share_heart.png": "4c5765d1c6b71525a6fd0bcaa4f14f81422616f54dd7374ef08c4d001b587c32",
+    "assets/images/home/loading_glow.png": "25879171c03a0d0f0709d183052e4b07049b95fabfd60c820321d9b03eee3465",
+    "assets/images/home/loading_paw_trail.png": "250d704acf8802203892012a140af27799f76de067d4be197dd7e48b50015751",
+    "assets/images/home/pet_group.png": "1e6cfbed69b3bc7a192ffbe180e94527808f2d7b2121794900a4d40fbedea0eb",
+    "assets/images/home/mic_button.png": "071be336e08d1ccd6dcbde0977f972c4d2d3499b8c526e22e7ceb3395704f231",
+    "assets/images/home/yorisoi_logo.png": "214dcdb0c34c13d83d61be3c2b7fa780c80fafeaf302c6d491df291dde9ec804",
+    "assets/images/home/settings_button.png": "83800333670e9b30905284aef23b0bb6deba210eca1a58bfacbab88e00761f03",
+    "assets/images/home/bg_home.png": "af3d8f14c2999e7486ad43e09e7f249b6862c1fc400106ffc7964603b9bb1971",
+    "assets/images/auth/pets_group.png": "5e76b032a3e1b565ecad470e28b376a32b9754c291db96280e437eab47a84876",
+    "assets/images/pets/dog.png": "176f443eb7276fe2f442ae62f9e9f986a6667fb5be150e144b0dd1e06e97bf13",
+    "assets/images/pets/rabbit_mouth_half_open.png": "5b75cfe01ef3ada1cd79663244f315d3ac7d753ac506c75443131493e4634fdf",
+    "assets/images/pets/rabbit.png": "fe017a78dbe9298496e38f38a0d9378c27fd47ad8a601d212ca2ec7b5d360c22",
+    "assets/images/pets/rabbit_blink.png": "020c117cfd47363fad373ffa7243407463b7c164e21e83573298ab2d50351d4f",
+    "assets/images/pets/dog_mouth_half_open.png": "510d7df95625e4bd78263dc5dbdcd771673c5d5c79ccf6bd370720e919faef5b",
+    "assets/images/pets/dolphin.png": "a0f6175deb29287db041d3e772040422cf6f60cc3db70c7a3b710756b8da6f28",
+    "assets/images/pets/dolphin_radio_left_eye.png": "70e7e2eb57349c94760680b5b9a9b8999fd46a22a4057fb59764f873352fbd03",
+    "assets/images/pets/dog_blink.png": "5186f5346a28aae634a1892e4cac37e4b69f0faa2dd1b6c220a5f255d6865170",
+    "assets/images/pets/dolphin_radio_lashes.png": "4c57c82e4deb7e7ec016695afbf631404a9417ec9abd37f545bd8105763a983c",
+    "assets/images/pets/rabbit_mouth_closed.png": "4e6d1a0c24385b97cc56bd316139d2ba780cf27a8235fcb15df5a667a26b2111",
+    "assets/images/pets/dolphin_mouth_half_open.png": "2b6438b528aa15c0691f3bb544298e3e5b4e0795ac6489bafed9799e8f559883",
+    "assets/images/pets/dolphin_radio_open.png": "0db294c8db531dcc70104bd4492f9b16cbcc2e22c9798eef623e4f36ea1301ae",
+    "assets/images/pets/dog_mouth_open.png": "f499e49ee0b307426b61cda3d7cabcc5e4e122abc1c5d34544ed7ef30ebafadd",
+    "assets/images/pets/cat.png": "099f80567df86f87e19b1ffe177be787a08e46c7f46699358734bc6167efa6b8",
+    "assets/images/pets/rabbit_mouth_open.png": "120259461023a2fce3aae8522bbb092067d437a30f1c3ea546b59037f7bf750b",
+    "assets/images/pets/dolphin_radio_right_eye.png": "77f9bdd2e260b4a9db9b2833194cf055dded08232b3cadab3cc046e772db2161",
+    "assets/images/pets/dog_mouth_closed.png": "085c0f1dcd9bebe3ab8309616e949f5718dc5a6f898b0e6b147c6fda0eba070f",
+    "assets/images/pets/dolphin_mouth_open.png": "d23d680a9328665cfd6276180bbdcab5b219ddb29fdf9a843daa17297065e5f8",
+    "assets/images/pets/dolphin_blink.png": "8b6f3371ce099cbd532b6fc7d0f39c38e37ff8e3b4b816d7c067b75c63f450f2",
+    "assets/images/pets/dolphin_mouth_closed.png": "e59953d08ca73a23a3e792a92d5a1f69555d8bea744cd91dac6cb7667a87bb39",
+    "assets/images/pets/dolphin_radio_half.png": "ecba3d1db29db6c887df5a07eaf33b8ee000416c80e3a97de248826bab109e79",
+    "assets/images/pets/dolphin_radio_base.png": "7ba85bb004bd108429ee15f0e667ca433a7bf604247a5ff3a06519d5b226e111",
+    "assets/images/story_list/pet_dog.png": "1c23576494452c85a9cd7a6145cdab83939755797d0fef7d976e0c0978ff8abc",
+    "assets/images/story_list/pet_rabbit.png": "8a007484fb26153488b6c89abd6382152a88c3750ad89da10b5658796f5eee98",
+    "assets/images/story_list/bg_dolphin.png": "72f04db9b8cc7addf7d353be734b0b99c1ad73268d13fd39e2c723cf0f2cbdd6",
+    "assets/images/story_list/pet_dolphin.png": "c7485979b6eec9ed4eeb9cbafe275511eaccf7fb7644d8b64070df71fa968924",
+    "assets/images/story_list/cat_room_background.png": "42aa5ac8defb5105964972b987bfd88737442dea02686a528acc90d18fd2a8f6",
+    "assets/images/story_list/bg_rabbit.png": "7bc24109d6063c28e6d87a50ccd7a8b65096ca1af7460ac88cf937b47813ada3",
+    "assets/images/story_list/bg_dog.png": "158b49e4aceeea61221a0a163967a697027366de714cf49eab8d6f99f791eb35",
+    "assets/images/story_list/pet_cat.png": "0bc70c701db3d097a944dd3c9d4a7d7caa9874ad1e07ece7ae23673bf3f5a8c2",
+    "assets/images/story_list/empty_moon.png": "90e681697ac031417f2cfb122a7aef2243e6a0a8b1692e71c774fbd4f05420c2",
+    "assets/images/story_list/cat_animation/walking/walk_left_01.png": "5b5d79e8864c01e8c57aee8d2c9e83aa87b816f838cf3b0f6efef922c2beb91f",
+    "assets/images/story_list/cat_animation/walking/walk_left_02.png": "aef98317f45a87b7357d98b93a62fc7763f44e56daf1b8081335726d07dd1956",
+    "assets/images/story_list/cat_animation/walking/walk_left_03.png": "c3823d3d8aea3fbfeff1f876b725a007718cb1b841a309ecca84020a34458b07",
+    "assets/images/story_list/cat_animation/walking/walk_left_06.png": "abf4156eebbdd8cba1defc5788d3690b67cafee016edf4645c34ccf539d5562e",
+    "assets/images/story_list/cat_animation/walking/walk_left_04.png": "b66c1dba742be885f89b0fdba58cf0345ac6f67b41dabad2d4002eff84e06242",
+    "assets/images/story_list/cat_animation/walking/walk_left_05.png": "512ad0d7eed582add3fd70d33baf1c1392a9123d1e0db09eb3518b37532acd09",
+    "assets/images/story_list/cat_animation/walking/walk_right_01.png": "1892f3cd1f48454d711d3fe135e287361da29f8e0abc92a70077e5e0d1a46342",
+    "assets/images/story_list/cat_animation/walking/walk_right_03.png": "05d99c1b91458ce3a8b2646b80cf43ab74c117f61dd20e023fc007a1396c2a1e",
+    "assets/images/story_list/cat_animation/walking/walk_right_02.png": "026cedf894ed4da91d06a64f54baf20f3674b3de5ad4f86630bea4e919569c1d",
+    "assets/images/story_list/cat_animation/walking/walk_right_06.png": "8ad0cd88cfeb4d536454463947a828d00141b1e6cc9f720243f2d279412ce01c",
+    "assets/images/story_list/cat_animation/walking/walk_right_05.png": "42f1f2ed39eb5f45015bcf8a2f57a49050b7ca77db2292f0fd1b73459d079452",
+    "assets/images/story_list/cat_animation/walking/walk_right_04.png": "7a282771f338f07121948f826c346692572d5eb16661a3315781e55338fd604d",
+    "assets/images/story_list/cat_animation/extra/looking_around/look_03.png": "421900d63f4b07de0ed32ae41e539a134d1945aaa2c137ac801739d44ab2b697",
+    "assets/images/story_list/cat_animation/extra/looking_around/look_02.png": "beac09cb676e251600064090f067b6d37b74fd59af5a32f3ab1a8964d4e5083c",
+    "assets/images/story_list/cat_animation/extra/looking_around/look_01.png": "8eb6db3b9b85debab9181d7462e1d5f2b50bad5b25a223b2bc04ef8a9016887d",
+    "assets/images/story_list/cat_animation/extra/looking_around/look_04.png": "28c9dfc1eef1fdb62a6b9b186f901d93a825dac312abb23eb11835f68870f2c5",
+    "assets/images/story_list/cat_animation/extra/sleeping/sleep_04.png": "c436278b485913c050d0c365649ddb73d7512f3614e677745eed3ca530e29eaa",
+    "assets/images/story_list/cat_animation/extra/sleeping/sleep_03.png": "0746a9eef0e821c5c8665ff2574e1a838f2fde02efa59b15016e1bb44ceb9ce8",
+    "assets/images/story_list/cat_animation/extra/sleeping/sleep_02.png": "fa8bd423d89bbc85fbc41a7805e0c7bf93502e39ef8c128286f615d766e76741",
+    "assets/images/story_list/cat_animation/extra/sleeping/sleep_01.png": "037804b41e5276282e27b0ad5abde7a92a99da12caa568206ca6756d2af8996c",
+    "assets/images/story_list/cat_animation/extra/yarn/ball_visible_01.png": "0a109bea6c304a0cb3b1b2c59dac42fd032609c1bbd5e1850cb89c33d766a2a8",
+    "assets/images/story_list/cat_animation/extra/yarn/ball_visible_02.png": "3d6a8bb40b1362624dac287486c98f86d8fbe92882ecf9144f3160d1f72a60d7",
+    "assets/images/story_list/cat_animation/extra/yarn/ball_visible_03.png": "a397b08321af2084fb4c15016838b1703a7ed19f132bb41f4a5b9be418fdcf2d",
+    "assets/images/story_list/cat_animation/extra/yarn/ball_visible_06.png": "a0299c01ee5673ae01a4f763a5b77a222045d5ee0395dec2e4b2510696ceff3a",
+    "assets/images/story_list/cat_animation/extra/yarn/ball_visible_04.png": "483104b7b19be9924ecd7f35b6f4d9a65d607bba8480665a9df4877f0ddb5800",
+    "assets/images/story_list/cat_animation/extra/yarn/ball_visible_05.png": "994634365a82a6812697fd2c5dac9d1380c047c118e7a2f28665685aebc26341",
+    "assets/images/story_list/cat_animation/extra/yarn/yarn_01.png": "ef943c24174cde7169a9f3fb6dd6a1f9ee38fcbdcfeabf97ae74f926947757fa",
+    "assets/images/story_list/cat_animation/extra/yarn/cat_visible_06.png": "d0f8ecdfd91cc92b19957e698bdc58c43a04362eb700ade946f32aba3e1f2a01",
+    "assets/images/story_list/cat_animation/extra/yarn/cat_visible_04.png": "e5e5bf83037ac4a49bbb3b696b729959028fabc0114bb4130819d29c4cf640e9",
+    "assets/images/story_list/cat_animation/extra/yarn/yarn_02.png": "163caed27c68375d14fabca5213482ca1fd9374350cfb8322ae102a3f0ce6a9f",
+    "assets/images/story_list/cat_animation/extra/yarn/yarn_03.png": "2dd6d60c2cfcd87587bbd4b0c7b608d1a36d2e08486bd7e33e5760f74ee0dce7",
+    "assets/images/story_list/cat_animation/extra/yarn/cat_visible_05.png": "37a4485c90dd9de33c4b7cdf72b5a6bb8fe16ae85a412f9394e60ff81585c0eb",
+    "assets/images/story_list/cat_animation/extra/yarn/cat_visible_01.png": "0650f72e58a415d2c34464f98f9550ad275cf73b1790a6aac539dfb80b063f79",
+    "assets/images/story_list/cat_animation/extra/yarn/yarn_06.png": "16ad7d5b370fd6af7eb3e3ec602f9049195916880ac88527aeb902ffeeb85cdd",
+    "assets/images/story_list/cat_animation/extra/yarn/cat_visible_02.png": "d48fda7b439830860e0c2cc2526a3e51b044592e8b5be5b34b08ceedcff5da2f",
+    "assets/images/story_list/cat_animation/extra/yarn/yarn_04.png": "a2dc3253d3fd782e29a5d98a8fa7711f47674f15802f63f4332007e9799cfcb5",
+    "assets/images/story_list/cat_animation/extra/yarn/yarn_05.png": "6f4cfe3a994f164f4a79885a146629ab7f076e29d643c90ee0eca946c7056212",
+    "assets/images/story_list/cat_animation/extra/yarn/cat_visible_03.png": "2c6e79e352fcfbdfb276f1016aa4d8310903eceb7641f68aed264f9226746b6d",
+    "assets/images/story_list/cat_animation/extra/tail/tail_04.png": "f1d4fdb899f22e1a9013950d4086754b96f9e5a7578853770dfdff0d48a616a4",
+    "assets/images/story_list/cat_animation/extra/tail/tail_01.png": "84767335df1242c8d6705b7760bba2ea81dba5f75ab5661c0c904365f7fe4aaf",
+    "assets/images/story_list/cat_animation/extra/tail/tail_03.png": "8b576e0f46ee482f35af4b8b52e35466ba680d115ca6df05ed5d1634eefecea5",
+    "assets/images/story_list/cat_animation/extra/tail/tail_02.png": "000ebb02273c4b7cec41cbb6024802365d917fea2793aa3ad8c872810ef23029",
+    "assets/audio/test/dog_test.wav": "ff069a600dd61b14aee1ccf5c124b1374fbaeaca39dd4a5cd1c0c65ad45dc554",
+    "assets/audio/test/dolphin_test.wav": "469f98115806c1262cef7d98cd18814f46cb9de986bd30354d7667bcd8f761f8",
+    "assets/audio/test/003_\u2020\u8056\u9a0e\u58eb \u7d05\u685c\u2020\uff08\u30ce\u30fc\u30de\u30eb\uff09_\u4ffa\u304c\u305d\u3070\u306b\u3044\u308b\u304b\u3089\u2026.wav": "3153e53ea0cf17e1ad2e5eb987f3b94747c2daff3ea583d85072e21feea3de7f",
+    "assets/audio/test/001_\u2020\u8056\u9a0e\u58eb \u7d05\u685c\u2020\uff08\u30ce\u30fc\u30de\u30eb\uff09_\u3064\u3089\u3044\u3053\u3068\u304c\u3042\u3063\u305f\u2026.wav": "0f0941a5c549c7c07994c62a3643adf46afe4eda331eb8d6e30ff01acadef3d7",
+    "assets/audio/test/cat_test.wav": "4994d39743a8db4aefedfcfdacfefc3b335d4f03c61a51fbab5ba150afcf5319",
+    "assets/audio/test/002_\u2020\u8056\u9a0e\u58eb \u7d05\u685c\u2020\uff08\u30ce\u30fc\u30de\u30eb\uff09_\u3067\u3082\u3001\u3082\u3046\u4e00\u4eba\u3067\u9811\u2026.wav": "6f98a33dff55b858aa5f4650681777c632eb4e3ebfa96e8bb76641a70336d31b",
+    "assets/audio/test/rabbit_test.wav": "3dcec2f45b02718ad25e7f89100a349958007b37ca4e9610d4657f5b5a439378"
+  },
+  "cleanFloorChangedBounds": [
+    60,
+    952,
+    399,
+    1142
+  ],
+  "tailSplitReconstructsOriginal": true,
+  "runtimeExcluded": [
+    "jump_up_06.png",
+    "jump_up_08.png",
+    "jump_down_03.png",
+    "jump_down_04.png",
+    "walk_talk_candidate_04.png",
+    "walk_talk_candidate_05.png",
+    "talk_candidate_08.png",
+    "walk_talk_candidate_07.png",
+    "walk_talk_candidate_06.png",
+    "walk_talk_candidate_02.png",
+    "walk_talk_candidate_03.png",
+    "walk_talk_candidate_01.png",
+    "blue_ball_candidate_06.png",
+    "blue_ball_candidate_04.png",
+    "blue_ball_candidate_05.png",
+    "blue_ball_candidate_01.png",
+    "blue_ball_candidate_02.png",
+    "blue_ball_candidate_03.png",
+    "talk_candidate_02.png",
+    "talk_candidate_03.png",
+    "talk_candidate_01.png",
+    "talk_candidate_04.png",
+    "talk_candidate_05.png",
+    "talk_candidate_07.png",
+    "walk_talk_candidate_08.png",
+    "talk_candidate_06.png"
+  ],
+  "archiveFilesVerified": true,
+  "imagegenPrompt": "Remove ONLY the original pink yarn ball and trailing thread at x=80..370,y=975..1115; reconstruct matching cream-pink fluffy carpet. Preserve original room composition, furniture, lighting, toys, colors and perspective. Do not add objects or redesign.",
+  "imagegenMode": "Built-in imagegen edit, followed by a feathered local mask composite with the original image. Source background file unchanged."
+}

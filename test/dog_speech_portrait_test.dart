@@ -7,8 +7,86 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:yorisoi/development/speech_envelope.dart';
 import 'package:yorisoi/presentation/widgets/stories/dog_speech_portrait.dart';
+import 'package:yorisoi/presentation/widgets/stories/dog_seated_motion.dart';
 
 void main() {
+  testWidgets(
+    'speaking and blinking patches stay on the head in both rigid tilts',
+    (tester) async {
+      await tester.runAsync(() async {
+        final images = <DogFace, ui.Image>{};
+        ui.Image? original;
+        try {
+          for (final face in DogFace.values) {
+            final data = await rootBundle.load(dogFaceAsset(face));
+            final codec = await ui.instantiateImageCodec(
+              data.buffer.asUint8List(),
+              targetWidth: 543,
+            );
+            images[face] = (await codec.getNextFrame()).image;
+            codec.dispose();
+          }
+          final data = await rootBundle.load(
+            'assets/images/story_list/pet_dog.png',
+          );
+          final codec = await ui.instantiateImageCodec(
+            data.buffer.asUint8List(),
+          );
+          original = (await codec.getNextFrame()).image;
+          codec.dispose();
+          for (final time in [1.5, 4.5]) {
+            final bodyRecorder = ui.PictureRecorder();
+            DogSeatedPainter(
+              original,
+              time,
+            ).paint(Canvas(bodyRecorder), const Size(260, 300));
+            final bodyPicture = bodyRecorder.endRecording();
+            final body = await bodyPicture.toImage(260, 300);
+            final bodyPixels = (await body.toByteData(
+              format: ui.ImageByteFormat.rawRgba,
+            ))!.buffer.asUint8List();
+            for (final mouth in MouthState.values) {
+              for (final blink in [0.0, 1.0]) {
+                final recorder = ui.PictureRecorder();
+                DogFacePainter(
+                  images,
+                  mouth,
+                  blink,
+                  time: time,
+                ).paint(Canvas(recorder), const Size(260, 300));
+                final picture = recorder.endRecording();
+                final face = await picture.toImage(260, 300);
+                final pixels = (await face.toByteData(
+                  format: ui.ImageByteFormat.rawRgba,
+                ))!.buffer.asUint8List();
+                var painted = 0;
+                for (var i = 3; i < pixels.length; i += 4) {
+                  if (pixels[i] <= 20) continue;
+                  painted++;
+                  expect(
+                    bodyPixels[i],
+                    greaterThan(200),
+                    reason:
+                        'Facial pixels must stay on original fur at time=$time, $mouth, blink=$blink.',
+                  );
+                }
+                expect(painted, greaterThan(150));
+                face.dispose();
+                picture.dispose();
+              }
+            }
+            body.dispose();
+            bodyPicture.dispose();
+          }
+        } finally {
+          original?.dispose();
+          for (final image in images.values) {
+            image.dispose();
+          }
+        }
+      });
+    },
+  );
   testWidgets('actual supplied sprites affect only registered facial regions', (
     tester,
   ) async {

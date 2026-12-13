@@ -30,7 +30,12 @@ void main() {
     final breathing = tester.widget<Transform>(
       find.descendant(
         of: find.byType(CatSpeechPortrait),
-        matching: find.byType(Transform),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Transform &&
+              widget.child is Stack &&
+              widget.alignment == Alignment.bottomCenter,
+        ),
       ),
     );
     expect(breathing.transform.entry(1, 1), closeTo(1.006, .00001));
@@ -58,7 +63,12 @@ void main() {
           .widget<Transform>(
             find.descendant(
               of: find.byType(CatSpeechPortrait),
-              matching: find.byType(Transform),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is Transform &&
+                    widget.child is Stack &&
+                    widget.alignment == Alignment.bottomCenter,
+              ),
             ),
           )
           .transform

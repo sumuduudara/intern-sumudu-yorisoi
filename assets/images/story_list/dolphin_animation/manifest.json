@@ -1,0 +1,179 @@
+{
+  "schemaVersion": "yorisoi-dolphin-gif-v1",
+  "sourceSha256": "1047be2fabc0ab1c4e6fa72c0cd57e885c4974c39bd8276d790b6517f77f3d0c",
+  "width": 362,
+  "height": 362,
+  "loop": 0,
+  "cycleMs": 2160,
+  "frames": [
+    {
+      "asset": "assets/images/story_list/dolphin_animation/frame_00.png",
+      "durationMs": 180,
+      "shellAnchor": [
+        227,
+        177
+      ],
+      "sha256": "8b7b5e9c1d44bc2e8dcf149386fb8c19b7cc8c325a438880ed0f36c8903b2089",
+      "bodyClipBottom": 350,
+      "tailProbe": [
+        171,
+        348
+      ]
+    },
+    {
+      "asset": "assets/images/story_list/dolphin_animation/frame_01.png",
+      "durationMs": 180,
+      "shellAnchor": [
+        227,
+        168
+      ],
+      "sha256": "fe7be4c241fdc3b718ef8ef126430fd4ac366202dc7ea458df6cc16b2127219f",
+      "bodyClipBottom": 333,
+      "tailProbe": [
+        161,
+        331
+      ]
+    },
+    {
+      "asset": "assets/images/story_list/dolphin_animation/frame_02.png",
+      "durationMs": 180,
+      "shellAnchor": [
+        228,
+        159
+      ],
+      "sha256": "b67a4542306a1e923cb3ed13e36b461161f9b3334a9d04c96575f2b054ed4fc6",
+      "bodyClipBottom": 331,
+      "tailProbe": [
+        158,
+        329
+      ]
+    },
+    {
+      "asset": "assets/images/story_list/dolphin_animation/frame_03.png",
+      "durationMs": 180,
+      "shellAnchor": [
+        228,
+        151
+      ],
+      "sha256": "59bfe8284a2fa8f0debd2eca53be3b5023d6c9b7ee018097324623f2a2f52996",
+      "bodyClipBottom": 336,
+      "tailProbe": [
+        160,
+        334
+      ]
+    },
+    {
+      "asset": "assets/images/story_list/dolphin_animation/frame_04.png",
+      "durationMs": 180,
+      "shellAnchor": [
+        228,
+        147
+      ],
+      "sha256": "2050c86548c10ccea816da4f952d5d1d2c5bbf498e66bac3143dd3db9fc03dce",
+      "bodyClipBottom": 343,
+      "tailProbe": [
+        164,
+        341
+      ]
+    },
+    {
+      "asset": "assets/images/story_list/dolphin_animation/frame_05.png",
+      "durationMs": 180,
+      "shellAnchor": [
+        230,
+        148
+      ],
+      "sha256": "e6ca4547537574a7fda83f4d15478e670e4754234ebeedc144fc487c7f8c321d",
+      "bodyClipBottom": 341,
+      "tailProbe": [
+        162,
+        339
+      ]
+    },
+    {
+      "asset": "assets/images/story_list/dolphin_animation/frame_06.png",
+      "durationMs": 180,
+      "shellAnchor": [
+        230,
+        158
+      ],
+      "sha256": "eb63eda5ca21b867f93a9ab3b17bdf63fc0be46deb5fed19e6b4271c9b8f996a",
+      "bodyClipBottom": 337,
+      "tailProbe": [
+        151,
+        335
+      ]
+    },
+    {
+      "asset": "assets/images/story_list/dolphin_animation/frame_07.png",
+      "durationMs": 180,
+      "shellAnchor": [
+        230,
+        170
+      ],
+      "sha256": "74fc48d399c6267185ee420f594c11923d8880528d7d86f28909af1e55d32903",
+      "bodyClipBottom": 336,
+      "tailProbe": [
+        191,
+        334
+      ]
+    },
+    {
+      "asset": "assets/images/story_list/dolphin_animation/frame_08.png",
+      "durationMs": 180,
+      "shellAnchor": [
+        229,
+        178
+      ],
+      "sha256": "043e8473e1d0f58b432ae53cb91b2723bb7b8b1bdabacf62d1b8b949d1d5197d",
+      "bodyClipBottom": 346,
+      "tailProbe": [
+        196,
+        344
+      ]
+    },
+    {
+      "asset": "assets/images/story_list/dolphin_animation/frame_09.png",
+      "durationMs": 180,
+      "shellAnchor": [
+        228,
+        180
+      ],
+      "sha256": "a2a1c59cb084143f2801db628f4f18aa36b486cb5d90e37aeac59ed9407f29e5",
+      "bodyClipBottom": 353,
+      "tailProbe": [
+        204,
+        351
+      ]
+    },
+    {
+      "asset": "assets/images/story_list/dolphin_animation/frame_10.png",
+      "durationMs": 180,
+      "shellAnchor": [
+        228,
+        182
+      ],
+      "sha256": "b998d2d3b8b15bdac5d6fae30936f5d5c90f7a18629595763ab53eeda83be020",
+      "bodyClipBottom": 359,
+      "tailProbe": [
+        204,
+        357
+      ]
+    },
+    {
+      "asset": "assets/images/story_list/dolphin_animation/frame_11.png",
+      "durationMs": 180,
+      "shellAnchor": [
+        228,
+        182
+      ],
+      "sha256": "1e63c26831b07625612764bf68e1384d00b7a5323ff18616591c06bb19cbdd22",
+      "bodyClipBottom": 358,
+      "tailProbe": [
+        204,
+        356
+      ]
+    }
+  ],
+  "composition": "Original approved DolphinSpeechPortrait face; supplied GIF below scarf only. No facial assets modified."
+}

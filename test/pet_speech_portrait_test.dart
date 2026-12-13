@@ -98,7 +98,12 @@ void main() {
         Transform transform() => tester.widget<Transform>(
           find.descendant(
             of: find.byType(PetSpeechPortrait),
-            matching: find.byType(Transform),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is Transform &&
+                  widget.origin == null &&
+                  widget.alignment == Alignment.bottomCenter,
+            ),
           ),
         );
         expect(transform().transform.entry(1, 1), closeTo(1.006, .00001));

@@ -1,3 +1,5 @@
+import '../widgets/stories/rabbit_room_effects.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -9,10 +11,15 @@ import '../../development/local_story_audio.dart';
 import '../../development/speech_envelope.dart';
 import '../../domain/stories/story_draft.dart';
 import '../widgets/stories/cat_speech_portrait.dart';
+import '../widgets/stories/cat_radio_room_view.dart';
+import '../widgets/stories/cat_room_design.dart';
 import '../widgets/stories/pet_speech_portrait.dart';
 import '../widgets/stories/rabbit_speech_portrait.dart';
 import '../widgets/stories/dog_speech_portrait.dart';
+import '../widgets/stories/dog_room_view.dart';
 import '../widgets/stories/dolphin_speech_portrait.dart';
+import '../widgets/stories/dolphin_original_body.dart';
+import '../widgets/stories/dolphin_room_view.dart';
 import '../../services/audio/preview_audio_backend.dart';
 import '../widgets/stories/story_list_design.dart';
 
@@ -40,17 +47,37 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
   bool _ready = false;
   bool _leaving = false;
   Future<void>? _playerDisposal;
+  StreamSubscription<Object>? _failures;
+  bool _loadBusy = false;
+  bool _exitError = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
     _player = widget.playerFactory?.call() ?? JustAudioPreviewBackend();
+    final player = _player;
+    if (player is PreviewAudioFailureSource) {
+      _failures = (player as PreviewAudioFailureSource).failures.listen(
+        (_) => _playbackFailed(),
+      );
+    }
     _loadAudio();
   }
 
-  Future<void> _loadAudio() async {
+  Future<void> _loadAudio({bool retry = false}) async {
+    if (_loadBusy || _leaving) return;
+    _loadBusy = true;
     try {
+      if (retry) {
+        setState(() {
+          _error = null;
+          _ready = false;
+          _envelope = null;
+        });
+        await _player.pause();
+        if (!mounted || _leaving) return;
+      }
       if (!kDebugMode) throw const FormatException('Debug only.');
       final audio = await (widget.audioLoader ?? LocalStoryAudio.load)(
         widget.story,
@@ -74,15 +101,34 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
       if (mounted && !_leaving) {
         setState(() => _error = 'このお話の未承認ローカル音声は準備中です。');
       }
+    } finally {
+      if (mounted && !_leaving) {
+        setState(() => _loadBusy = false);
+      } else {
+        _loadBusy = false;
+      }
     }
   }
+
+  void _playbackFailed() {
+    if (!mounted || _leaving) return;
+    setState(() {
+      _ready = false;
+      _error = '音声を再生できませんでした。';
+    });
+    // An asynchronous decoder/network failure must not leave speech moving.
+    unawaited(_player.pause().catchError((Object _) {}));
+  }
+
+  // Reload this exact story/revision; never auto-play.
+  Future<void> _retryAudio() => _loadAudio(retry: true);
 
   void _play() {
     if (!mounted || !_ready || _leaving) return;
     // just_audio play() completes on pause/end; awaiting it would block pause.
     unawaited(
       _player.play().catchError((Object _) {
-        if (mounted) setState(() => _error = '音声を再生できませんでした。');
+        _playbackFailed();
       }),
     );
   }
@@ -101,7 +147,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
         _play();
       }
     } catch (_) {
-      if (mounted) setState(() => _error = '音声を再生できませんでした。');
+      _playbackFailed();
     } finally {
       _actionBusy = false;
     }
@@ -142,6 +188,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
       if (!mounted) return;
       setState(() {
         _leaving = false;
+        _exitError = true;
         _error = '音声を停止できませんでした。もう一度ホームボタンを押してください。';
       });
     }
@@ -155,13 +202,382 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
 
   @override
   void dispose() {
+    unawaited(_failures?.cancel());
     unawaited(_disposePlayer().catchError((Object _) {}));
     super.dispose();
   }
 
+  Widget _playbackStatus() => StreamBuilder<PlayerState>(
+    stream: _player.playerStateStream,
+    initialData: PlayerState(_player.playing, _player.processingState),
+    builder: (context, snapshot) {
+      final processing = snapshot.data?.processingState;
+      final waiting =
+          _error == null &&
+          (!_ready ||
+              processing == ProcessingState.loading ||
+              processing == ProcessingState.buffering);
+      final completed = _ready && processing == ProcessingState.completed;
+      if (!waiting && !completed && _error == null) {
+        return const SizedBox.shrink();
+      }
+      return Semantics(
+        liveRegion: true,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Column(
+            children: [
+              if (waiting)
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              Text(
+                _error ??
+                    (completed
+                        ? '再生が終わりました。もう一度聴けます。'
+                        : (_ready ? '音声を読み込んでいます…' : '音声を準備しています…')),
+                key: const Key('pet-radio-playback-status'),
+                textAlign: TextAlign.center,
+                style: storyText(13, color: storyMuted),
+              ),
+              if (_error != null && !_exitError)
+                TextButton(
+                  key: const Key('pet-radio-audio-retry'),
+                  onPressed: _loadBusy || _leaving ? null : _retryAudio,
+                  child: const Text('もう一度読み込む'),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
+  Widget _navigation(StoryPetDesign design, {bool catRoom = false}) => Row(
+    children: [
+      IconButton(
+        key: const Key('pet-radio-back'),
+        onPressed: _leaving ? null : () => Navigator.of(context).pop(),
+        icon: const Icon(Icons.arrow_back),
+        color: catRoom ? catInk : null,
+      ),
+      Expanded(
+        child: Text(
+          catRoom ? 'ねこのラジオ・Cat' : design.chip,
+          textAlign: TextAlign.center,
+          style: storyText(
+            16,
+            color: catRoom ? catInk : storyInk,
+            weight: FontWeight.w700,
+          ),
+        ),
+      ),
+      SizedBox(
+        width: 48,
+        child: IconButton(
+          key: const Key('pet-radio-home'),
+          tooltip: 'ホーム',
+          onPressed: _leaving ? null : _goHome,
+          icon: const Icon(Icons.home_outlined, size: 22),
+          color: catRoom ? catRose : storyPink,
+        ),
+      ),
+    ],
+  );
+
+  Widget _progressControls({bool compact = false, Color? tint}) =>
+      StreamBuilder<Duration>(
+        stream: _player.positionStream,
+        builder: (context, snapshot) {
+          final position = snapshot.data ?? Duration.zero;
+          final reportedDuration = _player.duration;
+          // Web sources may initially report null or zero.
+          // Use the duration measured from this story's WAV.
+          final duration =
+              reportedDuration != null && reportedDuration > Duration.zero
+              ? reportedDuration
+              : _audio?.duration ?? Duration.zero;
+          final max = duration.inMilliseconds.toDouble();
+          return Column(
+            children: [
+              Slider(
+                key: const Key('preview-audio-seek'),
+                activeColor:
+                    tint ??
+                    (widget.story.petType == StoryPet.dolphin
+                        ? dolphinRoomBlue
+                        : storyPink),
+                inactiveColor: tint == null
+                    ? (widget.story.petType == StoryPet.dolphin
+                          ? const Color(0xFFD5E5F3)
+                          : null)
+                    : catTrack,
+                max: max > 0 ? max : 1,
+                value: position.inMilliseconds
+                    .toDouble()
+                    .clamp(0.0, max > 0 ? max : 1.0)
+                    .toDouble(),
+                onChanged: _ready && max > 0
+                    ? (value) {
+                        unawaited(_seek(Duration(milliseconds: value.round())));
+                      }
+                    : null,
+              ),
+              if (compact)
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        _format(position),
+                        style: storyText(
+                          tint == null ? 12 : 13,
+                          color: tint == null ? storyInk : catInk,
+                        ),
+                      ),
+                      Text(
+                        _format(duration),
+                        style: storyText(
+                          tint == null ? 12 : 13,
+                          color: tint == null ? storyInk : catInk,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [Text(_format(position)), Text(_format(duration))],
+                ),
+            ],
+          );
+        },
+      );
+
+  Widget _playbackToggle({bool compact = false}) => StreamBuilder<PlayerState>(
+    stream: _player.playerStateStream,
+    builder: (context, snapshot) {
+      final state = snapshot.data;
+      final playing =
+          state?.playing == true &&
+          state?.processingState != ProcessingState.completed;
+
+      return SizedBox(
+        width: compact
+            ? 56
+            : (widget.story.petType == StoryPet.dolphin ? 72 : 80),
+        height: compact
+            ? 56
+            : (widget.story.petType == StoryPet.dolphin ? 72 : 80),
+        child: FloatingActionButton(
+          key: const Key('preview-audio-toggle'),
+          tooltip: playing ? '一時停止' : '再生',
+          backgroundColor: storyPink,
+          foregroundColor: Colors.white,
+          shape: widget.story.petType == StoryPet.dolphin
+              ? const CircleBorder()
+              : null,
+          onPressed: _ready ? _togglePlayback : null,
+          child: Icon(
+            playing ? Icons.pause : Icons.play_arrow,
+            size: compact ? 30 : 40,
+          ),
+        ),
+      );
+    },
+  );
+
+  Widget _audioControls({bool compact = false}) => Container(
+    key: widget.story.petType == StoryPet.dolphin
+        ? const Key('dolphin-audio-card')
+        : null,
+    padding: EdgeInsets.all(
+      compact ? 14 : (widget.story.petType == StoryPet.dolphin ? 18 : 22),
+    ),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: .92),
+      borderRadius: BorderRadius.circular(compact ? 24 : 28),
+    ),
+    child: Column(
+      children: [
+        Text(
+          widget.story.title,
+          textAlign: TextAlign.center,
+          style: storyText(compact ? 18 : 20, weight: FontWeight.w700),
+        ),
+        SizedBox(height: compact ? 4 : 8),
+        Text(
+          'ローカル音声テスト（未承認・公開不可）',
+          style: storyText(compact ? 11 : 12, color: storyMuted),
+        ),
+        if (_audio != null)
+          Text(
+            _audio!.credit,
+            style: storyText(compact ? 11 : 12, color: storyMuted),
+          ),
+        SizedBox(
+          height: compact
+              ? 8
+              : (widget.story.petType == StoryPet.dolphin ? 14 : 24),
+        ),
+        if (compact)
+          Row(
+            children: [
+              _playbackToggle(compact: true),
+              const SizedBox(width: 8),
+              Expanded(child: _progressControls(compact: true)),
+            ],
+          )
+        else ...[
+          _progressControls(),
+          SizedBox(height: widget.story.petType == StoryPet.dolphin ? 12 : 20),
+          _playbackToggle(),
+        ],
+        _playbackStatus(),
+      ],
+    ),
+  );
+
+  Widget _catPlaybackToggle() => StreamBuilder<PlayerState>(
+    stream: _player.playerStateStream,
+    builder: (context, snapshot) {
+      final state = snapshot.data;
+      final playing =
+          state?.playing == true &&
+          state?.processingState != ProcessingState.completed;
+      return Container(
+        width: 72,
+        height: 72,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [catPlayTop, catPlayBottom],
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x30C48895),
+              blurRadius: 18,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: FloatingActionButton(
+          key: const Key('preview-audio-toggle'),
+          tooltip: playing ? '一時停止' : '再生',
+          onPressed: _ready ? _togglePlayback : null,
+          elevation: 0,
+          focusElevation: 0,
+          hoverElevation: 0,
+          highlightElevation: 0,
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Icon(playing ? Icons.pause : Icons.play_arrow, size: 38),
+        ),
+      );
+    },
+  );
+
+  Widget _catAudioControls() => Container(
+    key: const Key('cat-final-audio-card'),
+    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
+    decoration: BoxDecoration(
+      color: catCard.withValues(alpha: .96),
+      borderRadius: BorderRadius.circular(42),
+    ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        Text(
+          widget.story.title,
+          textAlign: TextAlign.center,
+          style: storyText(20, color: catInk, weight: FontWeight.w700),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Column(
+            children: [
+              Text(
+                'ローカル音声テスト（未承認・公開不可）',
+                textAlign: TextAlign.center,
+                style: storyText(12, color: catMuted),
+              ),
+              if (_audio != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 5),
+                  child: Text(
+                    _audio!.credit,
+                    textAlign: TextAlign.center,
+                    style: storyText(13, color: catMuted),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            trackHeight: 4,
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+          ),
+          child: _progressControls(compact: true, tint: catRose),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: _catPlaybackToggle(),
+        ),
+        _playbackStatus(),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final design = StoryPetDesign.forPet(widget.story.petType);
+
+    if (kDebugMode && widget.story.petType == StoryPet.cat) {
+      return TickerMode(
+        enabled: !_leaving && _error == null,
+        child: Scaffold(
+          backgroundColor: catCanvas,
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 390),
+              child: SizedBox.expand(
+                child: CatRadioRoomView(
+                  navigation: _navigation(design, catRoom: true),
+                  playerStates: _player.playerStateStream,
+                  initialPlayerState: PlayerState(
+                    _player.playing,
+                    _player.processingState,
+                  ),
+                  walkingEnabled: _ready && !_leaving && _error == null,
+                  envelope: _envelope,
+                  positions: _player.positionStream,
+                  portrait: CatSpeechPortrait(
+                    animateTail: true,
+                    envelope: _envelope,
+                    positions: _player.positionStream,
+                    states: _player.playerStateStream,
+                  ),
+                  controls: _catAudioControls(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     final screen = Scaffold(
       backgroundColor: storyPaper,
@@ -171,58 +587,34 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
           child: Stack(
             children: [
               Positioned.fill(
-                child: Image.asset(design.background, fit: BoxFit.cover),
+                child: widget.story.petType == StoryPet.rabbit
+                    ? const RabbitGardenBackground()
+                    : widget.story.petType == StoryPet.dog
+                    ? const DogRoomBackdrop()
+                    : widget.story.petType == StoryPet.dolphin
+                    ? const DolphinRoomBackdrop()
+                    : Image.asset(design.background, fit: BoxFit.cover),
               ),
-              const Positioned.fill(
-                child: ColoredBox(color: Color(0x80FBF5EF)),
-              ),
+              if (widget.story.petType == StoryPet.rabbit)
+                const Positioned.fill(child: RabbitRoomEffects())
+              else if (widget.story.petType != StoryPet.dog &&
+                  widget.story.petType != StoryPet.dolphin)
+                const Positioned.fill(
+                  child: ColoredBox(color: Color(0x80FBF5EF)),
+                ),
               SafeArea(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     children: [
-                      Row(
-                        children: [
-                          IconButton(
-                            key: const Key('pet-radio-back'),
-                            onPressed: _leaving
-                                ? null
-                                : () => Navigator.of(context).pop(),
-                            icon: const Icon(Icons.arrow_back),
-                          ),
-                          Expanded(
-                            child: Text(
-                              design.chip,
-                              textAlign: TextAlign.center,
-                              style: storyText(16, weight: FontWeight.w700),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 48,
-                            child: IconButton(
-                              key: const Key('pet-radio-home'),
-                              tooltip: 'ホーム',
-                              onPressed: _leaving ? null : _goHome,
-                              icon: const Icon(Icons.home_outlined, size: 22),
-                              color: storyPink,
-                            ),
-                          ),
-                        ],
-                      ),
+                      _navigation(design),
                       const SizedBox(height: 28),
                       Text(
                         'Pet Radio',
                         style: storyText(26, weight: FontWeight.w900),
                       ),
                       const SizedBox(height: 24),
-                      if (kDebugMode && widget.story.petType == StoryPet.cat)
-                        CatSpeechPortrait(
-                          envelope: _envelope,
-                          positions: _player.positionStream,
-                          states: _player.playerStateStream,
-                        )
-                      else if (kDebugMode &&
-                          widget.story.petType == StoryPet.rabbit)
+                      if (kDebugMode && widget.story.petType == StoryPet.rabbit)
                         RabbitSpeechPortrait(
                           envelope: _envelope,
                           positions: _player.positionStream,
@@ -237,10 +629,16 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
                         )
                       else if (kDebugMode &&
                           widget.story.petType == StoryPet.dolphin)
-                        DolphinSpeechPortrait(
-                          envelope: _envelope,
-                          positions: _player.positionStream,
-                          states: _player.playerStateStream,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: DolphinSpeechPortrait(
+                            height: 288,
+                            composeBody: (portrait) =>
+                                DolphinOriginalBody(portrait: portrait),
+                            envelope: _envelope,
+                            positions: _player.positionStream,
+                            states: _player.playerStateStream,
+                          ),
                         )
                       else if (kDebugMode)
                         PetSpeechPortrait(
@@ -256,112 +654,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
                           fit: BoxFit.contain,
                         ),
                       const SizedBox(height: 24),
-                      Container(
-                        padding: const EdgeInsets.all(22),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: .92),
-                          borderRadius: BorderRadius.circular(28),
-                        ),
-                        child: Column(
-                          children: [
-                            Text(
-                              widget.story.title,
-                              textAlign: TextAlign.center,
-                              style: storyText(20, weight: FontWeight.w700),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'ローカル音声テスト（未承認・公開不可）',
-                              style: storyText(12, color: storyMuted),
-                            ),
-                            if (_audio != null)
-                              Text(
-                                _audio!.credit,
-                                style: storyText(12, color: storyMuted),
-                              ),
-                            const SizedBox(height: 24),
-                            StreamBuilder<Duration>(
-                              stream: _player.positionStream,
-                              builder: (context, snapshot) {
-                                final position = snapshot.data ?? Duration.zero;
-                                final reportedDuration = _player.duration;
-                                // Web sources may initially report null or zero.
-                                // Use the duration measured from this story's WAV.
-                                final duration =
-                                    reportedDuration != null &&
-                                        reportedDuration > Duration.zero
-                                    ? reportedDuration
-                                    : _audio?.duration ?? Duration.zero;
-                                final max = duration.inMilliseconds.toDouble();
-                                return Column(
-                                  children: [
-                                    Slider(
-                                      key: const Key('preview-audio-seek'),
-                                      activeColor: storyPink,
-                                      max: max > 0 ? max : 1,
-                                      value: position.inMilliseconds
-                                          .toDouble()
-                                          .clamp(0.0, max > 0 ? max : 1.0)
-                                          .toDouble(),
-                                      onChanged: _ready && max > 0
-                                          ? (value) {
-                                              unawaited(
-                                                _seek(
-                                                  Duration(
-                                                    milliseconds: value.round(),
-                                                  ),
-                                                ),
-                                              );
-                                            }
-                                          : null,
-                                    ),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(_format(position)),
-                                        Text(_format(duration)),
-                                      ],
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
-                            const SizedBox(height: 20),
-                            StreamBuilder<PlayerState>(
-                              stream: _player.playerStateStream,
-                              builder: (context, snapshot) {
-                                final state = snapshot.data;
-                                final playing =
-                                    state?.playing == true &&
-                                    state?.processingState !=
-                                        ProcessingState.completed;
-
-                                return SizedBox(
-                                  width: 80,
-                                  height: 80,
-                                  child: FloatingActionButton(
-                                    key: const Key('preview-audio-toggle'),
-                                    tooltip: playing ? '一時停止' : '再生',
-                                    backgroundColor: storyPink,
-                                    foregroundColor: Colors.white,
-                                    onPressed: _ready ? _togglePlayback : null,
-                                    child: Icon(
-                                      playing ? Icons.pause : Icons.play_arrow,
-                                      size: 40,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                            if (_error != null)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 12),
-                                child: Text(_error!),
-                              ),
-                          ],
-                        ),
-                      ),
+                      _audioControls(),
                     ],
                   ),
                 ),
@@ -371,6 +664,6 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
         ),
       ),
     );
-    return TickerMode(enabled: !_leaving, child: screen);
+    return TickerMode(enabled: !_leaving && _error == null, child: screen);
   }
 }

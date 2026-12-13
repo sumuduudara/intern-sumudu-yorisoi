@@ -10,6 +10,13 @@ import 'package:yorisoi/services/audio/preview_audio_backend.dart';
 
 import 'support/fake_story_repository.dart';
 
+// These tests exercise transport, not the indefinitely repeating room wind.
+// Dog motion has its own enabled-motion rendering/lifecycle tests.
+Widget _withoutRoomMotion(BuildContext context, Widget? child) => MediaQuery(
+  data: MediaQuery.of(context).copyWith(disableAnimations: true),
+  child: child!,
+);
+
 class FakeAudio implements PreviewAudioBackend {
   final positions = StreamController<Duration>.broadcast(sync: true);
   final states = StreamController<PlayerState>.broadcast(sync: true);
@@ -130,6 +137,7 @@ void main() {
     final audio = LocalStoryAudio.fromManifest(manifest([entry()]), story);
     await tester.pumpWidget(
       MaterialApp(
+        builder: _withoutRoomMotion,
         home: PetRadioPreviewScreen(
           story: story,
           playerFactory: () => fake,
@@ -175,6 +183,7 @@ void main() {
       final audio = LocalStoryAudio.fromManifest(manifest([entry()]), story);
       await tester.pumpWidget(
         MaterialApp(
+          builder: _withoutRoomMotion,
           home: PetRadioPreviewScreen(
             story: story,
             playerFactory: () => fake,
@@ -200,6 +209,7 @@ void main() {
       final fake = FakeAudio();
       await tester.pumpWidget(
         MaterialApp(
+          builder: _withoutRoomMotion,
           home: PetRadioPreviewScreen(
             story: story,
             playerFactory: () => fake,

@@ -14,12 +14,19 @@ abstract interface class PreviewAudioBackend {
   Stream<PlayerState> get playerStateStream;
 }
 
-class JustAudioPreviewBackend implements PreviewAudioBackend {
+/// Optional native/asynchronous failures, separate from animation state events.
+abstract interface class PreviewAudioFailureSource {
+  Stream<Object> get failures;
+}
+
+class JustAudioPreviewBackend
+    implements PreviewAudioBackend, PreviewAudioFailureSource {
   final AudioPlayer _player = AudioPlayer();
   @override
   Future<void> load(Uri uri) async {
     await _player.setUrl(uri.toString());
   }
+
   @override
   Future<void> play() => _player.play();
   @override
@@ -38,4 +45,6 @@ class JustAudioPreviewBackend implements PreviewAudioBackend {
   Stream<Duration> get positionStream => _player.positionStream;
   @override
   Stream<PlayerState> get playerStateStream => _player.playerStateStream;
+  @override
+  Stream<Object> get failures => _player.errorStream;
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -90,7 +91,112 @@ class _RabbitSpeechPortraitState extends State<RabbitSpeechPortrait> {
     positions: widget.positions,
     states: widget.states,
     facePainter: (mouth, blink) => RabbitFacePainter(_images, mouth, blink),
+    bodyPainter: (image, time) => RabbitSeatedPainter(image, time),
   );
+}
+
+/// References 09–11 suggest independent relaxed ears, rather than moving the
+/// whole head. The original seated PNG stays a single connected texture.
+/// Smooth weights fade to zero at each ear root and tail base: no row slices,
+/// erased pixels, extra silhouettes, pose swaps or moving paws.
+class RabbitSeatedPainter extends CustomPainter {
+  const RabbitSeatedPainter(this.image, this.time);
+  final ui.Image image;
+  final double time;
+
+  static double _ease(double t) {
+    final v = t.clamp(0.0, 1.0);
+    return v * v * (3 - 2 * v);
+  }
+
+  static Offset pointAt(Offset point, double seconds) {
+    final phase = seconds * math.pi / 3;
+    var result = point;
+    void hinge(Offset root, double angle, double weight) {
+      final p = point - root;
+      final rotated = Offset(
+        p.dx * math.cos(angle) - p.dy * math.sin(angle),
+        p.dx * math.sin(angle) + p.dy * math.cos(angle),
+      );
+      result += (rotated - p) * weight;
+    }
+
+    hinge(
+      const Offset(27, 49),
+      .065 * math.sin(phase),
+      _ease((50 - point.dy) / 12) * _ease((35 - point.dx) / 8),
+    );
+    hinge(
+      const Offset(58, 48),
+      .095 * math.sin(phase * 2) + .02 * math.sin(phase),
+      _ease((51 - point.dy) / 12) * _ease((point.dx - 46) / 10),
+    );
+    hinge(
+      const Offset(19, 134),
+      .07 * math.sin(phase * 2),
+      _ease((22 - point.dx) / 10) *
+          _ease((point.dy - 120) / 7) *
+          _ease((150 - point.dy) / 6),
+    );
+    return result;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const columns = 46;
+    const rows = 80;
+    final vertices = Float32List((columns + 1) * (rows + 1) * 2);
+    final texture = Float32List(vertices.length);
+    final indices = <int>[];
+    for (var y = 0; y <= rows; y++) {
+      for (var x = 0; x <= columns; x++) {
+        final i = (y * (columns + 1) + x) * 2;
+        final source = Offset(x * 2.0, y * 2.0);
+        final destination = pointAt(source, time);
+        vertices[i] = destination.dx;
+        vertices[i + 1] = destination.dy;
+        texture[i] = source.dx;
+        texture[i + 1] = source.dy;
+        if (x < columns && y < rows) {
+          final a = y * (columns + 1) + x;
+          indices.addAll([
+            a,
+            a + 1,
+            a + columns + 1,
+            a + 1,
+            a + columns + 2,
+            a + columns + 1,
+          ]);
+        }
+      }
+    }
+    final mesh = ui.Vertices.raw(
+      ui.VertexMode.triangles,
+      vertices,
+      textureCoordinates: texture,
+      indices: Uint16List.fromList(indices),
+    );
+    canvas.save();
+    canvas.scale(size.width / 92, size.height / 160);
+    canvas.drawVertices(
+      mesh,
+      BlendMode.srcOver,
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..shader = ImageShader(
+          image,
+          TileMode.clamp,
+          TileMode.clamp,
+          Matrix4.identity().storage,
+        ),
+    );
+    canvas.restore();
+    mesh.dispose();
+  }
+
+  @override
+  bool shouldRepaint(RabbitSeatedPainter old) =>
+      old.image != image || old.time != time;
 }
 
 class RabbitFacePainter extends CustomPainter {

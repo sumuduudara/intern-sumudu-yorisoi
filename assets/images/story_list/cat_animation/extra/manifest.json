@@ -1,0 +1,1114 @@
+{
+  "source_file": "cat_extra_animation_sheet.png",
+  "source_sha256": "8a09d01187d2fb24403fe46defa2b6a912650145228d5206d07897bba2fb3124",
+  "original_sheet_size": [
+    1536,
+    1024
+  ],
+  "method": "Original pixels only; low-opacity sheet residue removed, connected-component annotation removal, uniform scaling/translation. No redrawing, mirroring or generated in-betweens. Yarn contact edges use seeded GrabCut segmentation and exclusive post-resize layer masks.",
+  "state": "asset preparation only; visual review required; no Flutter integration",
+  "missing": [
+    "No jumping artwork exists in the supplied sheet.",
+    "No chair artwork exists; sleeping frames contain a pink cushion.",
+    "No tail-free approved seated/walking body layers."
+  ],
+  "groups": {
+    "yarn": 6,
+    "looking_around": 4,
+    "sleeping": 4,
+    "tail": 4
+  },
+  "frames": [
+    {
+      "file": "yarn/yarn_01.png",
+      "source_box": [
+        20,
+        590,
+        157,
+        733
+      ],
+      "source_anchor_local": [
+        65,
+        139
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        51,
+        44,
+        231,
+        226
+      ],
+      "sha256": "ef943c24174cde7169a9f3fb6dd6a1f9ee38fcbdcfeabf97ae74f926947757fa",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/cat_visible_01.png",
+      "source_box": [
+        20,
+        590,
+        157,
+        733
+      ],
+      "source_anchor_local": [
+        65,
+        139
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        51,
+        44,
+        204,
+        215
+      ],
+      "sha256": "0650f72e58a415d2c34464f98f9550ad275cf73b1790a6aac539dfb80b063f79",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/ball_visible_01.png",
+      "source_box": [
+        20,
+        590,
+        157,
+        733
+      ],
+      "source_anchor_local": [
+        65,
+        139
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        157,
+        156,
+        231,
+        226
+      ],
+      "sha256": "0a109bea6c304a0cb3b1b2c59dac42fd032609c1bbd5e1850cb89c33d766a2a8",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/yarn_02.png",
+      "source_box": [
+        163,
+        590,
+        306,
+        733
+      ],
+      "source_anchor_local": [
+        65,
+        139
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        45,
+        45,
+        239,
+        226
+      ],
+      "sha256": "163caed27c68375d14fabca5213482ca1fd9374350cfb8322ae102a3f0ce6a9f",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/cat_visible_02.png",
+      "source_box": [
+        163,
+        590,
+        306,
+        733
+      ],
+      "source_anchor_local": [
+        65,
+        139
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        45,
+        45,
+        209,
+        216
+      ],
+      "sha256": "d48fda7b439830860e0c2cc2526a3e51b044592e8b5be5b34b08ceedcff5da2f",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/ball_visible_02.png",
+      "source_box": [
+        163,
+        590,
+        306,
+        733
+      ],
+      "source_anchor_local": [
+        65,
+        139
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        165,
+        159,
+        239,
+        226
+      ],
+      "sha256": "3d6a8bb40b1362624dac287486c98f86d8fbe92882ecf9144f3160d1f72a60d7",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/yarn_03.png",
+      "source_box": [
+        307,
+        588,
+        452,
+        733
+      ],
+      "source_anchor_local": [
+        66,
+        141
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        46,
+        41,
+        239,
+        223
+      ],
+      "sha256": "2dd6d60c2cfcd87587bbd4b0c7b608d1a36d2e08486bd7e33e5760f74ee0dce7",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/cat_visible_03.png",
+      "source_box": [
+        307,
+        588,
+        452,
+        733
+      ],
+      "source_anchor_local": [
+        66,
+        141
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        46,
+        41,
+        213,
+        216
+      ],
+      "sha256": "2c6e79e352fcfbdfb276f1016aa4d8310903eceb7641f68aed264f9226746b6d",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/ball_visible_03.png",
+      "source_box": [
+        307,
+        588,
+        452,
+        733
+      ],
+      "source_anchor_local": [
+        66,
+        141
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        166,
+        156,
+        239,
+        223
+      ],
+      "sha256": "a397b08321af2084fb4c15016838b1703a7ed19f132bb41f4a5b9be418fdcf2d",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/yarn_04.png",
+      "source_box": [
+        448,
+        590,
+        591,
+        733
+      ],
+      "source_anchor_local": [
+        66,
+        139
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        42,
+        41,
+        234,
+        226
+      ],
+      "sha256": "a2dc3253d3fd782e29a5d98a8fa7711f47674f15802f63f4332007e9799cfcb5",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/cat_visible_04.png",
+      "source_box": [
+        448,
+        590,
+        591,
+        733
+      ],
+      "source_anchor_local": [
+        66,
+        139
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        42,
+        41,
+        210,
+        216
+      ],
+      "sha256": "e5e5bf83037ac4a49bbb3b696b729959028fabc0114bb4130819d29c4cf640e9",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/ball_visible_04.png",
+      "source_box": [
+        448,
+        590,
+        591,
+        733
+      ],
+      "source_anchor_local": [
+        66,
+        139
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        164,
+        159,
+        234,
+        226
+      ],
+      "sha256": "483104b7b19be9924ecd7f35b6f4d9a65d607bba8480665a9df4877f0ddb5800",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/yarn_05.png",
+      "source_box": [
+        590,
+        588,
+        723,
+        733
+      ],
+      "source_anchor_local": [
+        65,
+        141
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        54,
+        38,
+        221,
+        226
+      ],
+      "sha256": "6f4cfe3a994f164f4a79885a146629ab7f076e29d643c90ee0eca946c7056212",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/cat_visible_05.png",
+      "source_box": [
+        590,
+        588,
+        723,
+        733
+      ],
+      "source_anchor_local": [
+        65,
+        141
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        54,
+        38,
+        201,
+        219
+      ],
+      "sha256": "37a4485c90dd9de33c4b7cdf72b5a6bb8fe16ae85a412f9394e60ff81585c0eb",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/ball_visible_05.png",
+      "source_box": [
+        590,
+        588,
+        723,
+        733
+      ],
+      "source_anchor_local": [
+        65,
+        141
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        151,
+        158,
+        221,
+        226
+      ],
+      "sha256": "994634365a82a6812697fd2c5dac9d1380c047c118e7a2f28665685aebc26341",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/yarn_06.png",
+      "source_box": [
+        721,
+        588,
+        856,
+        733
+      ],
+      "source_anchor_local": [
+        67,
+        141
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        38,
+        38,
+        219,
+        226
+      ],
+      "sha256": "16ad7d5b370fd6af7eb3e3ec602f9049195916880ac88527aeb902ffeeb85cdd",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/cat_visible_06.png",
+      "source_box": [
+        721,
+        588,
+        856,
+        733
+      ],
+      "source_anchor_local": [
+        67,
+        141
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        38,
+        38,
+        205,
+        216
+      ],
+      "sha256": "d0f8ecdfd91cc92b19957e698bdc58c43a04362eb700ade946f32aba3e1f2a01",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "yarn/ball_visible_06.png",
+      "source_box": [
+        721,
+        588,
+        856,
+        733
+      ],
+      "source_anchor_local": [
+        67,
+        141
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.42,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        151,
+        160,
+        219,
+        226
+      ],
+      "sha256": "a0299c01ee5673ae01a4f763a5b77a222045d5ee0395dec2e4b2510696ceff3a",
+      "notes": [
+        "Visible pixels only: paws/ball hide underlying artwork. Keep matching numbered layers together.",
+        "Ball/Cat separation follows visible colors at the contact edge; a complete hidden paw or independent fully round ball is not reconstructed."
+      ]
+    },
+    {
+      "file": "looking_around/look_01.png",
+      "source_box": [
+        906,
+        580,
+        1033,
+        735
+      ],
+      "source_anchor_local": [
+        70,
+        151
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.32,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        45,
+        39,
+        192,
+        229
+      ],
+      "sha256": "8eb6db3b9b85debab9181d7462e1d5f2b50bad5b25a223b2bc04ef8a9016887d",
+      "notes": [
+        "Different head/body drawings; alignment cannot remove source pose/proportion differences."
+      ]
+    },
+    {
+      "file": "looking_around/look_02.png",
+      "source_box": [
+        1077,
+        580,
+        1196,
+        735
+      ],
+      "source_anchor_local": [
+        52,
+        151
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.32,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        68,
+        38,
+        219,
+        229
+      ],
+      "sha256": "beac09cb676e251600064090f067b6d37b74fd59af5a32f3ab1a8964d4e5083c",
+      "notes": [
+        "Different head/body drawings; alignment cannot remove source pose/proportion differences."
+      ]
+    },
+    {
+      "file": "looking_around/look_03.png",
+      "source_box": [
+        1214,
+        577,
+        1335,
+        735
+      ],
+      "source_anchor_local": [
+        66,
+        154
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.32,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        54,
+        34,
+        200,
+        230
+      ],
+      "sha256": "421900d63f4b07de0ed32ae41e539a134d1945aaa2c137ac801739d44ab2b697",
+      "notes": [
+        "Different head/body drawings; alignment cannot remove source pose/proportion differences."
+      ]
+    },
+    {
+      "file": "looking_around/look_04.png",
+      "source_box": [
+        1372,
+        576,
+        1506,
+        735
+      ],
+      "source_anchor_local": [
+        65,
+        155
+      ],
+      "anchor_px": [
+        132,
+        224
+      ],
+      "scale": 1.32,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        63,
+        32,
+        214,
+        229
+      ],
+      "sha256": "28c9dfc1eef1fdb62a6b9b186f901d93a825dac312abb23eb11835f68870f2c5",
+      "notes": [
+        "Different head/body drawings; alignment cannot remove source pose/proportion differences."
+      ]
+    },
+    {
+      "file": "sleeping/sleep_01.png",
+      "source_box": [
+        35,
+        850,
+        246,
+        986
+      ],
+      "source_anchor_local": [
+        105.5,
+        132
+      ],
+      "anchor_px": [
+        160,
+        224
+      ],
+      "scale": 1.34,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        27,
+        56,
+        301,
+        229
+      ],
+      "sha256": "037804b41e5276282e27b0ad5abde7a92a99da12caa568206ca6756d2af8996c",
+      "notes": [
+        "Cushion is not a chair. Cat+cushion kept together: a clean independent cushion and occluded Cat pixels are not available.",
+        "Source frames are settling/eye closure, not a complete breathing deformation cycle."
+      ]
+    },
+    {
+      "file": "sleeping/sleep_02.png",
+      "source_box": [
+        246,
+        850,
+        455,
+        986
+      ],
+      "source_anchor_local": [
+        104.5,
+        132
+      ],
+      "anchor_px": [
+        160,
+        224
+      ],
+      "scale": 1.34,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        32,
+        55,
+        296,
+        229
+      ],
+      "sha256": "fa8bd423d89bbc85fbc41a7805e0c7bf93502e39ef8c128286f615d766e76741",
+      "notes": [
+        "Cushion is not a chair. Cat+cushion kept together: a clean independent cushion and occluded Cat pixels are not available.",
+        "Source frames are settling/eye closure, not a complete breathing deformation cycle."
+      ]
+    },
+    {
+      "file": "sleeping/sleep_03.png",
+      "source_box": [
+        455,
+        850,
+        663,
+        986
+      ],
+      "source_anchor_local": [
+        104.0,
+        132
+      ],
+      "anchor_px": [
+        160,
+        224
+      ],
+      "scale": 1.34,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        29,
+        55,
+        284,
+        229
+      ],
+      "sha256": "0746a9eef0e821c5c8665ff2574e1a838f2fde02efa59b15016e1bb44ceb9ce8",
+      "notes": [
+        "Cushion is not a chair. Cat+cushion kept together: a clean independent cushion and occluded Cat pixels are not available.",
+        "Source frames are settling/eye closure, not a complete breathing deformation cycle."
+      ]
+    },
+    {
+      "file": "sleeping/sleep_04.png",
+      "source_box": [
+        661,
+        850,
+        868,
+        986
+      ],
+      "source_anchor_local": [
+        103.5,
+        132
+      ],
+      "anchor_px": [
+        160,
+        224
+      ],
+      "scale": 1.34,
+      "canvas": [
+        320,
+        256
+      ],
+      "visible_bbox": [
+        21,
+        59,
+        282,
+        229
+      ],
+      "sha256": "c436278b485913c050d0c365649ddb73d7512f3614e677745eed3ca530e29eaa",
+      "notes": [
+        "Cushion is not a chair. Cat+cushion kept together: a clean independent cushion and occluded Cat pixels are not available.",
+        "Source frames are settling/eye closure, not a complete breathing deformation cycle."
+      ]
+    },
+    {
+      "file": "tail/tail_01.png",
+      "source_box": [
+        906,
+        853,
+        999,
+        973
+      ],
+      "source_anchor_local": [
+        24,
+        115
+      ],
+      "anchor_px": [
+        86,
+        222
+      ],
+      "scale": 1.55,
+      "canvas": [
+        256,
+        256
+      ],
+      "visible_bbox": [
+        53,
+        56,
+        184,
+        227
+      ],
+      "sha256": "84767335df1242c8d6705b7760bba2ea81dba5f75ab5661c0c904365f7fe4aaf",
+      "notes": [
+        "Approximate visible cut-root anchor; not a verified anatomical pivot.",
+        "Do not overlay on approved seated/walking PNGs that already include a tail. Tail-free matching body art is missing."
+      ]
+    },
+    {
+      "file": "tail/tail_02.png",
+      "source_box": [
+        1056,
+        852,
+        1184,
+        973
+      ],
+      "source_anchor_local": [
+        24,
+        116
+      ],
+      "anchor_px": [
+        86,
+        222
+      ],
+      "scale": 1.55,
+      "canvas": [
+        256,
+        256
+      ],
+      "visible_bbox": [
+        50,
+        76,
+        238,
+        227
+      ],
+      "sha256": "000ebb02273c4b7cec41cbb6024802365d917fea2793aa3ad8c872810ef23029",
+      "notes": [
+        "Approximate visible cut-root anchor; not a verified anatomical pivot.",
+        "Do not overlay on approved seated/walking PNGs that already include a tail. Tail-free matching body art is missing."
+      ]
+    },
+    {
+      "file": "tail/tail_03.png",
+      "source_box": [
+        1210,
+        852,
+        1330,
+        973
+      ],
+      "source_anchor_local": [
+        27,
+        116
+      ],
+      "anchor_px": [
+        86,
+        222
+      ],
+      "scale": 1.55,
+      "canvas": [
+        256,
+        256
+      ],
+      "visible_bbox": [
+        48,
+        79,
+        227,
+        227
+      ],
+      "sha256": "8b576e0f46ee482f35af4b8b52e35466ba680d115ca6df05ed5d1634eefecea5",
+      "notes": [
+        "Approximate visible cut-root anchor; not a verified anatomical pivot.",
+        "Do not overlay on approved seated/walking PNGs that already include a tail. Tail-free matching body art is missing."
+      ]
+    },
+    {
+      "file": "tail/tail_04.png",
+      "source_box": [
+        1363,
+        852,
+        1487,
+        973
+      ],
+      "source_anchor_local": [
+        27,
+        116
+      ],
+      "anchor_px": [
+        86,
+        222
+      ],
+      "scale": 1.55,
+      "canvas": [
+        256,
+        256
+      ],
+      "visible_bbox": [
+        48,
+        53,
+        224,
+        227
+      ],
+      "sha256": "f1d4fdb899f22e1a9013950d4086754b96f9e5a7578853770dfdff0d48a616a4",
+      "notes": [
+        "Approximate visible cut-root anchor; not a verified anatomical pivot.",
+        "Do not overlay on approved seated/walking PNGs that already include a tail. Tail-free matching body art is missing."
+      ]
+    }
+  ],
+  "prepared_date": "2026-12-10",
+  "png_count": 30,
+  "preview_directory": "/Users/sumuduudara/.codex/visualizations/2026/10/13/01a132d8-fffb-7771-98f5-5344253a23d9/cat-extra-animation-2026-12-10",
+  "previews": {
+    "yarn": {
+      "file": "cat_yarn_preview.gif",
+      "source_sequence": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        5,
+        4,
+        3,
+        2
+      ],
+      "duration_ms": [
+        1000,
+        500,
+        500,
+        600,
+        600,
+        1100,
+        600,
+        600,
+        500,
+        500
+      ],
+      "note": "Original poses only; no generated tween frames or crossfade. Matte background is preview only."
+    },
+    "looking_around": {
+      "file": "cat_looking_around_preview.gif",
+      "source_sequence": [
+        1,
+        2,
+        1,
+        3,
+        4,
+        3
+      ],
+      "duration_ms": [
+        1500,
+        1700,
+        1300,
+        1600,
+        1800,
+        1400
+      ],
+      "note": "Original poses only; no generated tween frames or crossfade. Matte background is preview only."
+    },
+    "sleeping": {
+      "file": "cat_sleeping_preview.gif",
+      "source_sequence": [
+        1,
+        2,
+        3,
+        4,
+        3,
+        2
+      ],
+      "duration_ms": [
+        1600,
+        1200,
+        2000,
+        2600,
+        2000,
+        1200
+      ],
+      "note": "Original poses only; no generated tween frames or crossfade. Matte background is preview only."
+    },
+    "tail": {
+      "file": "cat_tail_preview.gif",
+      "source_sequence": [
+        1,
+        3,
+        2,
+        4,
+        2,
+        3
+      ],
+      "duration_ms": [
+        700,
+        650,
+        700,
+        700,
+        700,
+        650
+      ],
+      "note": "Original poses only; no generated tween frames or crossfade. Matte background is preview only."
+    }
+  },
+  "limitations": [
+    "No jump/crouch/takeoff/airborne/landing sequence in the supplied sheet; zero jump frames exported.",
+    "No chair in the supplied sheet; the sleeping Cat lies on a cushion.",
+    "Yarn layers are matching visible-pixel pairs, not complete unoccluded props. Move/reuse as pairs; do not assume a full paw or ball exists behind contact areas.",
+    "Sleeping Cat and cushion remain together. Clean separation would require reconstructed hidden pixels or artist-provided layers.",
+    "Looking-around poses vary in head size, body drawing and tail side. Uniform scale and paw alignment cannot remove these source differences.",
+    "Tail roots are flat/cut, differently shaped and only approximately aligned. These are reference candidates, not approved overlays for the existing Cat.",
+    "A matching tail-free seated body and tail-free walking poses plus anatomical pivot registration are still needed for independent tail animation.",
+    "Yarn/body poses are low-resolution illustrations and are not a verified seamless loop. Long holds are preview timing only.",
+    "Low-opacity source residue was removed; very faint source edge pixels may be lost. Small watercolor/ink fringes can remain at zoomed magnification.",
+    "No Flutter, pubspec, running application, original assets or other pets were modified."
+  ]
+}
