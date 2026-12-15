@@ -16,11 +16,13 @@ class _User extends Fake implements User {
   String? savedName;
   Object? profileError;
   int profileWrites = 0;
+  void Function()? onProfileWrite;
   @override
   Future<void> updateDisplayName(String? displayName) async {
     profileWrites++;
     if (profileError != null) throw profileError!;
     savedName = displayName;
+    onProfileWrite?.call();
   }
 
   Object? reloadError;
@@ -107,6 +109,71 @@ class _Auth extends Fake implements FirebaseAuth {
 }
 
 void main() {
+  test(
+    'nickname saves the current account only and trims the profile',
+    () async {
+      final user = _User();
+      final auth = _Auth()..user = user;
+      final service = FirebaseAuthService(auth: auth);
+      await service.updateNickname(
+        expectedUserId: user.uid,
+        nickname: '  さくら  ',
+      );
+      expect(user.savedName, 'さくら');
+      await expectLater(
+        service.updateNickname(
+          expectedUserId: 'different-user',
+          nickname: 'wrong',
+        ),
+        throwsStateError,
+      );
+      expect(user.profileWrites, 1);
+      auth.user = null;
+      await expectLater(
+        service.updateNickname(expectedUserId: user.uid, nickname: 'wrong'),
+        throwsStateError,
+      );
+      expect(user.profileWrites, 1);
+    },
+  );
+  test(
+    'nickname invalid inputs and profile failure never report success',
+    () async {
+      final user = _User();
+      final service = FirebaseAuthService(auth: _Auth()..user = user);
+      for (final input in ['', '  ', 'あ' * 31, 'name\nline']) {
+        await expectLater(
+          service.updateNickname(expectedUserId: user.uid, nickname: input),
+          throwsFormatException,
+        );
+      }
+      expect(user.profileWrites, 0);
+      user.profileError = FirebaseAuthException(code: 'network-request-failed');
+      await expectLater(
+        service.updateNickname(expectedUserId: user.uid, nickname: 'さくら'),
+        throwsA(isA<FirebaseAuthException>()),
+      );
+      expect(user.savedName, isNull);
+    },
+  );
+
+  test(
+    'session change during profile write does not report current-user success',
+    () async {
+      final user = _User();
+      final other = _User();
+      final auth = _Auth()..user = user;
+      user.onProfileWrite = () => auth.user = other;
+      // Same UID represents the same account, so use signed-out state here.
+      user.onProfileWrite = () => auth.user = null;
+      await expectLater(
+        FirebaseAuthService(auth: auth)
+            .updateNickname(expectedUserId: user.uid, nickname: 'さくら'),
+        throwsStateError,
+      );
+      expect(other.savedName, isNull);
+    },
+  );
   test(
     'register creates once then persists trimmed optional displayName',
     () async {

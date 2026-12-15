@@ -22,6 +22,7 @@ import '../widgets/stories/dolphin_speech_portrait.dart';
 import '../widgets/stories/dolphin_original_body.dart';
 import '../widgets/stories/dolphin_room_view.dart';
 import '../../services/audio/preview_audio_backend.dart';
+import '../../services/settings/audio_preferences.dart';
 import '../widgets/stories/story_list_design.dart';
 
 class PetRadioPreviewScreen extends StatefulWidget {
@@ -31,9 +32,11 @@ class PetRadioPreviewScreen extends StatefulWidget {
     this.audioLoader,
     this.playerFactory,
     this.envelopeLoader,
+    this.preferences,
   });
 
   final Story story;
+  final AudioPreferences? preferences;
   final Future<LocalStoryAudio> Function(Story)? audioLoader;
   final PreviewAudioBackend Function()? playerFactory;
   final Future<SpeechEnvelope> Function(LocalStoryAudio)? envelopeLoader;
@@ -54,6 +57,10 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
   bool _loadBusy = false;
   bool _exitError = false;
   String? _error;
+  String? _autoPlayNotice;
+  bool _initialPlaybackHandled = false;
+  bool _userPlaybackInteracted = false;
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -71,6 +78,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
   Future<void> _loadAudio({bool retry = false}) async {
     if (_loadBusy || _leaving) return;
     _loadBusy = true;
+    final generation = ++_loadGeneration;
     try {
       if (retry) {
         setState(() {
@@ -102,6 +110,10 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
           // Missing/mismatched sidecar keeps the mouth closed, audio unchanged.
         }
       }
+      if (!retry && !_initialPlaybackHandled) {
+        _initialPlaybackHandled = true;
+        unawaited(_autoPlayOnEntry(generation));
+      }
     } catch (_) {
       if (mounted && !_leaving) {
         setState(() => _error = 'このお話の未承認ローカル音声は準備中です。');
@@ -115,6 +127,33 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
     }
   }
 
+  Future<void> _autoPlayOnEntry(int generation) async {
+    final settings = widget.preferences ?? AudioPreferences.instance;
+    await settings.load();
+    if (!mounted ||
+        _leaving ||
+        !_ready ||
+        _error != null ||
+        generation != _loadGeneration ||
+        !settings.autoPlay ||
+        _userPlaybackInteracted ||
+        _player.playing ||
+        !(ModalRoute.of(context)?.isCurrent ?? true)) {
+      return;
+    }
+    // Browser policy rejection must leave the manual Play control usable.
+    unawaited(
+      _player.play().catchError((Object _) {
+        if (mounted &&
+            !_leaving &&
+            generation == _loadGeneration &&
+            !_player.playing) {
+          setState(() => _autoPlayNotice = '自動再生できませんでした。再生ボタンを押してください。');
+        }
+      }),
+    );
+  }
+
   void _playbackFailed({String message = '音声を再生できませんでした。'}) {
     if (!mounted || _leaving) return;
     setState(() {
@@ -125,11 +164,12 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
     unawaited(_player.pause().catchError((Object _) {}));
   }
 
-  // Reload this exact story/revision; never auto-play.
+  // Retry this exact story/revision without repeating the initial autoplay attempt.
   Future<void> _retryAudio() => _loadAudio(retry: true);
 
   void _play() {
     if (!mounted || !_ready || _leaving) return;
+    if (_autoPlayNotice != null) setState(() => _autoPlayNotice = null);
     // just_audio play() completes on pause/end; awaiting it would block pause.
     unawaited(
       _player.play().catchError((Object _) {
@@ -140,6 +180,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
 
   Future<void> _togglePlayback() async {
     if (!_ready || _actionBusy || _leaving) return;
+    _userPlaybackInteracted = true;
     _actionBusy = true;
     try {
       if (_player.processingState == ProcessingState.completed) {
@@ -160,6 +201,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
 
   Future<void> _seek(Duration value) async {
     if (!_ready || _leaving) return;
+    _userPlaybackInteracted = true;
     try {
       await _player.seek(value);
     } catch (_) {
@@ -223,7 +265,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
               processing == ProcessingState.loading ||
               processing == ProcessingState.buffering);
       final completed = _ready && processing == ProcessingState.completed;
-      if (!waiting && !completed && _error == null) {
+      if (!waiting && !completed && _error == null && _autoPlayNotice == null) {
         return const SizedBox.shrink();
       }
       return Semantics(
@@ -240,6 +282,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
                 ),
               Text(
                 _error ??
+                    _autoPlayNotice ??
                     (completed
                         ? '再生が終わりました。もう一度聴けます。'
                         : (_ready ? '音声を読み込んでいます…' : '音声を準備しています…')),

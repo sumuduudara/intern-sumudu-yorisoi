@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import '../../services/settings/audio_preferences.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -55,6 +59,12 @@ class _StoryListScreenState extends State<StoryListScreen> {
     try {
       final pet = StorySelection.approvedPets[widget.result.main]!;
       final player = _previewPlayer ??= AudioPlayer();
+      _sampleSettings ??= AudioPreferenceBinding(
+        AudioPreferences.instance,
+        player.setVolume,
+        onFailure: player.pause,
+      );
+      await _sampleSettings!.synchronize();
       await player.setAsset('assets/audio/test/${pet.name}_test.wav');
       await player.play();
     } catch (_) {
@@ -67,6 +77,7 @@ class _StoryListScreenState extends State<StoryListScreen> {
     }
   }
 
+  AudioPreferenceBinding? _sampleSettings;
   List<StoryPreview> _previews = [];
   bool _previewLoading = true;
   String? _previewError;
@@ -197,9 +208,14 @@ class _StoryListScreenState extends State<StoryListScreen> {
     }
   }
 
+  Future<void> _disposeSample() async {
+    await _sampleSettings?.dispose();
+    await _previewPlayer?.dispose();
+  }
+
   @override
   void dispose() {
-    _previewPlayer?.dispose();
+    unawaited(_disposeSample());
     _controller.dispose();
     super.dispose();
   }

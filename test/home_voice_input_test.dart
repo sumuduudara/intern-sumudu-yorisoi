@@ -464,9 +464,22 @@ void main() {
       await tester.tap(find.byKey(const Key('home-settings')));
       await tester.pumpAndSettle();
       expect(fake.cancels, 1);
-      expect(textOf(tester), '元の気持ち');
+      expect(
+        tester
+            .widget<TextField>(find.byKey(input, skipOffstage: false))
+            .controller!
+            .text,
+        '元の気持ち',
+      );
       oldResult('遅い結果', true);
+      await tester.scrollUntilVisible(
+        find.text('ログアウト'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.tap(find.text('ログアウト'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ログアウトする'));
       await tester.pumpAndSettle();
       expect(logoutCalls, 1);
       expect(find.byType(WelcomeScreen), findsOneWidget);
