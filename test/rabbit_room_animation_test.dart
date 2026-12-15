@@ -134,8 +134,8 @@ void main() {
     () {
       const cloud = Offset(.3, .08), bloom = Offset(.12, .88);
       expect(
-        (RabbitGardenBackgroundPainter.pointAt(cloud, .125) - cloud).dx,
-        greaterThan(.02),
+        RabbitGardenBackgroundPainter.pointAt(cloud, .125),
+        cloud, // Clouds now move as original rigid layers, not a sky warp.
       );
       expect(
         (RabbitGardenBackgroundPainter.pointAt(bloom, .03) - bloom).distance,

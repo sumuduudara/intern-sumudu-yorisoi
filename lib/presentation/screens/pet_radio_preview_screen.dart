@@ -1,4 +1,5 @@
 import '../widgets/stories/rabbit_room_effects.dart';
+import '../widgets/stories/pet_environment_integration.dart';
 
 import 'dart:async';
 
@@ -29,11 +30,13 @@ class PetRadioPreviewScreen extends StatefulWidget {
     required this.story,
     this.audioLoader,
     this.playerFactory,
+    this.envelopeLoader,
   });
 
   final Story story;
   final Future<LocalStoryAudio> Function(Story)? audioLoader;
   final PreviewAudioBackend Function()? playerFactory;
+  final Future<SpeechEnvelope> Function(LocalStoryAudio)? envelopeLoader;
 
   @override
   State<PetRadioPreviewScreen> createState() => _PetRadioPreviewScreenState();
@@ -91,7 +94,9 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
       });
       if (kDebugMode) {
         try {
-          final envelope = await SpeechEnvelope.load(audio);
+          final envelope = await (widget.envelopeLoader ?? SpeechEnvelope.load)(
+            audio,
+          );
           if (mounted && !_leaving) setState(() => _envelope = envelope);
         } catch (_) {
           // Missing/mismatched sidecar keeps the mouth closed, audio unchanged.
@@ -110,11 +115,11 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
     }
   }
 
-  void _playbackFailed() {
+  void _playbackFailed({String message = '音声を再生できませんでした。'}) {
     if (!mounted || _leaving) return;
     setState(() {
       _ready = false;
-      _error = '音声を再生できませんでした。';
+      _error = message;
     });
     // An asynchronous decoder/network failure must not leave speech moving.
     unawaited(_player.pause().catchError((Object _) {}));
@@ -158,7 +163,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
     try {
       await _player.seek(value);
     } catch (_) {
-      if (mounted) setState(() => _error = '再生位置を変更できませんでした。');
+      _playbackFailed(message: '再生位置を変更できませんでした。');
     }
   }
 
@@ -416,6 +421,12 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
           'ローカル音声テスト（未承認・公開不可）',
           style: storyText(compact ? 11 : 12, color: storyMuted),
         ),
+        Text(
+          '事前収録のお話です（生配信ではありません）',
+          key: const Key('pet-radio-prerecorded'),
+          textAlign: TextAlign.center,
+          style: storyText(11, color: storyMuted),
+        ),
         if (_audio != null)
           Text(
             _audio!.credit,
@@ -444,73 +455,96 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
     ),
   );
 
-  Widget _catPlaybackToggle() => StreamBuilder<PlayerState>(
-    stream: _player.playerStateStream,
-    builder: (context, snapshot) {
-      final state = snapshot.data;
-      final playing =
-          state?.playing == true &&
-          state?.processingState != ProcessingState.completed;
-      return Container(
-        width: 72,
-        height: 72,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [catPlayTop, catPlayBottom],
-          ),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x30C48895),
-              blurRadius: 18,
-              offset: Offset(0, 8),
+  Widget _catPlaybackToggle({bool compact = false}) =>
+      StreamBuilder<PlayerState>(
+        stream: _player.playerStateStream,
+        builder: (context, snapshot) {
+          final state = snapshot.data;
+          final playing =
+              state?.playing == true &&
+              state?.processingState != ProcessingState.completed;
+          return Container(
+            width: compact ? 60 : 72,
+            height: compact ? 60 : 72,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [catPlayTop, catPlayBottom],
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x30C48895),
+                  blurRadius: 18,
+                  offset: Offset(0, 8),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: FloatingActionButton(
-          key: const Key('preview-audio-toggle'),
-          tooltip: playing ? '一時停止' : '再生',
-          onPressed: _ready ? _togglePlayback : null,
-          elevation: 0,
-          focusElevation: 0,
-          hoverElevation: 0,
-          highlightElevation: 0,
-          backgroundColor: Colors.transparent,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Icon(playing ? Icons.pause : Icons.play_arrow, size: 38),
-        ),
+            child: FloatingActionButton(
+              key: const Key('preview-audio-toggle'),
+              tooltip: playing ? '一時停止' : '再生',
+              onPressed: _ready ? _togglePlayback : null,
+              elevation: 0,
+              focusElevation: 0,
+              hoverElevation: 0,
+              highlightElevation: 0,
+              backgroundColor: Colors.transparent,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Icon(
+                playing ? Icons.pause : Icons.play_arrow,
+                size: compact ? 32 : 38,
+              ),
+            ),
+          );
+        },
       );
-    },
+
+  Widget _catProgress() => SliderTheme(
+    data: SliderTheme.of(context).copyWith(
+      trackHeight: 4,
+      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+      overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+    ),
+    child: _progressControls(compact: true, tint: catRose),
   );
 
-  Widget _catAudioControls() => Container(
+  Widget _catAudioControls({bool compact = false}) => Container(
     key: const Key('cat-final-audio-card'),
-    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
+    padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 24, vertical: 14),
     decoration: BoxDecoration(
       color: catCard.withValues(alpha: .96),
       borderRadius: BorderRadius.circular(42),
     ),
     child: Column(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           widget.story.title,
           textAlign: TextAlign.center,
-          style: storyText(20, color: catInk, weight: FontWeight.w700),
+          style: storyText(
+            compact ? 18 : 20,
+            color: catInk,
+            weight: FontWeight.w700,
+          ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: EdgeInsets.symmetric(vertical: 3),
           child: Column(
             children: [
               Text(
                 'ローカル音声テスト（未承認・公開不可）',
                 textAlign: TextAlign.center,
-                style: storyText(12, color: catMuted),
+                style: storyText(compact ? 11 : 12, color: catMuted),
+              ),
+              Text(
+                '事前収録のお話です（生配信ではありません）',
+                key: const Key('pet-radio-prerecorded'),
+                textAlign: TextAlign.center,
+                style: storyText(11, color: catMuted),
               ),
               if (_audio != null)
                 Padding(
@@ -518,25 +552,31 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
                   child: Text(
                     _audio!.credit,
                     textAlign: TextAlign.center,
-                    style: storyText(13, color: catMuted),
+                    style: storyText(compact ? 11 : 12, color: catMuted),
                   ),
                 ),
             ],
           ),
         ),
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            trackHeight: 4,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
-            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+        if (compact)
+          Row(
+            children: [
+              _catPlaybackToggle(compact: true),
+              const SizedBox(width: 12),
+              Expanded(child: _catProgress()),
+            ],
+          )
+        else ...[
+          _catProgress(),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: _catPlaybackToggle(),
           ),
-          child: _progressControls(compact: true, tint: catRose),
+        ],
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: _playbackStatus(),
         ),
-        Padding(
-          padding: const EdgeInsets.only(top: 16),
-          child: _catPlaybackToggle(),
-        ),
-        _playbackStatus(),
       ],
     ),
   );
@@ -561,7 +601,9 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
                     _player.playing,
                     _player.processingState,
                   ),
-                  walkingEnabled: _ready && !_leaving && _error == null,
+                  // Approved Cat Room: keep the original seated portrait.
+                  // Audio readiness must never enable the legacy walking rig.
+                  walkingEnabled: false,
                   envelope: _envelope,
                   positions: _player.positionStream,
                   portrait: CatSpeechPortrait(
@@ -570,7 +612,9 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
                     positions: _player.positionStream,
                     states: _player.playerStateStream,
                   ),
-                  controls: _catAudioControls(),
+                  controls: _catAudioControls(
+                    compact: MediaQuery.sizeOf(context).height < 800,
+                  ),
                 ),
               ),
             ),
@@ -615,29 +659,38 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
                       ),
                       const SizedBox(height: 24),
                       if (kDebugMode && widget.story.petType == StoryPet.rabbit)
-                        RabbitSpeechPortrait(
-                          envelope: _envelope,
-                          positions: _player.positionStream,
-                          states: _player.playerStateStream,
+                        PetEnvironmentIntegration(
+                          pet: StoryPet.rabbit,
+                          child: RabbitSpeechPortrait(
+                            envelope: _envelope,
+                            positions: _player.positionStream,
+                            states: _player.playerStateStream,
+                          ),
                         )
                       else if (kDebugMode &&
                           widget.story.petType == StoryPet.dog)
-                        DogSpeechPortrait(
-                          envelope: _envelope,
-                          positions: _player.positionStream,
-                          states: _player.playerStateStream,
+                        PetEnvironmentIntegration(
+                          pet: StoryPet.dog,
+                          child: DogSpeechPortrait(
+                            envelope: _envelope,
+                            positions: _player.positionStream,
+                            states: _player.playerStateStream,
+                          ),
                         )
                       else if (kDebugMode &&
                           widget.story.petType == StoryPet.dolphin)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: DolphinSpeechPortrait(
-                            height: 288,
-                            composeBody: (portrait) =>
-                                DolphinOriginalBody(portrait: portrait),
-                            envelope: _envelope,
-                            positions: _player.positionStream,
-                            states: _player.playerStateStream,
+                          child: PetEnvironmentIntegration(
+                            pet: StoryPet.dolphin,
+                            child: DolphinSpeechPortrait(
+                              height: 288,
+                              composeBody: (portrait) =>
+                                  DolphinOriginalBody(portrait: portrait),
+                              envelope: _envelope,
+                              positions: _player.positionStream,
+                              states: _player.playerStateStream,
+                            ),
                           ),
                         )
                       else if (kDebugMode)

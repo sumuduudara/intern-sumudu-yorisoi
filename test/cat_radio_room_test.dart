@@ -14,12 +14,11 @@ import 'package:yorisoi/presentation/screens/pet_radio_preview_screen.dart';
 import 'package:yorisoi/presentation/widgets/stories/cat_radio_room_view.dart';
 import 'package:yorisoi/presentation/widgets/stories/cat_speech_portrait.dart';
 import 'package:yorisoi/presentation/widgets/stories/cat_room_walker.dart';
-import 'package:yorisoi/presentation/widgets/stories/cat_room_design.dart';
 import 'package:yorisoi/presentation/widgets/stories/rabbit_room_effects.dart';
 import 'package:yorisoi/presentation/widgets/stories/dog_room_view.dart';
 import 'package:yorisoi/presentation/widgets/stories/dolphin_room_view.dart';
 
-import 'cat_room_walker_test.dart' show diagnostic;
+import 'package:yorisoi/presentation/widgets/stories/cat_room_effects.dart';
 
 import 'local_story_audio_test.dart' show FakeAudio;
 import 'support/fake_story_repository.dart';
@@ -70,29 +69,18 @@ Future<FakeAudio> openRoom(
       ),
     ),
   );
-  final isCat = find.byType(CatRoomWalker).evaluate().isNotEmpty;
-  if (isCat && !failLoad) {
+  if (find.byType(CatRadioRoomView).evaluate().isNotEmpty && !failLoad) {
     await tester.runAsync(() async {
-      final context = tester.element(find.byType(PetRadioPreviewScreen));
+      final context = tester.element(find.byType(CatRadioRoomView));
       for (final asset in [
         catRoomBackgroundAsset,
         catPortraitAsset,
-        ...catRoomActivityAssets,
+        '${catRoomCompleteAssets}seated_body.png',
+        '${catRoomCompleteAssets}seated_tail.png',
       ]) {
         await precacheImage(AssetImage(asset), context);
       }
     });
-    for (
-      var i = 0;
-      i < 200 && !diagnostic<bool>(tester, 'roomAssetsReady');
-      i++
-    ) {
-      await tester.pump();
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 2)),
-      );
-    }
-    expect(diagnostic<bool>(tester, 'roomAssetsReady'), true);
     await tester.pump();
   } else {
     await tester.pumpAndSettle();
@@ -114,7 +102,7 @@ void main() {
   });
 
   testWidgets(
-    'final Cat reference keeps separate artwork and a rounded vertical player',
+    'original Cat room background covers the player and all controls fit without overlap',
     (tester) async {
       // Render normal elevation for the optional visual review artifact.
       final previousShadows = debugDisableShadows;
@@ -131,28 +119,60 @@ void main() {
         find.byKey(const Key('preview-audio-toggle')),
       );
       expect(scene.width, 390);
-      expect(scene.height, closeTo(390 / catSceneAspect, .001));
+      expect(scene.height, 844);
       expect(scene.top, 0);
-      expect(character.height, lessThan(180));
+      expect(character.height, closeTo(390 * .36 * 240 / 183, .01));
+      final shadow = tester.getRect(
+        find.byKey(const Key('cat-seated-contact-shadow')),
+      );
+      expect(
+        shadow,
+        character,
+      ); // Same reference space; no detached shadow layer.
+      for (var paw = 0; paw < 2; paw++) {
+        final contact =
+            character.topLeft +
+            CatSeatedContactShadow.contactAt(paw, character.size);
+        expect(contact.dy / scene.height * 1536, greaterThan(915));
+      }
       expect(character.width, lessThan(220));
       expect(character.bottom, lessThan(scene.bottom));
-      expect(toggle.top, greaterThanOrEqualTo(scene.bottom));
+      final card = tester.getRect(
+        find.byKey(const Key('cat-final-audio-card')),
+      );
+      expect(card.bottom, lessThanOrEqualTo(scene.bottom - 12));
+      expect(card.top - character.bottom, closeTo(6, .001));
+      expect(toggle.top, greaterThan(card.top));
+      final scroll = tester.state<ScrollableState>(
+        find.descendant(
+          of: find.byKey(const Key('cat-room-scroll')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(scroll.position.maxScrollExtent, 0);
       expect(toggle.bottom, lessThanOrEqualTo(844));
       expect(toggle.size, const Size(72, 72));
       expect(
         find.byType(CatSpeechPortrait, skipOffstage: false),
         findsOneWidget,
       );
-      // Room furniture must remain visible independently of animation loading.
-      expect(find.byKey(const Key('cat-room-bed')), findsOneWidget);
-      expect(find.byKey(const Key('cat-room-chair')), findsOneWidget);
-      expect(find.byKey(const Key('cat-room-ball')), findsOneWidget);
-      expect(
-        find.byKey(const Key('cat-room-foreground-layer')),
-        findsOneWidget,
-      );
+      // Furniture/toys already exist in the original PNG: never double them.
+      expect(find.byKey(const Key('cat-room-bed')), findsNothing);
+      expect(find.byKey(const Key('cat-room-chair')), findsNothing);
+      expect(find.byKey(const Key('cat-room-ball')), findsNothing);
+      expect(find.byKey(const Key('cat-room-foreground-layer')), findsNothing);
       final background = tester.widget<Image>(
         find.byKey(const Key('cat-radio-room-background')),
+      );
+      expect(background.fit, BoxFit.cover);
+      expect(
+        tester.getRect(find.byKey(const Key('cat-radio-room-background'))),
+        scene,
+      );
+      expect(
+        find.byType(CatRoomWalker),
+        findsNothing,
+        reason: 'No legacy traversal rig may be mounted by the seated room.',
       );
       expect(
         (background.image as AssetImage).assetName,
@@ -200,6 +220,155 @@ void main() {
     },
   );
 
+  test('original fairy lights fade visibly and loop without color jumps', () {
+    for (var bulb = 0; bulb < CatRoomEffects.bulbs.length; bulb++) {
+      expect(
+        CatRoomEffects.lightColorAt(bulb, 0),
+        CatRoomEffects.lightColorAt(bulb, 60),
+      );
+      expect(
+        CatRoomEffects.lightOpacityAt(bulb, 0),
+        closeTo(CatRoomEffects.lightOpacityAt(bulb, 60), .000001),
+      );
+      final values = [
+        for (var t = 0; t < 60; t++)
+          CatRoomEffects.lightOpacityAt(bulb, t.toDouble()),
+      ];
+      expect(
+        values.reduce((a, b) => a > b ? a : b) -
+            values.reduce((a, b) => a < b ? a : b),
+        greaterThan(.4),
+      );
+      expect(
+        CatRoomEffects.lightColorAt(bulb, 0),
+        isNot(CatRoomEffects.lightColorAt(bulb, 12)),
+      );
+      final offFrames = [
+        for (var f = 0; f < 1200; f++)
+          CatRoomEffects.lightOpacityAt(bulb, f * .05) == 0,
+      ];
+      var longestOff = 0, run = 0;
+      for (final off in offFrames) {
+        run = off ? run + 1 : 0;
+        if (run > longestOff) longestOff = run;
+      }
+      expect(longestOff * .05, greaterThan(1.8));
+      expect(values, contains(0));
+      expect(
+        [
+          for (var frame = 0; frame < 240; frame++)
+            (CatRoomEffects.lightOpacityAt(bulb, frame * .05) -
+                    CatRoomEffects.lightOpacityAt(bulb + 1, frame * .05))
+                .abs(),
+        ].any((difference) => difference > .3),
+        true,
+        reason: 'Neighbours must not switch in lockstep.',
+      );
+      for (var frame = 0; frame < 120; frame++) {
+        final t = frame * .05;
+        expect(
+          (CatRoomEffects.lightOpacityAt(bulb, t + .05) -
+                  CatRoomEffects.lightOpacityAt(bulb, t))
+              .abs(),
+          lessThan(.036),
+        );
+      }
+    }
+  });
+
+  testWidgets(
+    'fairy lights target original bulb pixels with the same cover transform',
+    (tester) async {
+      await tester.runAsync(() async {
+        final data = await rootBundle.load(catRoomBackgroundAsset);
+        final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+        final image = (await codec.getNextFrame()).image;
+        codec.dispose();
+        try {
+          expect(
+            Size(image.width.toDouble(), image.height.toDouble()),
+            CatRoomEffects.artworkSize,
+          );
+          final pixels = (await image.toByteData())!.buffer.asUint8List();
+          for (var i = 0; i < CatRoomEffects.bulbs.length; i++) {
+            final bulb = CatRoomEffects.bulbs[i];
+            final at = (bulb.dy.round() * image.width + bulb.dx.round()) * 4;
+            expect(pixels[at], greaterThan(245));
+            expect(pixels[at + 1], greaterThan(240));
+            for (final size in [const Size(390, 844), const Size(320, 640)]) {
+              final scale = size.height / image.height;
+              final expected = Offset(
+                (bulb.dx - image.width / 2) * scale + size.width / 2,
+                bulb.dy * scale,
+              );
+              expect(
+                (CatRoomEffects.bulbCenter(i, size) - expected).distance,
+                lessThan(.001),
+              );
+            }
+          }
+        } finally {
+          image.dispose();
+        }
+      });
+    },
+  );
+
+  for (final size in [
+    const Size(320, 640),
+    const Size(390, 740),
+    const Size(1440, 812),
+  ]) {
+    testWidgets('all Cat controls fit in $size without scrolling', (
+      tester,
+    ) async {
+      await openRoom(tester, size: size);
+      final scene = tester.getRect(
+        find.byKey(const Key('cat-radio-room-scene')),
+      );
+      final cat = tester.getRect(
+        find.byKey(const Key('cat-room-portrait-layer')),
+      );
+      final card = tester.getRect(
+        find.byKey(const Key('cat-final-audio-card')),
+      );
+      expect(scene.width, size.width.clamp(0, 390));
+      expect(scene.height, size.height);
+      expect(card.top - cat.bottom, closeTo(6, .001));
+      // The original cushion ends near source y=900; front soles must land
+      // on the carpet beyond it, even in the shorter desktop viewport.
+      if (size.height >= 740) {
+        for (var paw = 0; paw < 2; paw++) {
+          final contact =
+              cat.topLeft + CatSeatedContactShadow.contactAt(paw, cat.size);
+          final sourceY = contact.dy / scene.height * 1536;
+          expect(sourceY, greaterThan(915));
+          expect(contact.dy, lessThan(card.top));
+        }
+      }
+      final scroll = tester.state<ScrollableState>(
+        find.descendant(
+          of: find.byKey(const Key('cat-room-scroll')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(scroll.position.maxScrollExtent, 0);
+      for (final key in [
+        'pet-radio-back',
+        'pet-radio-home',
+        'preview-audio-toggle',
+        'preview-audio-seek',
+      ]) {
+        final rect = tester.getRect(find.byKey(Key(key)));
+        expect(rect.top, greaterThanOrEqualTo(0));
+        expect(rect.bottom, lessThanOrEqualTo(size.height));
+      }
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   for (final scale in [1.0, 2.0]) {
     testWidgets('narrow Cat room wraps and scrolls at text scale $scale', (
       tester,
@@ -211,6 +380,7 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(tester.getRect(toggle).bottom, lessThanOrEqualTo(640));
+      expect(tester.getSize(toggle).shortestSide, greaterThanOrEqualTo(48));
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
     });

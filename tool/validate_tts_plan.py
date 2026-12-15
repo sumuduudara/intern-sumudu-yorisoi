@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ARCHIVE = ROOT / 'content/story_draft_candidates/yorisoi_24_story_draft_candidates_corrected_2026-11-14.json'
+DEFAULT_ARCHIVE = ROOT / 'content/story_draft_candidates/yorisoi_24_story_draft_candidates_revision3_2026-12-14.json'
 DEFAULT_CONFIG = ROOT / 'docs/story_tts_profiles.json'
 MAPPING = dict(sad='cat', lonely='cat', anxious='rabbit', stressed='rabbit',
                angry='dog', happy='dog', calm='dolphin', other='dolphin')
@@ -66,6 +66,17 @@ def plan_record(record, config):
     body_hash = digest(canonical.encode('utf-8'))
     require(record.get('content_sha256') == body_hash, 'invalid_content_hash')
     require(len(canonical.encode('utf-8')) <= config['max_input_bytes'], 'input_byte_limit')
+    if revision >= 3:
+        narrative = record.get('narrative', {})
+        require(narrative.get('version') == 'yorisoi-user-centered-v1' and
+                narrative.get('protagonist') == 'user' and narrative.get('narrator') == pet,
+                'invalid_narrative_roles')
+        require('あなた' in canonical and all(isinstance(narrative.get(k), str) and narrative[k].strip()
+                for k in ['setting', 'event', 'choice', 'outcome', 'welcome', 'closing']),
+                'incomplete_narrative')
+        require(canonical.split('\n\n')[0] == narrative['welcome'] and
+                canonical.split('\n\n')[-1] == narrative['closing'], 'narration_boundary_mismatch')
+        require(not re.search(r'必ず元気になる|気にしすぎ|怒ってはいけない|診断|治療|服薬|ぼくだけを頼って|いつもあなたを見ている|あなたの前足|あなたの尾びれ', canonical), 'narrative_safety_flag')
     audio = record.get('audio_handoff', {})
     require(audio.get('status') == 'not_generated' and
             audio.get('source_story_id') == story_id and

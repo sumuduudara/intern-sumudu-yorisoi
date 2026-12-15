@@ -23,7 +23,7 @@ class TtsPlanTest(unittest.TestCase):
         self.assertEqual(len(plans), 24)
         self.assertTrue(all(p['generation_allowed'] is False for p in plans))
         self.assertTrue(all(p['blocked_reason'] == 'human_text_approval_required' for p in plans))
-        self.assertTrue(all('_r002.mp3' in p['planned_asset_path'] for p in plans))
+        self.assertTrue(all('_r003.mp3' in p['planned_asset_path'] for p in plans))
 
     def test_input_is_not_mutated(self):
         original = copy.deepcopy(self.archive)
@@ -46,11 +46,11 @@ class TtsPlanTest(unittest.TestCase):
 
     def test_revision_and_profile_version_invalidate_configuration(self):
         first = tts.plan_record(self.record, self.config)['configuration_sha256']
-        self.record['revision'] = 3
-        self.record['audio_handoff']['source_revision'] = 3
+        self.record['revision'] = 4
+        self.record['audio_handoff']['source_revision'] = 4
         result = tts.plan_record(self.record, self.config)
         self.assertNotEqual(first, result['configuration_sha256'])
-        self.assertTrue(result['planned_asset_path'].endswith('_r003.mp3'))
+        self.assertTrue(result['planned_asset_path'].endswith('_r004.mp3'))
         self.config['profile_version'] = 'yorisoi-ja-standard-v2'
         self.assertNotEqual(result['configuration_sha256'],
                             tts.plan_record(self.record, self.config)['configuration_sha256'])
@@ -108,7 +108,9 @@ class TtsPlanTest(unittest.TestCase):
     def test_exact_length_boundaries(self):
         for count in [599, 600, 900, 901]:
             record = copy.deepcopy(self.record)
-            record['story_text'] = 'あ' * count
+            record['story_text'] = 'あなた' + 'あ' * (count - 3)
+            record['narrative']['welcome'] = record['story_text']
+            record['narrative']['closing'] = record['story_text']
             record['character_count'] = count
             record['content_sha256'] = tts.digest(record['story_text'].encode())
             record['audio_handoff']['source_content_sha256'] = record['content_sha256']

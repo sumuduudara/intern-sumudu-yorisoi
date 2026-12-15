@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../domain/stories/story.dart';
+import '../domain/stories/narration_identity.dart';
 import 'local_story_audio_fetch_stub.dart'
     if (dart.library.js_interop) 'local_story_audio_fetch_web.dart';
 
@@ -56,6 +57,8 @@ class LocalStoryAudio {
     bool hash(Object? value) =>
         value is String && RegExp(r'^[0-9a-f]{64}$').hasMatch(value);
     if (entry['revision'] != story.revision ||
+        entry['contentSha256'] != narrationSha256(story.storyText) ||
+        story.isActive || story.humanApproved || story.approvalStatus != 'draft' ||
         entry['emotion'] != story.emotion.englishKey ||
         entry['petType'] != story.petType.name ||
         entry['title'] != story.title ||

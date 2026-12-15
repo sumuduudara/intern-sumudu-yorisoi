@@ -1,5 +1,8 @@
 # Issue #12 — お話・ペットルーム一覧画面仕様
 
+> **2026-12-14更新:** 利用者が主人公のrevision 3原稿・音声・感情別copy・local debug配信は[Issue #16仕様](pet_animation_spec.md)を参照。以下の日付付き過去結果はその時点の履歴であり、r3の検証結果ではない。production公開条件は変更しない。
+
+
 更新日：2026-11-10。正式なStory List Figma五画面とStory Cardを反映。
 初期の仮UIをpresentationのみ差し替えた。controller/repository/navigationの契約は維持する。
 本書は利用者が今回指定した要件とIssue #9/#11の実装を基にする。

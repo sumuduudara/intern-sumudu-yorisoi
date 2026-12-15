@@ -1,5 +1,71 @@
 # Yorisoi Testing Commands
 
+## Issue #16 — Revision 3 User-Centered Radio (2026-12-14)
+
+Current: 24 unapproved r3 stories; the user is the protagonist and the pet narrates.
+The full spoken welcome/story/closing is 686–743 characters, with new Version C WAVs and envelopes.
+Audio duration: **130.283–172.640 seconds**. All remain draft/unapproved; nothing was published.
+Earlier dated sections below remain as history, including r2 audio and Prompt v4 results.
+
+**Terminal A — current local audio/narration server (reuse if running):**
+
+```bash
+cd /Users/sumuduudara/intern-sumudu-yorisoi
+python3 -B tool/voicevox_story_audio.py serve --port 8895
+```
+
+Default root is now `~/Yorisoi_Local_Story_Audio/voicevox-user-centered-r3/`.
+Old r2 audio remains untouched in `~/Yorisoi_Local_Story_Audio/voicevox-local-v1/`.
+Do not point the r3 app at the old root: ID/revision/content-hash mismatches are rejected.
+
+**Terminal B — original application (reuse if running):**
+
+```bash
+cd /Users/sumuduudara/intern-sumudu-yorisoi
+flutter run --no-pub -d web-server --target lib/main.dart \
+  --web-hostname localhost --web-port 8891 \
+  --dart-define=YORISOI_APP_CHECK_DEBUG=true \
+  --dart-define=YORISOI_VOICE_PREVIEW=true \
+  --dart-define=YORISOI_AI_DIAGNOSTICS=true
+```
+
+Open http://localhost:8891/ in the existing authenticated Chrome profile.
+Home → Japanese feeling → Share → select a real r3 story → Pet Radio → Play.
+Check the spoken welcome, user-centered story, closing, Pause, seek, replay, Back and Home.
+The screen explicitly identifies prerecorded audio, not real live streaming.
+Local narration server failures show error/retry, not a successful empty library.
+The separate short-voice-sample button is labelled as a sample, never a full-story fallback.
+
+**Verification without regeneration:**
+
+```bash
+python3 -B tool/prepare_local_narrations.py
+flutter test --no-pub --concurrency=2 --reporter expanded
+flutter analyze --no-pub
+PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tool/tests -p 'test_*.py' -v
+```
+
+**Audit actual 24 local WAV/envelope files through the Flutter room widgets:**
+
+```bash
+flutter test --no-pub --concurrency=1 --reporter expanded \
+  --dart-define=YORISOI_REAL_AUDIO_ROOT=/Users/sumuduudara/Yorisoi_Local_Story_Audio/voicevox-user-centered-r3 \
+  test/issue16_pet_radio_experience_test.dart
+```
+
+This command reads real audio bytes/envelopes but injects a fake playback transport.
+It is not evidence of real speaker output or authenticated Chrome E2E.
+
+Latest: **667 Flutter passed / 3 existing skipped / 0 failed; analyze no issues; 95 Python passed**.
+Real local generation and hash/configuration/envelope validation: **24/24**.
+Chrome real-media checks covered all 24 across two runs: initial 23/24, then the first story passed
+focused retry without app/audio changes. The initial transient cause was not established.
+Four rendered room sequences were inspected using real data with an injected transport.
+Fresh authenticated Auth → Gemini → r3 playback and full human listening remain unverified.
+No runtime story generation, production publication, cloud MP3 generation or native-device verification is claimed.
+See [Issue #16 specification](pet_animation_spec.md) for the complete editorial and verification record.
+
+
 ## Main App — Individual Story Audio (local debug)
 
 Use the original application, **lib/main.dart**, at http://localhost:8891/.

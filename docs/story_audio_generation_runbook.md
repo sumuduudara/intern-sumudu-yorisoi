@@ -1,5 +1,13 @@
 # Issue #13 — TTS制作CLI・安全な実音声確認手順
 
+> **2026-12-14 Issue #16更新:** 現行原稿は利用者が主人公のrevision 3（24話、686〜743文字）。
+> 共通Promptはv5、旧v4とrevision 2の実行結果は履歴として保持する。
+> spoken welcome〜closingを一つの本文・content hash・音声へ結合する。
+> 現行local outputは`~/Yorisoi_Local_Story_Audio/voicevox-user-centered-r3/`。
+> 旧`voicevox-local-v1/`は回復可能なr2履歴であり、r3へ流用しない。
+> 詳細・今回の実検証結果は[Issue #16](pet_animation_spec.md)を参照。以下の日付付き過去結果は新たな実行結果ではない。
+
+
 2026-11-22。原稿24件のJSON、Flutter UI、Firestore公開flagを変更しない制作専用ツール。
 **実Cloud TTS呼出し・日本語MP3・試聴の成功は未検証。** 以下の実行手順は必要な許可後だけ使用する。
 

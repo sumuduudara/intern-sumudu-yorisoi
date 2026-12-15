@@ -10,6 +10,8 @@ import 'package:yorisoi/services/audio/preview_audio_backend.dart';
 
 import 'support/fake_story_repository.dart';
 
+import 'package:yorisoi/domain/stories/narration_identity.dart';
+
 // These tests exercise transport, not the indefinitely repeating room wind.
 // Dog motion has its own enabled-motion rendering/lifecycle tests.
 Widget _withoutRoomMotion(BuildContext context, Widget? child) => MediaQuery(
@@ -74,7 +76,7 @@ void main() {
     'humanApproved': false,
     'audioApproved': false,
     'configurationSha256': fingerprint,
-    'contentSha256': 'b' * 64,
+    'contentSha256': narrationSha256(story.storyText),
     'audioSha256': 'c' * 64,
     'durationSeconds': 150,
     'credit': 'VOICEVOX:TEST_ONLY',

@@ -18,6 +18,7 @@ dependencies:
   speech_to_text: 7.5.0
   cloud_firestore: ^7.1.0
   just_audio: ^0.10.6
+  crypto: ^3.0.7
 
 dev_dependencies:
   flutter_test:
@@ -33,6 +34,9 @@ flutter:
     - assets/images/auth/
     - assets/images/pets/
     - assets/images/story_list/
+    - assets/images/story_list/room_clouds/rabbit/
+    - assets/images/story_list/room_clouds/dog/
+    - assets/images/story_list/room_clouds/dolphin/
     - assets/images/story_list/cat_room_final/
     - assets/images/story_list/rabbit_animation/
     - assets/images/story_list/dolphin_animation/

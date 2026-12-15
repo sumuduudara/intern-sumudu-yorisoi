@@ -1,5 +1,13 @@
 # Issue #13 — VOICEVOX個別ストーリー音声のローカル試聴
 
+> **2026-12-14 Issue #16更新:** 現行原稿は利用者が主人公のrevision 3（24話、686〜743文字）。
+> 共通Promptはv5、旧v4とrevision 2の実行結果は履歴として保持する。
+> spoken welcome〜closingを一つの本文・content hash・音声へ結合する。
+> 現行local outputは`~/Yorisoi_Local_Story_Audio/voicevox-user-centered-r3/`。
+> 旧`voicevox-local-v1/`は回復可能なr2履歴であり、r3へ流用しない。
+> 詳細・今回の実検証結果は[Issue #16](pet_animation_spec.md)を参照。以下の日付付き過去結果は新たな実行結果ではない。
+
+
 2026-11-28。原稿24件の本文・revision・承認flag・Firestoreを変更しない。
 Google Cloud TTS仕様は維持し、この経路はVOICEVOXを用いる**ローカルdebug制作・試聴**である。
 生成物はWAVであり、MP3変換・production公開を実施したという意味ではない。

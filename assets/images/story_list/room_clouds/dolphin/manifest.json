@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "yorisoi-original-cloud-layers-v1",
+  "room": "dolphin",
+  "sourceAsset": "assets/images/story_list/dolphin_room_background.png",
+  "sourceSha256": "72695713374b6fae800fcdafb97ac638c44f053e30ac454879f11c2dc4dcac40",
+  "size": [
+    941,
+    1671
+  ],
+  "background": "sky.png",
+  "backgroundSha256": "adc58d5f54ae615aa10d52adb80b227df031784ed6117fee3f16ca379977f1da",
+  "clouds": [
+    {
+      "file": "left.png",
+      "bounds": [
+        0,
+        352,
+        403,
+        664
+      ],
+      "amplitude": 48,
+      "turns": 2,
+      "edge": "left",
+      "sha256": "76818a27e8b211ca91f7197fa4e14398e37cfd5612c837bbcec57570035076ab",
+      "sourcePolygon": [
+        [
+          0,
+          375
+        ],
+        [
+          35,
+          378
+        ],
+        [
+          66,
+          399
+        ],
+        [
+          84,
+          436
+        ],
+        [
+          126,
+          443
+        ],
+        [
+          153,
+          459
+        ],
+        [
+          180,
+          467
+        ],
+        [
+          201,
+          493
+        ],
+        [
+          243,
+          500
+        ],
+        [
+          269,
+          531
+        ],
+        [
+          308,
+          533
+        ],
+        [
+          354,
+          550
+        ],
+        [
+          378,
+          577
+        ],
+        [
+          368,
+          612
+        ],
+        [
+          286,
+          626
+        ],
+        [
+          147,
+          632
+        ],
+        [
+          0,
+          640
+        ]
+      ]
+    },
+    {
+      "file": "right.png",
+      "bounds": [
+        595,
+        211,
+        941,
+        513
+      ],
+      "amplitude": 40,
+      "turns": 1,
+      "edge": "right",
+      "sha256": "b5849cb755f6025d614520d0112c6961e0e69a5ceeaa0af8f11cb88dfc23b3b3",
+      "sourcePolygon": [
+        [
+          624,
+          406
+        ],
+        [
+          675,
+          386
+        ],
+        [
+          706,
+          363
+        ],
+        [
+          740,
+          350
+        ],
+        [
+          780,
+          348
+        ],
+        [
+          797,
+          320
+        ],
+        [
+          832,
+          311
+        ],
+        [
+          855,
+          281
+        ],
+        [
+          886,
+          258
+        ],
+        [
+          914,
+          242
+        ],
+        [
+          941,
+          234
+        ],
+        [
+          941,
+          486
+        ],
+        [
+          860,
+          489
+        ],
+        [
+          778,
+          476
+        ],
+        [
+          710,
+          469
+        ],
+        [
+          652,
+          453
+        ],
+        [
+          619,
+          435
+        ]
+      ]
+    }
+  ],
+  "originReconstructionMaxError": 0
+}

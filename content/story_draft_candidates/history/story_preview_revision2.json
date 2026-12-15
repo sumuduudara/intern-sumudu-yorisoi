@@ -1,0 +1,170 @@
+[
+  {
+    "storyId": "sad_cat_001",
+    "emotion": "sad",
+    "petType": "cat",
+    "title": "窓辺の雨音とぬくもり",
+    "revision": 2
+  },
+  {
+    "storyId": "sad_cat_002",
+    "emotion": "sad",
+    "petType": "cat",
+    "title": "洗いたてのかごと小さな結び目",
+    "revision": 2
+  },
+  {
+    "storyId": "sad_cat_003",
+    "emotion": "sad",
+    "petType": "cat",
+    "title": "花びらの見送る庭の小道",
+    "revision": 2
+  },
+  {
+    "storyId": "lonely_cat_001",
+    "emotion": "lonely",
+    "petType": "cat",
+    "title": "縁側のひだまりと乾いた葉",
+    "revision": 2
+  },
+  {
+    "storyId": "anxious_rabbit_001",
+    "emotion": "anxious",
+    "petType": "rabbit",
+    "title": "草かげの細道の奥へ",
+    "revision": 2
+  },
+  {
+    "storyId": "anxious_rabbit_002",
+    "emotion": "anxious",
+    "petType": "rabbit",
+    "title": "木漏れ日の揺れる午後",
+    "revision": 2
+  },
+  {
+    "storyId": "anxious_rabbit_003",
+    "emotion": "anxious",
+    "petType": "rabbit",
+    "title": "巣穴の入り口の小さな音",
+    "revision": 2
+  },
+  {
+    "storyId": "stressed_rabbit_002",
+    "emotion": "stressed",
+    "petType": "rabbit",
+    "title": "巣の奥にできた小さな場所",
+    "revision": 2
+  },
+  {
+    "storyId": "angry_dog_001",
+    "emotion": "angry",
+    "petType": "dog",
+    "title": "土の道に残ったぼくの足あと",
+    "revision": 2
+  },
+  {
+    "storyId": "angry_dog_002",
+    "emotion": "angry",
+    "petType": "dog",
+    "title": "水面を流れる葉を見つめる午後",
+    "revision": 2
+  },
+  {
+    "storyId": "angry_dog_003",
+    "emotion": "angry",
+    "petType": "dog",
+    "title": "玄関のタイルと小さな足音",
+    "revision": 2
+  },
+  {
+    "storyId": "happy_dog_001",
+    "emotion": "happy",
+    "petType": "dog",
+    "title": "風と草の匂いを追いかけて",
+    "revision": 2
+  },
+  {
+    "storyId": "happy_dog_002",
+    "emotion": "happy",
+    "petType": "dog",
+    "title": "砂浜に残った小さな輪",
+    "revision": 2
+  },
+  {
+    "storyId": "happy_dog_003",
+    "emotion": "happy",
+    "petType": "dog",
+    "title": "パン屋の前を通る朝",
+    "revision": 2
+  },
+  {
+    "storyId": "calm_dolphin_001",
+    "emotion": "calm",
+    "petType": "dolphin",
+    "title": "砂の上の光と潮のゆらぎ",
+    "revision": 2
+  },
+  {
+    "storyId": "calm_dolphin_002",
+    "emotion": "calm",
+    "petType": "dolphin",
+    "title": "青い海と岩礁のゆたかな時間",
+    "revision": 2
+  },
+  {
+    "storyId": "calm_dolphin_003",
+    "emotion": "calm",
+    "petType": "dolphin",
+    "title": "ゆるい潮に並ぶ影",
+    "revision": 2
+  },
+  {
+    "storyId": "lonely_cat_004",
+    "emotion": "lonely",
+    "petType": "cat",
+    "title": "本棚の足もとと青い紙片",
+    "revision": 2
+  },
+  {
+    "storyId": "lonely_cat_006",
+    "emotion": "lonely",
+    "petType": "cat",
+    "title": "庭の鈴と帰り道",
+    "revision": 2
+  },
+  {
+    "storyId": "stressed_rabbit_003",
+    "emotion": "stressed",
+    "petType": "rabbit",
+    "title": "葉のひさしに集まる雨粒",
+    "revision": 2
+  },
+  {
+    "storyId": "stressed_rabbit_004",
+    "emotion": "stressed",
+    "petType": "rabbit",
+    "title": "小石の間の休み時間",
+    "revision": 2
+  },
+  {
+    "storyId": "other_dolphin_003",
+    "emotion": "other",
+    "petType": "dolphin",
+    "title": "波に運ばれた白い羽",
+    "revision": 2
+  },
+  {
+    "storyId": "other_dolphin_004",
+    "emotion": "other",
+    "petType": "dolphin",
+    "title": "白い貝と二本の砂の筋",
+    "revision": 2
+  },
+  {
+    "storyId": "other_dolphin_005",
+    "emotion": "other",
+    "petType": "dolphin",
+    "title": "月明かりを運ぶ潮",
+    "revision": 2
+  }
+]

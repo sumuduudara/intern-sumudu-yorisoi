@@ -1,0 +1,224 @@
+{
+  "schemaVersion": "yorisoi-original-cloud-layers-v1",
+  "room": "rabbit",
+  "sourceAsset": "assets/images/story_list/rabbit_room_background.png",
+  "sourceSha256": "8cdd913f04240aef01e8abcb3d048e16f4d7918e82a57f1f5ed8d9a7f9db960d",
+  "size": [
+    941,
+    1672
+  ],
+  "background": "sky.png",
+  "backgroundSha256": "5b8ac60f8aa92c85004a99176989151e0128aaa0b07c52079ab8a56279cb2238",
+  "clouds": [
+    {
+      "file": "high.png",
+      "bounds": [
+        96,
+        37,
+        477,
+        230
+      ],
+      "amplitude": 48,
+      "turns": 1,
+      "edge": "free",
+      "sha256": "c7c100409fae6f426c3aa99337793ae3cf976fec2c85f96a67417cb1ccb4af9b",
+      "sourcePolygon": [
+        [
+          125,
+          122
+        ],
+        [
+          170,
+          95
+        ],
+        [
+          230,
+          82
+        ],
+        [
+          275,
+          60
+        ],
+        [
+          330,
+          62
+        ],
+        [
+          355,
+          88
+        ],
+        [
+          401,
+          90
+        ],
+        [
+          440,
+          116
+        ],
+        [
+          452,
+          157
+        ],
+        [
+          420,
+          187
+        ],
+        [
+          335,
+          206
+        ],
+        [
+          240,
+          202
+        ],
+        [
+          160,
+          190
+        ],
+        [
+          120,
+          170
+        ]
+      ]
+    },
+    {
+      "file": "left.png",
+      "bounds": [
+        0,
+        168,
+        267,
+        409
+      ],
+      "amplitude": 52,
+      "turns": 2,
+      "edge": "left",
+      "sha256": "de6a434f68bf0c7441f18adc0eb92604330d42d6d9f3137091bbc5ba6c6abad0",
+      "sourcePolygon": [
+        [
+          0,
+          191
+        ],
+        [
+          45,
+          199
+        ],
+        [
+          80,
+          218
+        ],
+        [
+          120,
+          225
+        ],
+        [
+          145,
+          252
+        ],
+        [
+          194,
+          268
+        ],
+        [
+          224,
+          305
+        ],
+        [
+          242,
+          349
+        ],
+        [
+          188,
+          378
+        ],
+        [
+          94,
+          385
+        ],
+        [
+          0,
+          364
+        ]
+      ]
+    },
+    {
+      "file": "right.png",
+      "bounds": [
+        534,
+        0,
+        941,
+        292
+      ],
+      "amplitude": 46,
+      "turns": 2,
+      "edge": "right",
+      "sha256": "3d18acef4c22f329b0fee081b3700757cd550727f8b47d606250d41e74fe505b",
+      "sourcePolygon": [
+        [
+          558,
+          178
+        ],
+        [
+          604,
+          153
+        ],
+        [
+          648,
+          140
+        ],
+        [
+          679,
+          99
+        ],
+        [
+          716,
+          85
+        ],
+        [
+          760,
+          92
+        ],
+        [
+          790,
+          63
+        ],
+        [
+          846,
+          32
+        ],
+        [
+          902,
+          34
+        ],
+        [
+          941,
+          21
+        ],
+        [
+          941,
+          254
+        ],
+        [
+          855,
+          268
+        ],
+        [
+          755,
+          265
+        ],
+        [
+          673,
+          248
+        ],
+        [
+          614,
+          230
+        ],
+        [
+          562,
+          216
+        ]
+      ]
+    }
+  ],
+  "originReconstructionMaxError": 0
+}

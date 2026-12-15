@@ -3,14 +3,23 @@
   "story_id": "lonely_cat_001",
   "revision": 1,
   "display_order": 1,
-  "emotion": {"label": "寂しい", "key": "lonely"},
-  "pet": {"label": "猫", "key": "cat"},
+  "emotion": {
+    "label": "寂しい",
+    "key": "lonely"
+  },
+  "pet": {
+    "label": "猫",
+    "key": "cat"
+  },
   "language": "ja-JP",
   "title": "",
   "story_text": "",
   "content_sha256": null,
   "character_count": null,
-  "target_duration_seconds": {"min": 120, "max": 180},
+  "target_duration_seconds": {
+    "min": 120,
+    "max": 180
+  },
   "status": "draft",
   "human_approved": false,
   "generation": {
@@ -20,7 +29,7 @@
     "model_revision_or_digest": null,
     "runtime_version": null,
     "quantization": null,
-    "prompt_version": "yorisoi-story-v4",
+    "prompt_version": "yorisoi-story-v5",
     "resolved_prompt_file": null,
     "resolved_prompt_sha256": null,
     "parameters": {},
@@ -33,14 +42,15 @@
     "reviewer_id": null,
     "reviewed_at": null,
     "mapping_checked": false,
-    "animal_viewpoint_checked": false,
     "safety_checked": false,
     "japanese_and_length_checked": false,
     "privacy_and_rights_checked": false,
     "read_aloud_checked": false,
     "provenance_and_hash_checked": false,
     "rights_basis": null,
-    "revision_notes": []
+    "revision_notes": [],
+    "user_protagonist_checked": false,
+    "narration_structure_checked": false
   },
   "approval": {
     "approver_id": null,
@@ -56,5 +66,16 @@
     "asset_path": "assets/audio/lonely_cat_001_r001.mp3",
     "actual_duration_seconds": null,
     "audio_sha256": null
+  },
+  "narrative": {
+    "version": "yorisoi-user-centered-v1",
+    "protagonist": "user",
+    "narrator": null,
+    "setting": null,
+    "event": null,
+    "choice": null,
+    "outcome": null,
+    "welcome": null,
+    "closing": null
   }
 }

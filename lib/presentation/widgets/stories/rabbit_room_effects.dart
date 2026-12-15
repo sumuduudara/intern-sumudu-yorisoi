@@ -5,10 +5,13 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'original_cloud_layers.dart';
+import 'rabbit_garden_life.dart';
+
 const rabbitGardenAsset = 'assets/images/story_list/rabbit_room_background.png';
 
-/// Animate the actual watercolor clouds/flowers in the existing RGB artwork.
-/// A continuous mesh has no separately cropped rectangles or duplicate clouds.
+/// Original cloud cutouts drift rigidly above a reconstructed sky.
+/// Only the original flowers and grass use a subtle, root-anchored mesh.
 class RabbitGardenBackground extends StatefulWidget {
   const RabbitGardenBackground({super.key});
 
@@ -18,6 +21,7 @@ class RabbitGardenBackground extends StatefulWidget {
 
 class _RabbitGardenBackgroundState extends State<RabbitGardenBackground> {
   ui.Image? _image;
+  OriginalCloudLayers? _clouds;
 
   @override
   void initState() {
@@ -30,15 +34,26 @@ class _RabbitGardenBackgroundState extends State<RabbitGardenBackground> {
     final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List());
     final image = (await codec.getNextFrame()).image;
     codec.dispose();
+    OriginalCloudLayers? clouds;
+    try {
+      clouds = await OriginalCloudLayers.load('rabbit', image);
+    } catch (_) {
+      /* Exact static original is the safe fallback. */
+    }
     if (!mounted) {
       image.dispose();
+      clouds?.dispose();
       return;
     }
-    setState(() => _image = image);
+    setState(() {
+      _image = image;
+      _clouds = clouds;
+    });
   }
 
   @override
   void dispose() {
+    _clouds?.dispose();
     _image?.dispose();
     super.dispose();
   }
@@ -48,8 +63,13 @@ class _RabbitGardenBackgroundState extends State<RabbitGardenBackground> {
     final image = _image;
     if (image == null) return Image.asset(rabbitGardenAsset, fit: BoxFit.cover);
     return _RabbitWind(
-      builder: (progress) =>
-          CustomPaint(painter: RabbitGardenBackgroundPainter(image, progress)),
+      builder: (progress) => CustomPaint(
+        painter: RabbitGardenBackgroundPainter(
+          image,
+          progress,
+          clouds: _clouds,
+        ),
+      ),
     );
   }
 }
@@ -128,7 +148,8 @@ class _RabbitWindState extends State<_RabbitWind>
 }
 
 class RabbitGardenBackgroundPainter extends CustomPainter {
-  const RabbitGardenBackgroundPainter(this.image, this.progress);
+  const RabbitGardenBackgroundPainter(this.image, this.progress, {this.clouds});
+  final OriginalCloudLayers? clouds;
   final ui.Image image;
   final double progress;
 
@@ -139,10 +160,10 @@ class RabbitGardenBackgroundPainter extends CustomPainter {
 
   /// Normalized artwork coordinates; roots and the room boundary stay fixed.
   static Offset pointAt(Offset p, double progress) {
+    if (p.dy < .3) return p; // No flower mesh influence in the sky.
     final phase = progress * math.pi * 2;
     final edge = math.sin(p.dx * math.pi);
-    final sky = _smooth((.32 - p.dy) / .16);
-    var dx = .04 * math.sin(phase * 2) * sky * edge;
+    var dx = 0.0; // Clouds translate rigidly in separate original-art layers.
     var dy = 0.0;
     const roots = [
       Offset(.12, .97),
@@ -160,6 +181,16 @@ class RabbitGardenBackgroundPainter extends CustomPainter {
       dx += .008 * sway * area * stem * edge;
       dy += .001 * sway * area * stem;
     }
+    final grass = _smooth((p.dy - .76) / .11) * _smooth((.98 - p.dy) / .04);
+    final meadow =
+        math.exp(-math.pow((p.dx - .12) / .17, 2)) +
+        math.exp(-math.pow((p.dx - .9) / .17, 2));
+    dx +=
+        .0018 *
+        (math.sin(phase * 7 + p.dx * 8) - math.sin(p.dx * 8)) *
+        grass *
+        meadow *
+        edge;
     return p + Offset(dx, dy);
   }
 
@@ -222,12 +253,13 @@ class RabbitGardenBackgroundPainter extends CustomPainter {
       Paint()
         ..filterQuality = FilterQuality.medium
         ..shader = ImageShader(
-          image,
+          clouds?.textureAt(image, progress) ?? image,
           TileMode.clamp,
           TileMode.clamp,
           Matrix4.identity().storage,
         ),
     );
+    clouds?.paint(canvas, progress);
     canvas.restore();
     mesh.dispose();
   }
@@ -242,73 +274,8 @@ class RabbitGardenPainter extends CustomPainter {
   final double progress;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.clipRect(Offset.zero & size);
-    // Flower petals floating in the wind.
-    for (int i = 0; i < 12; i++) {
-      final t = (progress * 3 + i / 12) % 1;
-      final x = size.width * ((i * .173 + t * .35) % 1);
-      final y = size.height * (-.05 + t * 1.1);
-
-      canvas.save();
-      canvas.translate(x, y);
-      canvas.rotate(t * math.pi * 4 + i);
-
-      final petal = Path()
-        ..moveTo(-4, 0)
-        ..quadraticBezierTo(0, -7, 6, -3)
-        ..quadraticBezierTo(7, 4, -4, 0)
-        ..close();
-
-      canvas.drawPath(petal, Paint()..color = const Color(0xDDF3AAB9));
-
-      canvas.restore();
-    }
-    // Gentle butterflies.
-    for (int i = 0; i < 2; i++) {
-      final t = progress * math.pi * 6 + i * math.pi;
-      final x = size.width * (.5 + .35 * math.sin(t));
-      final y = size.height * (.36 + .10 * math.sin(t * 2 + i));
-      final flap = .35 + .65 * math.sin(t * 16).abs();
-
-      canvas.save();
-      canvas.translate(x, y);
-      canvas.rotate(.25 * math.cos(t));
-
-      final wings = Paint()
-        ..color = i == 0 ? const Color(0xE6F5C77A) : const Color(0xE6EBA7C2);
-
-      for (final side in [-1, 1]) {
-        canvas.drawOval(
-          Rect.fromCenter(
-            center: Offset(side * 5 * flap, -3),
-            width: 10 * flap,
-            height: 12,
-          ),
-          wings,
-        );
-        canvas.drawOval(
-          Rect.fromCenter(
-            center: Offset(side * 4 * flap, 4),
-            width: 7 * flap,
-            height: 8,
-          ),
-          wings,
-        );
-      }
-
-      canvas.drawLine(
-        const Offset(0, -6),
-        const Offset(0, 7),
-        Paint()
-          ..color = const Color(0xFF9B795E)
-          ..strokeWidth = 1.4,
-      );
-      canvas.restore();
-    }
-    canvas.restore();
-  }
+  void paint(Canvas canvas, Size size) =>
+      RabbitGardenLifePainter(progress).paint(canvas, size);
 
   @override
   bool shouldRepaint(RabbitGardenPainter old) => old.progress != progress;

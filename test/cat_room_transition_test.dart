@@ -9,7 +9,8 @@ import 'package:yorisoi/presentation/controllers/pet_room_behavior_controller.da
 import 'package:yorisoi/presentation/widgets/stories/cat_grounded_rig.dart';
 import 'package:yorisoi/presentation/widgets/stories/cat_speech_portrait.dart';
 
-import 'cat_radio_room_test.dart' show openRoom;
+// Retained choreography is tested only in an explicit, non-app host.
+import 'support/experimental_cat_room.dart' show openExperimentalCatRoom;
 import 'cat_room_walker_test.dart' show diagnostic, pumpRoomTime;
 
 CatGroundedRigPainter currentRig(WidgetTester tester) => tester
@@ -49,7 +50,7 @@ void main() {
   testWidgets(
     'one continuous rig rises, walks, decelerates, stands, lowers and sits without resetting gait',
     (tester) async {
-      await openRoom(tester, reduced: false);
+      await openExperimentalCatRoom(tester, reduced: false);
       final original = tester.state(
         find.byType(CatSpeechPortrait, skipOffstage: false),
       );
@@ -144,7 +145,7 @@ void main() {
     testWidgets(
       '$transition freezes exactly on pause and resumes without wall-clock catch-up',
       (tester) async {
-        await openRoom(tester, reduced: false);
+        await openExperimentalCatRoom(tester, reduced: false);
         await tester.tap(find.byKey(const Key('preview-audio-toggle')));
         await tester.pump();
         for (

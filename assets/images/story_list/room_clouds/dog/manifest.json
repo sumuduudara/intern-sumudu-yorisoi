@@ -1,0 +1,293 @@
+{
+  "schemaVersion": "yorisoi-original-cloud-layers-v1",
+  "room": "dog",
+  "sourceAsset": "assets/images/story_list/dog_room_background.png",
+  "sourceSha256": "158463a89c442059800b4a35cb3119cdd49290e7efe261f2d4f5deb0eb1be043",
+  "size": [
+    941,
+    1672
+  ],
+  "background": "sky.png",
+  "backgroundSha256": "ca2cae7471af3f8af87339c11261d882f86e58f09f14797d538e5b0ef01096e6",
+  "clouds": [
+    {
+      "file": "left.png",
+      "bounds": [
+        0,
+        6,
+        390,
+        252
+      ],
+      "amplitude": 48,
+      "turns": 2,
+      "edge": "left",
+      "sha256": "6fdff513fdc2d8c6c80589f2cebaf170aef38c5e092af718cc5fce98e938e7a1",
+      "sourcePolygon": [
+        [
+          0,
+          29
+        ],
+        [
+          51,
+          31
+        ],
+        [
+          94,
+          41
+        ],
+        [
+          112,
+          78
+        ],
+        [
+          166,
+          81
+        ],
+        [
+          195,
+          108
+        ],
+        [
+          238,
+          127
+        ],
+        [
+          262,
+          151
+        ],
+        [
+          311,
+          161
+        ],
+        [
+          361,
+          183
+        ],
+        [
+          365,
+          210
+        ],
+        [
+          299,
+          219
+        ],
+        [
+          215,
+          228
+        ],
+        [
+          117,
+          215
+        ],
+        [
+          0,
+          211
+        ]
+      ]
+    },
+    {
+      "file": "high.png",
+      "bounds": [
+        572,
+        0,
+        941,
+        201
+      ],
+      "amplitude": 38,
+      "turns": 2,
+      "edge": "right",
+      "sha256": "c416415fd8ae58edd235d9a4db7a404e15a48b7241beaeff60c816940c3ef5ad",
+      "sourcePolygon": [
+        [
+          596,
+          112
+        ],
+        [
+          638,
+          81
+        ],
+        [
+          660,
+          43
+        ],
+        [
+          717,
+          31
+        ],
+        [
+          755,
+          0
+        ],
+        [
+          941,
+          0
+        ],
+        [
+          941,
+          169
+        ],
+        [
+          887,
+          177
+        ],
+        [
+          824,
+          160
+        ],
+        [
+          744,
+          155
+        ],
+        [
+          650,
+          153
+        ],
+        [
+          597,
+          139
+        ]
+      ]
+    },
+    {
+      "file": "right.png",
+      "bounds": [
+        751,
+        133,
+        941,
+        274
+      ],
+      "amplitude": 32,
+      "turns": 2,
+      "edge": "right",
+      "sha256": "7a394d0840ab47969156685eb49cf19397aadbbd4db4f9bf4011467575f2de96",
+      "sourcePolygon": [
+        [
+          778,
+          207
+        ],
+        [
+          825,
+          185
+        ],
+        [
+          857,
+          175
+        ],
+        [
+          883,
+          159
+        ],
+        [
+          941,
+          156
+        ],
+        [
+          941,
+          250
+        ],
+        [
+          861,
+          247
+        ],
+        [
+          803,
+          238
+        ],
+        [
+          775,
+          230
+        ]
+      ]
+    },
+    {
+      "file": "distant.png",
+      "bounds": [
+        289,
+        495,
+        710,
+        742
+      ],
+      "amplitude": 20,
+      "turns": 2,
+      "edge": "free",
+      "sha256": "09a6e9b8918f77bfee2a5e5bfb2a8b49af5fca8c10efbd3c30dd71e909b3f156",
+      "sourcePolygon": [
+        [
+          306,
+          585
+        ],
+        [
+          360,
+          557
+        ],
+        [
+          405,
+          563
+        ],
+        [
+          446,
+          539
+        ],
+        [
+          477,
+          541
+        ],
+        [
+          501,
+          519
+        ],
+        [
+          544,
+          519
+        ],
+        [
+          562,
+          541
+        ],
+        [
+          592,
+          548
+        ],
+        [
+          624,
+          569
+        ],
+        [
+          663,
+          591
+        ],
+        [
+          686,
+          640
+        ],
+        [
+          663,
+          710
+        ],
+        [
+          556,
+          718
+        ],
+        [
+          435,
+          711
+        ],
+        [
+          338,
+          682
+        ]
+      ]
+    }
+  ],
+  "foreground": {
+    "file": "foreground.png",
+    "bounds": [
+      0,
+      369,
+      941,
+      801
+    ],
+    "sha256": "60b3e80c8db541e85e243f7b0df10cec65a0d3d848a271a5595acfb47b318b49"
+  },
+  "originReconstructionMaxError": 0
+}

@@ -176,8 +176,11 @@ void main() {
         );
       }
       expect(
-        DogRoomPainter.pointAt(const Offset(.3, .1), .125).dx,
-        greaterThan(.31),
+        DogRoomPainter.pointAt(const Offset(.3, .1), .125),
+        const Offset(
+          .3,
+          .1,
+        ), // Trees and sky stay fixed; clouds translate separately.
       );
       expect(
         DogRoomPainter.pointAt(const Offset(.3, .6), .125),

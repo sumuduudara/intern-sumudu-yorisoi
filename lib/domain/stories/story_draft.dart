@@ -158,7 +158,7 @@ class StoryDraft {
           count > 2000 ||
           !japanese.hasMatch(title) ||
           !japanese.hasMatch(text) ||
-          !text.contains('ぼく')) {
+          !text.contains('あなた')) {
         throw const FormatException();
       }
       final combined = '$title\n$text';

@@ -10,7 +10,8 @@ import 'package:yorisoi/presentation/controllers/pet_room_behavior_controller.da
 import 'package:yorisoi/presentation/widgets/stories/cat_speech_portrait.dart';
 import 'package:yorisoi/presentation/widgets/stories/cat_grounded_rig.dart';
 
-import 'cat_radio_room_test.dart' show openRoom;
+// Retained choreography is tested only in an explicit, non-app host.
+import 'support/experimental_cat_room.dart' show openExperimentalCatRoom;
 import 'cat_room_walker_test.dart'
     show diagnostic, pumpRoomTime, finishStep, rigPainter;
 
@@ -45,7 +46,7 @@ void main() {
   testWidgets(
     'floor-only Cat room retains controls, awake narration and a genuinely moving ball',
     (tester) async {
-      final audio = await openRoom(tester, reduced: false);
+      final audio = await openExperimentalCatRoom(tester, reduced: false);
       final originalPortrait = tester.state(
         find.byType(CatSpeechPortrait, skipOffstage: false),
       );
@@ -140,7 +141,7 @@ void main() {
   testWidgets(
     'both walking directions keep grounded size; optional visual sequence',
     (tester) async {
-      await openRoom(tester, reduced: false);
+      await openExperimentalCatRoom(tester, reduced: false);
       await tester.tap(find.byKey(const Key('preview-audio-toggle')));
       await tester.pump();
       final captured = <bool>{};
@@ -176,7 +177,7 @@ void main() {
   testWidgets(
     'awake gaze poses look around, upward and downward without moving feet',
     (tester) async {
-      await openRoom(tester, reduced: false);
+      await openExperimentalCatRoom(tester, reduced: false);
       await tester.tap(find.byKey(const Key('preview-audio-toggle')));
       await tester.pump();
       for (var step = 0; step < 10; step++) {
@@ -214,7 +215,7 @@ void main() {
   testWidgets(
     'visible paw touches the ball at the exact physics start then follows it',
     (tester) async {
-      final audio = await openRoom(tester, reduced: false);
+      final audio = await openExperimentalCatRoom(tester, reduced: false);
       await tester.tap(find.byKey(const Key('preview-audio-toggle')));
       await tester.pump();
       for (var step = 0; step < 30; step++) {
@@ -298,7 +299,7 @@ void main() {
   testWidgets('active Cat room stays usable on a narrow viewport', (
     tester,
   ) async {
-    final audio = await openRoom(
+    final audio = await openExperimentalCatRoom(
       tester,
       reduced: false,
       size: const Size(320, 640),
