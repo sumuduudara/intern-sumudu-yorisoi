@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "yorisoi-audio-storage-plan-v2",
+  "mode": "planning_only",
+  "billingAuthorized": false,
+  "provider": "supabase",
+  "projectRef": null,
+  "bucket": null,
+  "access": "private",
+  "sourceArchiveCanonicalSha256": null,
+  "objects": []
+}
