@@ -137,7 +137,7 @@ void main() {
     expect(find.byType(StoryListScreen), findsOneWidget);
     expect(find.text('寂しい'), findsOneWidget);
     expect(find.byKey(const Key('secondary-emotion')), findsNothing);
-    expect(find.text('公開済みのお話は現在準備中です。'), findsOneWidget);
+    expect(find.text('いま公開されているおはなしはありません。'), findsOneWidget);
     await tester.tap(find.byKey(const Key('story-list-back')));
     await tester.pumpAndSettle();
     expect(textOf(tester), text);
@@ -167,7 +167,10 @@ void main() {
           matching: find.byType(Text),
         ),
       )) {
-        expect(text.style?.fontFamily, 'Zen Maru Gothic');
+        expect(
+          text.style?.fontFamily,
+          text.data == 'おやすみ中…　zzz' ? 'Yomogi' : 'Zen Maru Gothic',
+        );
       }
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();

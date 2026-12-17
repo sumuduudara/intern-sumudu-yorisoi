@@ -1,0 +1,41 @@
+import 'package:just_audio/just_audio.dart';
+
+/// Injectable transport for the local, unapproved Pet Radio preview only.
+abstract interface class PreviewAudioBackend {
+  Future<void> load(Uri uri);
+  Future<void> play();
+  Future<void> pause();
+  Future<void> seek(Duration position);
+  Future<void> dispose();
+  bool get playing;
+  ProcessingState get processingState;
+  Duration? get duration;
+  Stream<Duration> get positionStream;
+  Stream<PlayerState> get playerStateStream;
+}
+
+class JustAudioPreviewBackend implements PreviewAudioBackend {
+  final AudioPlayer _player = AudioPlayer();
+  @override
+  Future<void> load(Uri uri) async {
+    await _player.setUrl(uri.toString());
+  }
+  @override
+  Future<void> play() => _player.play();
+  @override
+  Future<void> pause() => _player.pause();
+  @override
+  Future<void> seek(Duration position) => _player.seek(position);
+  @override
+  Future<void> dispose() => _player.dispose();
+  @override
+  bool get playing => _player.playing;
+  @override
+  ProcessingState get processingState => _player.processingState;
+  @override
+  Duration? get duration => _player.duration;
+  @override
+  Stream<Duration> get positionStream => _player.positionStream;
+  @override
+  Stream<PlayerState> get playerStateStream => _player.playerStateStream;
+}

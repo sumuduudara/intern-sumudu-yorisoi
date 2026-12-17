@@ -1,0 +1,9 @@
+{
+  "schema_version": "yorisoi-tts-authorization-v1",
+  "project_id": null,
+  "reviewer_id": null,
+  "reviewed_at": null,
+  "billing_authorized": false,
+  "max_requests": 1,
+  "stories": []
+}

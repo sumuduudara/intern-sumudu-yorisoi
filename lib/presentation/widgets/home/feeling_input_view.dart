@@ -137,7 +137,9 @@ class FeelingInputView extends StatelessWidget {
             angle: -6 * math.pi / 180,
             alignment: Alignment.topLeft,
             child: Text(
-              '話してもいいよ。\n話さなくてもいいよ。',
+              // Yomogi's second sentence exceeds the 150px Figma note
+              // width; wrap before いいよ so it stays left of the pets.
+              '話してもいいよ。\n話さなくても\nいいよ。',
               style: homeTextStyle(
                 15,
                 const Color(0xFFB86E74),

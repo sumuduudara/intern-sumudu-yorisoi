@@ -1,0 +1,241 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:just_audio/just_audio.dart';
+
+import '../../../development/speech_envelope.dart';
+
+const catPortraitAsset = 'assets/images/story_list/pet_cat.png';
+
+/// Debug prototype: the original PNG is never changed. Small runtime patches
+/// use fur pixels from the same image; eyes/mouth are the only repainted areas.
+class CatSpeechPortrait extends StatefulWidget {
+  const CatSpeechPortrait({
+    super.key,
+    required this.envelope,
+    required this.positions,
+    required this.states,
+  });
+  final SpeechEnvelope? envelope;
+  final Stream<Duration> positions;
+  final Stream<PlayerState> states;
+
+  @override
+  State<CatSpeechPortrait> createState() => _CatSpeechPortraitState();
+}
+
+class _CatSpeechPortraitState extends State<CatSpeechPortrait>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _idle;
+  final Stopwatch _clock = Stopwatch();
+  Duration _position = Duration.zero;
+  bool _audible = false;
+  bool _reduceMotion = false;
+  ui.Image? _source;
+  StreamSubscription<Duration>? _positions;
+  StreamSubscription<PlayerState>? _states;
+
+  @override
+  void initState() {
+    super.initState();
+    _idle = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 6),
+    );
+    _positions = widget.positions.listen((value) {
+      _position = value;
+      _clock.reset();
+    });
+    _states = widget.states.listen((value) {
+      final active =
+          value.playing && value.processingState == ProcessingState.ready;
+      if (!active && _audible) _position += _clock.elapsed;
+      _audible = active;
+      _clock.reset();
+      if (active) {
+        _clock.start();
+      } else {
+        _clock.stop();
+      }
+      if (mounted) setState(() {});
+    });
+    _loadImage();
+  }
+
+  Future<void> _loadImage() async {
+    final bytes = await rootBundle.load(catPortraitAsset);
+    final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List());
+    final image = (await codec.getNextFrame()).image;
+    codec.dispose();
+    if (!mounted) {
+      image.dispose();
+      return;
+    }
+    setState(() => _source = image);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (_reduceMotion || !TickerMode.valuesOf(context).enabled) {
+      _idle.stop();
+    } else if (!_idle.isAnimating) {
+      _idle.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _positions?.cancel();
+    _states?.cancel();
+    _idle.dispose();
+    _source?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 240,
+    child: AspectRatio(
+      aspectRatio: 573 / 752,
+      child: AnimatedBuilder(
+        animation: _idle,
+        builder: (context, _) {
+          final time = _idle.value * 6;
+          final blink = _reduceMotion
+              ? 0.0
+              : (1 - ((time - 5.1).abs() / .10)).clamp(0.0, 1.0);
+          final mouth = _reduceMotion
+              ? MouthState.closed
+              : widget.envelope?.at(
+                      _position + (_audible ? _clock.elapsed : Duration.zero),
+                      audible: _audible,
+                    ) ??
+                    MouthState.closed;
+          return Transform.scale(
+            alignment: Alignment.bottomCenter,
+            scaleY: _reduceMotion ? 1 : 1 + .006 * math.sin(time * math.pi / 3),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  catPortraitAsset,
+                  fit: BoxFit.fill,
+                  semanticLabel: 'ねこのラジオ',
+                ),
+                IgnorePointer(
+                  child: CustomPaint(
+                    key: ValueKey('cat-mouth-${mouth.name}'),
+                    painter: CatFacePainter(_source, mouth, blink),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    ),
+  );
+}
+
+class CatFacePainter extends CustomPainter {
+  const CatFacePainter(this.source, this.mouth, this.blink);
+  final ui.Image? source;
+  final MouthState mouth;
+  final double blink;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final image = source;
+    if (image == null) return;
+    canvas.save();
+    canvas.scale(size.width / 573, size.height / 752);
+    final ink = Paint()
+      ..color = const Color(0xFF815B49)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+    if (mouth != MouthState.closed) {
+      // Sample unmarked cheek fur immediately below the original mouth.
+      canvas.save();
+      canvas.clipRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(178, 307, 98, 34),
+          const Radius.circular(12),
+        ),
+      );
+      canvas.drawImageRect(
+        image,
+        const Rect.fromLTWH(178, 343, 98, 34),
+        const Rect.fromLTWH(178, 307, 98, 34),
+        Paint(),
+      );
+      canvas.restore();
+      canvas.drawLine(const Offset(226, 302), const Offset(226, 315), ink);
+      final opening = Rect.fromCenter(
+        center: const Offset(226, 324),
+        width: mouth == MouthState.open ? 34 : 27,
+        height: mouth == MouthState.open ? 25 : 12,
+      );
+      canvas.drawOval(opening, Paint()..color = const Color(0xFF704239));
+      canvas.drawOval(opening.deflate(1), ink);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(226, opening.bottom - 4),
+          width: 17,
+          height: 5,
+        ),
+        Paint()..color = const Color(0xFFDDA19E),
+      );
+      final smile = Path()
+        ..moveTo(183, 320)
+        ..quadraticBezierTo(194, 338, opening.left, 323)
+        ..moveTo(opening.right, 323)
+        ..quadraticBezierTo(258, 338, 270, 320);
+      canvas.drawPath(smile, ink);
+    }
+    if (blink > .05) {
+      for (final eye in [
+        const Rect.fromLTWH(91, 215, 84, 78),
+        const Rect.fromLTWH(279, 214, 82, 80),
+      ]) {
+        canvas.save();
+        canvas.clipPath(Path()..addOval(eye));
+        final lid = Rect.fromLTWH(
+          eye.left,
+          eye.top,
+          eye.width,
+          eye.height * blink,
+        );
+        canvas.drawImageRect(
+          image,
+          Rect.fromLTWH(eye.left, 340, eye.width, 50),
+          lid,
+          Paint(),
+        );
+        final lashY = eye.top + eye.height * (1 - .5 * blink);
+        canvas.drawPath(
+          Path()
+            ..moveTo(eye.left + 6, lashY)
+            ..quadraticBezierTo(
+              eye.center.dx,
+              lashY + 10,
+              eye.right - 6,
+              lashY,
+            ),
+          ink,
+        );
+        canvas.restore();
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(CatFacePainter old) =>
+      source != old.source || mouth != old.mouth || blink != old.blink;
+}
