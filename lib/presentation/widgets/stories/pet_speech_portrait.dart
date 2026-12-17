@@ -30,12 +30,19 @@ class PetSpeechPortrait extends StatefulWidget {
     required this.positions,
     required this.states,
     this.facePainter,
+    this.bodyPainter,
+    this.animatedFacePainter,
+    this.portraitClip = Clip.hardEdge,
   });
   final StoryPet pet;
   final SpeechEnvelope? envelope;
   final Stream<Duration> positions;
   final Stream<PlayerState> states;
   final CustomPainter Function(MouthState mouth, double blink)? facePainter;
+  final CustomPainter Function(ui.Image image, double time)? bodyPainter;
+  final Clip portraitClip;
+  final CustomPainter Function(MouthState mouth, double blink, double time)?
+  animatedFacePainter;
 
   @override
   State<PetSpeechPortrait> createState() => _PetSpeechPortraitState();
@@ -222,7 +229,7 @@ class _PetSpeechPortraitState extends State<PetSpeechPortrait>
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.disableAnimationsOf(context);
     if (_reduceMotion ||
-        widget.envelope == null ||
+        (widget.envelope == null && widget.bodyPainter == null) ||
         !TickerMode.valuesOf(context).enabled) {
       _idle.stop();
     } else if (!_idle.isAnimating) {
@@ -233,9 +240,10 @@ class _PetSpeechPortraitState extends State<PetSpeechPortrait>
   @override
   void didUpdateWidget(PetSpeechPortrait oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.envelope != widget.envelope) {
+    if (oldWidget.envelope != widget.envelope ||
+        (oldWidget.bodyPainter == null) != (widget.bodyPainter == null)) {
       if (!_reduceMotion &&
-          widget.envelope != null &&
+          (widget.envelope != null || widget.bodyPainter != null) &&
           TickerMode.valuesOf(context).enabled) {
         _idle.repeat();
       } else {
@@ -272,26 +280,45 @@ class _PetSpeechPortraitState extends State<PetSpeechPortrait>
                       audible: _audible,
                     ) ??
                     MouthState.closed;
-          return Transform.scale(
-            alignment: Alignment.bottomCenter,
-            scaleY: _reduceMotion ? 1 : 1 + .006 * math.sin(time * math.pi / 3),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  petPortraitAsset(widget.pet),
-                  fit: BoxFit.fill,
-                  semanticLabel: '${widget.pet.name} radio',
-                ),
-                IgnorePointer(
-                  child: CustomPaint(
-                    key: ValueKey('${widget.pet.name}-mouth-${mouth.name}'),
-                    painter:
-                        widget.facePainter?.call(mouth, blink) ??
-                        PetFacePainter(widget.pet, _source, mouth, blink),
+          return Transform.translate(
+            offset: Offset.zero,
+            child: Transform.scale(
+              alignment: Alignment.bottomCenter,
+              scaleY: _reduceMotion
+                  ? 1
+                  : 1 + .006 * math.sin(time * math.pi / 3),
+              child: Stack(
+                fit: StackFit.expand,
+                clipBehavior: widget.portraitClip,
+                children: [
+                  if (widget.bodyPainter != null && _source != null)
+                    CustomPaint(
+                      painter: widget.bodyPainter!(
+                        _source!,
+                        _reduceMotion ? 0 : time,
+                      ),
+                    )
+                  else
+                    Image.asset(
+                      petPortraitAsset(widget.pet),
+                      fit: BoxFit.fill,
+                      semanticLabel: '${widget.pet.name} radio',
+                    ),
+                  IgnorePointer(
+                    child: CustomPaint(
+                      key: ValueKey('${widget.pet.name}-mouth-${mouth.name}'),
+                      painter:
+                          widget.animatedFacePainter?.call(
+                            mouth,
+                            blink,
+                            _reduceMotion ? 0 : time,
+                          ) ??
+                          widget.facePainter?.call(mouth, blink) ??
+                          PetFacePainter(widget.pet, _source, mouth, blink),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },

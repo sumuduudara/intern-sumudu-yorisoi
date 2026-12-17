@@ -18,7 +18,9 @@ class CatSpeechPortrait extends StatefulWidget {
     required this.envelope,
     required this.positions,
     required this.states,
+    this.animateTail = false,
   });
+  final bool animateTail;
   final SpeechEnvelope? envelope;
   final Stream<Duration> positions;
   final Stream<PlayerState> states;
@@ -43,7 +45,7 @@ class _CatSpeechPortraitState extends State<CatSpeechPortrait>
     super.initState();
     _idle = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 6),
+      duration: const Duration(seconds: 18),
     );
     _positions = widget.positions.listen((value) {
       _position = value;
@@ -105,7 +107,26 @@ class _CatSpeechPortraitState extends State<CatSpeechPortrait>
       child: AnimatedBuilder(
         animation: _idle,
         builder: (context, _) {
-          final time = _idle.value * 6;
+          final idleTime = _idle.value * 18;
+          final time = idleTime % 6;
+
+          double gazePulse(double start) {
+            final t = (idleTime - start) / 2.5;
+            if (_reduceMotion || t < 0 || t > 1) return 0;
+            return math.pow(math.sin(t * math.pi), 2).toDouble();
+          }
+
+          final gaze = Offset(
+            -6 * gazePulse(2) + 6 * gazePulse(7),
+            -7 * gazePulse(11) + 7 * gazePulse(14),
+          );
+          final tilt = _reduceMotion || idleTime < 12
+              ? 0.0
+              : .025 *
+                    math
+                        .pow(math.sin((idleTime - 12) * math.pi / 6), 2)
+                        .toDouble() *
+                    math.sin((idleTime - 12) * math.pi / 3);
           final blink = _reduceMotion
               ? 0.0
               : (1 - ((time - 5.1).abs() / .10)).clamp(0.0, 1.0);
@@ -116,24 +137,53 @@ class _CatSpeechPortraitState extends State<CatSpeechPortrait>
                       audible: _audible,
                     ) ??
                     MouthState.closed;
-          return Transform.scale(
+          return Transform.rotate(
+            angle: tilt,
             alignment: Alignment.bottomCenter,
-            scaleY: _reduceMotion ? 1 : 1 + .006 * math.sin(time * math.pi / 3),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  catPortraitAsset,
-                  fit: BoxFit.fill,
-                  semanticLabel: 'ねこのラジオ',
-                ),
-                IgnorePointer(
-                  child: CustomPaint(
-                    key: ValueKey('cat-mouth-${mouth.name}'),
-                    painter: CatFacePainter(_source, mouth, blink),
+            child: Transform.scale(
+              alignment: Alignment.bottomCenter,
+              scaleY: _reduceMotion
+                  ? 1
+                  : 1 + .006 * math.sin(time * math.pi / 3),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (widget.animateTail && !_reduceMotion && _audible) ...[
+                    Transform.rotate(
+                      angle: .12 * math.sin(time * math.pi / 3),
+                      alignment: const Alignment(
+                        468 / 573 * 2 - 1,
+                        653 / 752 * 2 - 1,
+                      ),
+                      child: Image.asset(
+                        'assets/images/story_list/cat_animation/complete/seated_tail.png',
+                        fit: BoxFit.fill,
+                      ),
+                    ),
+                    Image.asset(
+                      'assets/images/story_list/cat_animation/complete/seated_body.png',
+                      fit: BoxFit.fill,
+                      semanticLabel: 'ねこのラジオ',
+                    ),
+                  ] else
+                    Image.asset(
+                      catPortraitAsset,
+                      fit: BoxFit.fill,
+                      semanticLabel: 'ねこのラジオ',
+                    ),
+                  IgnorePointer(
+                    child: CustomPaint(
+                      key: ValueKey('cat-mouth-${mouth.name}'),
+                      painter: CatFacePainter(
+                        _source,
+                        mouth,
+                        blink,
+                        gaze: gaze,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },
@@ -143,7 +193,13 @@ class _CatSpeechPortraitState extends State<CatSpeechPortrait>
 }
 
 class CatFacePainter extends CustomPainter {
-  const CatFacePainter(this.source, this.mouth, this.blink);
+  const CatFacePainter(
+    this.source,
+    this.mouth,
+    this.blink, {
+    this.gaze = Offset.zero,
+  });
+  final Offset gaze;
   final ui.Image? source;
   final MouthState mouth;
   final double blink;
@@ -198,6 +254,23 @@ class CatFacePainter extends CustomPainter {
         ..quadraticBezierTo(258, 338, 270, 320);
       canvas.drawPath(smile, ink);
     }
+    if (gaze.distance > .05 && blink <= .05) {
+      for (final eye in [
+        const Rect.fromLTWH(101, 229, 66, 57),
+        const Rect.fromLTWH(288, 230, 63, 57),
+      ]) {
+        canvas.save();
+        canvas.clipPath(Path()..addOval(eye.deflate(3)));
+        canvas.drawImageRect(
+          image,
+          eye.inflate(5).shift(-gaze),
+          eye.inflate(5),
+          Paint()..filterQuality = FilterQuality.high,
+        );
+        canvas.restore();
+      }
+    }
+
     if (blink > .05) {
       for (final eye in [
         const Rect.fromLTWH(91, 215, 84, 78),
@@ -237,5 +310,8 @@ class CatFacePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(CatFacePainter old) =>
-      source != old.source || mouth != old.mouth || blink != old.blink;
+      source != old.source ||
+      mouth != old.mouth ||
+      blink != old.blink ||
+      gaze != old.gaze;
 }

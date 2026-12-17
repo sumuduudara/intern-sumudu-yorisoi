@@ -19,11 +19,16 @@ class DolphinSpeechPortrait extends StatefulWidget {
     required this.positions,
     required this.states,
     this.layersLoader,
+    this.composeBody,
+    this.height = 240,
   });
   final SpeechEnvelope? envelope;
   final Stream<Duration> positions;
   final Stream<PlayerState> states;
   final Future<DolphinRadioLayers> Function()? layersLoader;
+  // Room-only composition; the approved facial painter and timing stay intact.
+  final Widget Function(Widget originalPortrait)? composeBody;
+  final double height;
 
   @override
   State<DolphinSpeechPortrait> createState() => _DolphinSpeechPortraitState();
@@ -182,13 +187,13 @@ class _DolphinSpeechPortraitState extends State<DolphinSpeechPortrait>
     if (!kDebugMode) {
       return Image.asset(
         'assets/images/story_list/pet_dolphin.png',
-        height: 240,
+        height: widget.height,
         fit: BoxFit.contain,
       );
     }
     final seconds = _time.inMicroseconds / 1000000;
     return SizedBox(
-      height: 240,
+      height: widget.height,
       child: AspectRatio(
         aspectRatio: 381 / 660,
         child: Transform.translate(
@@ -202,29 +207,34 @@ class _DolphinSpeechPortraitState extends State<DolphinSpeechPortrait>
             scaleY: _motion
                 ? 1 + .006 * math.sin(seconds * 2 * math.pi / 6)
                 : 1,
-            child: _layers == null
-                ? Image.asset(
-                    dolphinRadioBaseAsset,
-                    fit: BoxFit.fill,
-                    semanticLabel: 'イルカのラジオ',
-                  )
-                : Semantics(
-                    label: 'イルカのラジオ',
-                    image: true,
-                    child: CustomPaint(
-                      key: ValueKey('dolphin-mouth-${_mouth.state.name}'),
-                      painter: DolphinRadioPainter(
-                        _layers!,
-                        _mouth.openness,
-                        _blink,
+            child: _compose(
+              _layers == null
+                  ? Image.asset(
+                      dolphinRadioBaseAsset,
+                      fit: BoxFit.fill,
+                      semanticLabel: 'イルカのラジオ',
+                    )
+                  : Semantics(
+                      label: 'イルカのラジオ',
+                      image: true,
+                      child: CustomPaint(
+                        key: ValueKey('dolphin-mouth-${_mouth.state.name}'),
+                        painter: DolphinRadioPainter(
+                          _layers!,
+                          _mouth.openness,
+                          _blink,
+                        ),
                       ),
                     ),
-                  ),
+            ),
           ),
         ),
       ),
     );
   }
+
+  Widget _compose(Widget portrait) =>
+      widget.composeBody?.call(portrait) ?? portrait;
 }
 
 /// Rendering matches the approved Canvas preview; only raster layers change.
