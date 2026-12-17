@@ -13,39 +13,60 @@ import 'package:yorisoi/presentation/widgets/stories/story_emotion_message.dart'
 import 'issue16_narration_test.dart' show catalog, index;
 
 void main() {
-  testWidgets(
-    'local narration failure is retryable, never a successful empty library',
-    (tester) async {
-      var calls = 0;
-      final gate = Completer<List<StoryPreview>>();
-      await tester.pumpWidget(
-        MaterialApp(
-          home: StoryListScreen(
-            result: const EmotionAnalysisResult(main: EmotionCategory.sad),
-            previewLoader: (emotion) async {
-              calls++;
-              if (calls == 1) throw const FormatException('PRIVATE_TEST');
-              return gate.future;
-            },
+  for (final emotion in [EmotionCategory.sad, EmotionCategory.happy]) {
+    testWidgets(
+      '$emotion local narration failure is retryable, never a successful empty library',
+      (tester) async {
+        var calls = 0;
+        final gate = Completer<List<StoryPreview>>();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: StoryListScreen(
+              result: EmotionAnalysisResult(main: emotion),
+              previewLoader: (key) async {
+                expect(key, emotion.englishKey);
+                calls++;
+                if (calls == 1) throw const FormatException('PRIVATE_TEST');
+                return gate.future;
+              },
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('お話を読み込めませんでした。もう一度お試しください。'), findsOneWidget);
-      expect(find.text('いま公開されているおはなしはありません。'), findsNothing);
-      expect(find.byKey(const Key('local-story-draft-label')), findsOneWidget);
-      await tester.tap(find.text('再試行'));
-      await tester.pump();
-      expect(calls, 2);
-      expect(find.text('再試行'), findsNothing);
-      gate.complete(parsePreviewStories(index, jsonEncode(catalog()), 'sad'));
-      await tester.pumpAndSettle();
-      expect(find.byType(StoryChoiceCard), findsNWidgets(3));
-      expect(calls, 2);
-      expect(find.textContaining('PRIVATE_TEST'), findsNothing);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('お話を読み込めませんでした。もう一度お試しください。'), findsOneWidget);
+        expect(find.text('いま公開されているおはなしはありません。'), findsNothing);
+        expect(
+          find.byKey(const Key('local-story-draft-label')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('8895'), findsOneWidget);
+        await tester.tap(find.text('再試行'));
+        await tester.pump();
+        expect(calls, 2);
+        expect(find.text('再試行'), findsNothing);
+        gate.complete(
+          parsePreviewStories(index, jsonEncode(catalog()), emotion.englishKey),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(StoryChoiceCard), findsNWidgets(3));
+        expect(calls, 2);
+        expect(find.textContaining('8895'), findsNothing);
+        for (final card in tester.widgetList<StoryChoiceCard>(
+          find.byType(StoryChoiceCard),
+        )) {
+          expect(
+            card.story.storyId,
+            startsWith(
+              emotion == EmotionCategory.happy ? 'happy_dog_' : 'sad_cat_',
+            ),
+          );
+          expect(card.story.isPublishable, isFalse);
+        }
+        expect(find.textContaining('PRIVATE_TEST'), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
   testWidgets(
     'all eight local groups show three r3 cards and emotion-specific copy',
     (tester) async {

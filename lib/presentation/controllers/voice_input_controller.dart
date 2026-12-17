@@ -36,6 +36,13 @@ class VoiceInputController extends ChangeNotifier {
   bool get busy => phase != VoiceInputPhase.idle;
   bool get canTap => !busy || phase == VoiceInputPhase.listening;
 
+  void clearFeedback() {
+    if (busy || _disposed) return;
+    feedback = null;
+    error = null;
+    _originalText = '';
+  }
+
   void clearError() {
     if (error == null || _disposed) return;
     error = null;
@@ -226,6 +233,7 @@ class VoiceInputController extends ChangeNotifier {
     if (!keepResult && !retainedPartial) {
       textController.text = _originalText;
     }
+    _originalText = '';
     error = message;
     feedback = keepResult
         ? '音声を入力しました。確認・修正できます。'
@@ -260,6 +268,7 @@ class VoiceInputController extends ChangeNotifier {
   void dispose() {
     // Invalidate callbacks before Home disposes its text controller.
     final needsCancel = busy && !_ending;
+    _originalText = '';
     _disposed = true;
     _session++;
     _cancelTimers();

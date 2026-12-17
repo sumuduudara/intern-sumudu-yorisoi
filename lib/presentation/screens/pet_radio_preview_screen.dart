@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../app/account_boundary.dart';
 import '../../domain/stories/story.dart';
 import '../../development/local_story_audio.dart';
 import '../../development/speech_envelope.dart';
@@ -62,9 +63,13 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
   bool _userPlaybackInteracted = false;
   int _loadGeneration = 0;
 
+  AccountLifetime? _account;
+
   @override
   void initState() {
     super.initState();
+    _account = AccountLifetime.of(context);
+    _account?.addListener(_endSession);
     _player = widget.playerFactory?.call() ?? JustAudioPreviewBackend();
     final player = _player;
     if (player is PreviewAudioFailureSource) {
@@ -73,6 +78,15 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
       );
     }
     _loadAudio();
+  }
+
+  void _endSession() {
+    _leaving = true;
+    _ready = false;
+    _loadGeneration++;
+    // Stop immediately even when the settings binding delays disposal.
+    unawaited(Future<void>.sync(_player.pause).catchError((Object _) {}));
+    unawaited(_disposePlayer().catchError((Object _) {}));
   }
 
   Future<void> _loadAudio({bool retry = false}) async {
@@ -249,6 +263,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
 
   @override
   void dispose() {
+    _account?.removeListener(_endSession);
     unawaited(_failures?.cancel());
     unawaited(_disposePlayer().catchError((Object _) {}));
     super.dispose();

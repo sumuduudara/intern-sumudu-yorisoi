@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
+import '../../app/account_boundary.dart';
 import '../../services/auth/firebase_auth_service.dart';
 import '../../services/emotion/emotion_analysis_service.dart';
 import '../../services/emotion/firebase_emotion_model.dart';
@@ -11,6 +12,7 @@ import '../../services/voice/speech_to_text_service.dart';
 import '../../repositories/story_repository.dart';
 import '../controllers/voice_input_controller.dart';
 import 'welcome_screen.dart';
+import 'privacy_documents.dart';
 import 'settings_screen.dart';
 import 'story_list_screen.dart';
 import '../widgets/home/analysis_loading_view.dart';
@@ -53,9 +55,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late final VoiceInputController _voice;
   late final EmotionAnalyzer _emotionAnalyzer;
 
+  AccountLifetime? _account;
+
   @override
   void initState() {
     super.initState();
+    _account = AccountLifetime.of(context);
+    _account?.addListener(_endSession);
     _emotionAnalyzer =
         widget.emotionAnalyzer ??
         EmotionAnalysisService(model: FirebaseEmotionModel());
@@ -64,6 +70,42 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       recognition: widget.voiceRecognition ?? SpeechToTextService.instance,
     )..addListener(_voiceChanged);
     WidgetsBinding.instance.addObserver(this);
+  }
+
+  bool _prompting = false;
+  bool _voiceNoticeAccepted = false;
+  bool get _active => mounted && _account?.ended != true;
+
+  void _endSession() {
+    _analysisRequest++;
+    unawaited(_voice.cancel());
+    _feelingController.clear();
+  }
+
+  Future<bool> _confirm(bool voice) async {
+    if (_prompting || !_active) return false;
+    _prompting = true;
+    _feelingFocus.unfocus();
+    try {
+      final accepted = await confirmProcessing(context, voice: voice);
+      return accepted && _active && !_isSigningOut;
+    } finally {
+      _prompting = false;
+    }
+  }
+
+  Future<void> _microphone() async {
+    if (!_active || _isAnalyzing || _isSigningOut || !_voice.canTap) return;
+    if (!_voiceNoticeAccepted) {
+      if (!await _confirm(true)) return;
+      _voiceNoticeAccepted = true;
+    }
+    _feelingFocus.unfocus();
+    setState(() {
+      _inputError = null;
+      _canRetry = false;
+    });
+    await _voice.toggle();
   }
 
   void _voiceChanged() {
@@ -88,6 +130,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _account?.removeListener(_endSession);
     _analysisRequest++;
     WidgetsBinding.instance.removeObserver(this);
     _voice.removeListener(_voiceChanged);
@@ -109,7 +152,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _submitFeeling() async {
-    if (_isAnalyzing || _isSigningOut || _voice.busy) return;
+    if (!_active ||
+        _isAnalyzing ||
+        _isSigningOut ||
+        _voice.busy ||
+        _prompting) {
+      return;
+    }
     final text = _feelingController.text.trim();
     if (text.isEmpty) {
       setState(() {
@@ -120,6 +169,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       return;
     }
     _feelingFocus.unfocus();
+    if (!widget.previewOnly && !await _confirm(false)) return;
+    if (!_active || _voice.busy || _isAnalyzing || _isSigningOut) return;
     final request = ++_analysisRequest;
     setState(() {
       _isAnalyzing = true;
@@ -133,8 +184,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
       final result = await _emotionAnalyzer.analyze(text);
       if (!mounted || request != _analysisRequest) return;
+      _feelingController.clear();
+      _voice.clearFeedback();
       setState(() => _isAnalyzing = false);
-      await Navigator.of(context).push<void>(
+      Navigator.of(context).push<void>(
         MaterialPageRoute(
           builder: (_) => StoryListScreen(
             result: result,
@@ -187,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _showSettings() async {
     await _voice.cancel();
-    if (!mounted) return;
+    if (!mounted || _account?.ended == true) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => SettingsScreen(
@@ -201,7 +254,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<bool> _logout() async {
-    if (_isSigningOut) return false;
+    if (!_active || _isSigningOut) return false;
     setState(() => _isSigningOut = true);
     var openedWelcome = false;
     try {
@@ -211,7 +264,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       } else {
         await FirebaseAuthService().signOut();
       }
-      if (!mounted) return false;
+      if (!mounted || _account?.ended == true) return true;
+      _endSession();
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const WelcomeScreen()),
         (route) => false,
@@ -255,14 +309,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 onSubmit: _isSigningOut || _voice.busy ? null : _submitFeeling,
                 onMicrophone: _isSigningOut || !_voice.canTap
                     ? null
-                    : () {
-                        _feelingFocus.unfocus();
-                        setState(() {
-                          _inputError = null;
-                          _canRetry = false;
-                        });
-                        unawaited(_voice.toggle());
-                      },
+                    : _microphone,
                 voiceHint: _voice.hint,
                 voiceListening: _voice.phase == VoiceInputPhase.listening,
                 voiceBusy: _voice.busy,

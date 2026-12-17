@@ -7,8 +7,9 @@ import '../../services/auth/firebase_auth_service.dart';
 
 import '../../services/settings/audio_preferences.dart';
 import '../widgets/settings/settings_view.dart';
+import 'privacy_documents.dart';
 
-/// App settings; legal documents remain unavailable until approved content exists.
+/// App settings; documents are clearly labelled as drafts pending approval.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
@@ -163,10 +164,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         onLogout: _loggingOut || _savingNickname || widget.onLogout == null
             ? null
             : _logout,
-        onPrivacy: () => _information(
-          'プライバシー情報',
-          'プライバシーポリシー\n承認済みの正式な文書・公開URLはまだ登録されていません。公開前に内容の確認が必要です。\n\n利用規約\n承認済みの正式な文書・公開URLはまだ登録されていません。',
-        ),
+        onPrivacy: () => showPrivacyDocuments(context),
         onInformation: () => _information(
           'Yorisoiについて',
           'Yorisoi\n開発版 0.1.0+1\n事前収録のお話を聴くアプリです。実際のライブ配信ではありません。\n音声・素材のクレジットは各再生画面に表示します。',

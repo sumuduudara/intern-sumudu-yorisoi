@@ -9,6 +9,7 @@ import 'package:yorisoi/presentation/screens/emotion_analysis_result_screen.dart
 import 'package:yorisoi/presentation/widgets/home/analysis_loading_view.dart';
 import 'package:yorisoi/services/emotion/emotion_analysis_service.dart';
 
+import 'support/processing_notice.dart';
 import 'support/fake_emotion_analyzer.dart';
 import 'support/fake_story_repository.dart';
 
@@ -43,6 +44,7 @@ Future<void> openHome(WidgetTester tester, EmotionAnalyzer service) async {
 Future<void> share(WidgetTester tester, String text) async {
   await tester.enterText(find.byKey(input), text);
   await tester.tap(find.byKey(submit));
+  if (text.trim().isNotEmpty) await acceptProcessing(tester);
   await tester.pump();
 }
 
@@ -140,12 +142,12 @@ void main() {
     expect(find.text('いま公開されているおはなしはありません。'), findsOneWidget);
     await tester.tap(find.byKey(const Key('story-list-back')));
     await tester.pumpAndSettle();
-    expect(textOf(tester), text);
+    expect(textOf(tester), isEmpty);
     expect(tester.widget<TextField>(find.byKey(input)).readOnly, isFalse);
   });
 
   testWidgets(
-    'immediate result displays optional secondary and keeps typed data',
+    'immediate result displays optional secondary and clears typed data',
     (tester) async {
       const result = EmotionAnalysisResult(
         main: EmotionCategory.lonely,
@@ -174,7 +176,7 @@ void main() {
       }
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(textOf(tester), '寂しくて悲しいです');
+      expect(textOf(tester), isEmpty);
     },
   );
 
@@ -200,6 +202,7 @@ void main() {
     callback();
     callback();
     callback();
+    await acceptProcessing(tester);
     await tester.pump();
     expect(fake.inputs, hasLength(1));
     pending.complete(lonely);
@@ -227,6 +230,7 @@ void main() {
       expect(find.byType(StoryListScreen), findsNothing);
       fail = false;
       await tester.tap(find.text('再試行'));
+      await acceptProcessing(tester);
       await tester.pumpAndSettle();
       expect(fake.inputs, hasLength(2));
       expect(find.text('寂しい'), findsOneWidget);

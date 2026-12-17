@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:yorisoi/app/yorisoi_app.dart';
+import 'package:yorisoi/app/account_boundary.dart';
 import 'package:yorisoi/development/local_story_audio.dart';
 import 'package:yorisoi/domain/emotions/emotion_analysis_result.dart';
 import 'package:yorisoi/presentation/screens/home_screen.dart';
@@ -125,6 +126,42 @@ Future<void> tapHome(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets(
+    'UID change stops playback and removes the entire old navigator',
+    (tester) async {
+      final audio = _Audio();
+      final accounts = StreamController<String?>(sync: true);
+      addTearDown(accounts.close);
+      final nav = await _openRadio(
+        tester,
+        audio,
+        root: AccountBoundary(
+          initialUid: 'A',
+          changes: accounts.stream,
+          child: const MaterialApp(home: HomeScreen(displayName: 'Test')),
+        ),
+      );
+      tester
+          .widget<FloatingActionButton>(
+            find.byKey(const Key('preview-audio-toggle')),
+          )
+          .onPressed!();
+      await tester.pump();
+      expect(audio.playing, isTrue);
+      accounts.add('B');
+      expect(audio.disposals, 1);
+      await tester.pumpAndSettle();
+      expect(audio.playing, isFalse);
+      expect(audio.disposals, 1);
+      expect(nav.mounted, isFalse);
+      expect(
+        find.byType(PetRadioPreviewScreen, skipOffstage: false),
+        findsNothing,
+      );
+      expect(find.text('戻っても残る気持ち'), findsNothing);
+    },
+  );
+
   for (final emotion in [
     EmotionCategory.sad,
     EmotionCategory.anxious,
