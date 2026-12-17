@@ -207,17 +207,7 @@ class _CatRoomAmbienceState extends State<_CatRoomAmbience>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) => _sync();
-  void _sync() {
-    final lifecycle = WidgetsBinding.instance.lifecycleState;
-    final visible = lifecycle == null || lifecycle == AppLifecycleState.resumed;
-    if (!visible ||
-        MediaQuery.disableAnimationsOf(context) ||
-        !TickerMode.valuesOf(context).enabled) {
-      _clock.stop();
-    } else if (!_clock.isAnimating) {
-      _clock.repeat();
-    }
-  }
+  void _sync() => syncCatRoomAnimation(context, _clock);
 
   @override
   void dispose() {
@@ -240,4 +230,21 @@ class _CatRoomAmbienceState extends State<_CatRoomAmbience>
       ),
     ),
   );
+}
+
+/// Both seated portrait and ambient effects retain their phase while hidden.
+/// Stopping explicitly avoids a muted ticker jumping ahead on resume.
+void syncCatRoomAnimation(
+  BuildContext context,
+  AnimationController controller,
+) {
+  final lifecycle = WidgetsBinding.instance.lifecycleState;
+  final visible = lifecycle == null || lifecycle == AppLifecycleState.resumed;
+  if (!visible ||
+      MediaQuery.disableAnimationsOf(context) ||
+      !TickerMode.valuesOf(context).enabled) {
+    controller.stop();
+  } else if (!controller.isAnimating) {
+    controller.repeat();
+  }
 }

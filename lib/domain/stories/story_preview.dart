@@ -36,7 +36,7 @@ class StoryPreview {
       petType: json['petType'] as String,
       title: json['title'] as String,
       revision: json['revision'] as int,
-      storyText: json['storyText'] as String,
+      storyText: canonicalNarration(json['storyText'] as String),
       contentSha256: json['contentSha256'] as String,
       description: json['description'] as String,
     );

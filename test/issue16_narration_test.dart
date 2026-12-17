@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yorisoi/domain/emotions/emotion_analysis_result.dart';
 import 'package:yorisoi/domain/stories/narration_identity.dart';
+import 'package:yorisoi/domain/stories/story.dart';
 import 'package:yorisoi/domain/stories/story_preview_loader.dart';
 import 'package:yorisoi/development/local_story_audio.dart';
 import 'package:yorisoi/presentation/widgets/stories/story_emotion_message.dart';
@@ -42,6 +43,35 @@ String get index =>
     File('assets/audio/test/story_preview.json').readAsStringSync();
 
 void main() {
+  for (final prefix in ['　', '  ', '\t', '\n']) {
+    test(
+      'canonical manuscript survives preview and JSON round trip: ${prefix.codeUnits}',
+      () {
+        final source = catalog();
+        final row = source['stories'].first;
+        final metadata = jsonDecode(index) as List;
+        final expected = '$prefix${row['storyText']}　 ';
+        final hash = narrationSha256(expected);
+        row['storyText'] = '${expected.replaceAll('\n', '\r\n')}\r\n';
+        row['contentSha256'] = hash;
+        metadata.singleWhere(
+          (m) => m['storyId'] == row['storyId'],
+        )['contentSha256'] = hash;
+        final item = parsePreviewStories(
+          jsonEncode(metadata),
+          jsonEncode(source),
+          row['emotion'],
+        ).first;
+        final card = item.toPreviewCard();
+        final restored = Story.fromJson(jsonDecode(jsonEncode(card.toJson())));
+        expect(item.storyText, expected);
+        expect(restored.storyText, expected);
+        expect(narrationSha256(restored.storyText), hash);
+        expect(narrationSha256(restored.storyText.trim()), isNot(hash));
+        expect(restored.isPublishable, false);
+      },
+    );
+  }
   for (final emotion in EmotionCategory.values) {
     test(
       'r3 ${emotion.name}: three real, hash-bound, unpublished manuscripts',

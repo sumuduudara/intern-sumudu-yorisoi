@@ -78,6 +78,24 @@ class UserCenteredStoriesTests(unittest.TestCase):
             self.assertNotIn('storyText', index)
             self.assertFalse(row['humanApproved']);self.assertEqual(row['status'],'draft')
 
+    def test_envelope_parser_contract(self):
+        from prepare_local_narrations import validate_envelope
+        info = dict(audioSha256='a'*64, durationSeconds=.081)
+        valid = dict(schemaVersion='yorisoi-speech-envelope-v1', audioSha256=info['audioSha256'],
+                     durationMs=81, frameMs=40, levels=[0, .5, 1])
+        validate_envelope(valid, info)
+        for change in [dict(schemaVersion='v2'), dict(frameMs=20), dict(durationMs=81.0),
+                       dict(durationMs=True), dict(durationMs=83), dict(levels='123'),
+                       dict(levels=[0, 1]), dict(levels=[0]*4),
+                       *(dict(levels=[0, v, 1]) for v in
+                         [True, False, None, '0', -.01, 1.01, float('nan'), float('inf'), -float('inf')])]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                validate_envelope(dict(valid, **change), info)
+        for duration in [0, -1, 600000]:
+            with self.subTest(duration=duration), self.assertRaises(ValueError):
+                validate_envelope(dict(valid, durationMs=duration, levels=[0]*((duration+39)//40)),
+                                  dict(info, durationSeconds=duration/1000))
+
     def test_complete_fake_bundle_validation_rejects_configuration_audio_and_envelope_tampering(self):
         import tempfile
         from unittest.mock import patch

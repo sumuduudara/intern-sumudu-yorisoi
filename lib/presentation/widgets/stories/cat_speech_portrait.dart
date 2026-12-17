@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../development/speech_envelope.dart';
+import 'cat_radio_room_view.dart';
 
 const catPortraitAsset = 'assets/images/story_list/pet_cat.png';
 
@@ -30,7 +31,7 @@ class CatSpeechPortrait extends StatefulWidget {
 }
 
 class _CatSpeechPortraitState extends State<CatSpeechPortrait>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _idle;
   final Stopwatch _clock = Stopwatch();
   Duration _position = Duration.zero;
@@ -47,6 +48,7 @@ class _CatSpeechPortraitState extends State<CatSpeechPortrait>
       vsync: this,
       duration: const Duration(seconds: 18),
     );
+    WidgetsBinding.instance.addObserver(this);
     _positions = widget.positions.listen((value) {
       _position = value;
       _clock.reset();
@@ -83,15 +85,17 @@ class _CatSpeechPortraitState extends State<CatSpeechPortrait>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.disableAnimationsOf(context);
-    if (_reduceMotion || !TickerMode.valuesOf(context).enabled) {
-      _idle.stop();
-    } else if (!_idle.isAnimating) {
-      _idle.repeat();
-    }
+    _syncIdle();
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _syncIdle();
+
+  void _syncIdle() => syncCatRoomAnimation(context, _idle);
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _positions?.cancel();
     _states?.cancel();
     _idle.dispose();

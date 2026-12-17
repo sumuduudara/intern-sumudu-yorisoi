@@ -89,6 +89,49 @@ Future<FakeAudio> openRoom(
 }
 
 void main() {
+  for (final reduced in [false, true]) {
+    testWidgets(
+      'seated portrait preserves idle phase through background, reduced=$reduced',
+      (tester) async {
+        await openRoom(tester, reduced: reduced);
+        final portrait = find.byType(CatSpeechPortrait);
+        final idle =
+            tester
+                    .widget<AnimatedBuilder>(
+                      find
+                          .descendant(
+                            of: portrait,
+                            matching: find.byType(AnimatedBuilder),
+                          )
+                          .first,
+                    )
+                    .animation
+                as AnimationController;
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 2));
+        final phase = idle.value;
+        if (!reduced) expect(phase, greaterThan(0));
+        final binding = tester.binding;
+        addTearDown(
+          () =>
+              binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed),
+        );
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        expect(idle.isAnimating, false);
+        await tester.pump(const Duration(seconds: 4));
+        expect(idle.value, phase);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        await tester.pump(const Duration(seconds: 15));
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.pump();
+        expect(idle.value, closeTo(phase, .0001));
+        expect(idle.isAnimating, !reduced);
+        await tester.pump(const Duration(milliseconds: 180));
+        expect(idle.value, closeTo(phase + (reduced ? 0 : .01), .0001));
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
   setUpAll(() async {
     await (FontLoader(
       'MaterialIcons',

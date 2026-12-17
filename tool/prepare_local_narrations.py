@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 from validate_tts_plan import DEFAULT_ARCHIVE, DEFAULT_CONFIG, validate_archive, require
 from voicevox_story_audio import DEFAULT_OUTPUT, ROOT, PROFILES, canonical, sha, split_text, wav_info, write_json
@@ -21,6 +22,21 @@ def narration_catalog(archive):
                    status='draft', humanApproved=False, audioApproved=False)
     return dict(schemaVersion='yorisoi-local-narrations-v1', status='draft',
                 humanApproved=False, audioApproved=False, stories=rows)
+
+
+def validate_envelope(envelope, info):
+    """Match SpeechEnvelope.parse and additionally bind duration to the WAV."""
+    require(isinstance(envelope, dict), 'envelope_mismatch')
+    duration = envelope.get('durationMs')
+    levels = envelope.get('levels')
+    require(envelope.get('schemaVersion') == 'yorisoi-speech-envelope-v1' and
+            envelope.get('audioSha256') == info['audioSha256'] and
+            envelope.get('frameMs') == 40 and
+            type(duration) is int and 0 < duration < 600000 and
+            abs(duration / 1000 - info['durationSeconds']) < .001 and
+            isinstance(levels, list) and len(levels) == (duration + 39) // 40 and
+            all(type(v) in (int, float) and 0 <= v <= 1 and math.isfinite(v)
+                for v in levels), 'envelope_mismatch')
 
 
 def verify(root, archive, manifest):
@@ -62,9 +78,7 @@ def verify(root, archive, manifest):
         require(info['audioSha256'] == item['audioSha256'] and
                 abs(info['durationSeconds'] - item['durationSeconds']) < .001, 'audio_integrity_mismatch')
         envelope = json.loads(wav.with_suffix('.envelope.json').read_text())
-        require(envelope['audioSha256'] == info['audioSha256'] and envelope['frameMs'] == 40 and
-                abs(envelope['durationMs']/1000-info['durationSeconds']) < .001 and
-                len(envelope['levels']) == (envelope['durationMs']+39)//40, 'envelope_mismatch')
+        validate_envelope(envelope, info)
         report.append(dict(storyId=item['storyId'], revision=item['revision'],
                            characterCount=record['character_count'], durationSeconds=item['durationSeconds'],
                            contentSha256=item['contentSha256'], audioSha256=item['audioSha256'],
