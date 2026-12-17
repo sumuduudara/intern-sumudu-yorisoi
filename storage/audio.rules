@@ -27,6 +27,7 @@ service firebase.storage {
         && story.audioSourceRevision is int && story.audioSourceRevision == story.revision
         && audio.schemaVersion == 'yorisoi-audio-object-v1'
         && audio.bucket == bucket && audio.objectPath == path
+        && audio.generation == string(resource.generation)
         && audio.sourceRevision == story.revision && audio.revisionTag == revisionTag
         && story.duration == audio.durationSeconds
         && audio.sourceContentSha256 == story.contentSha256
