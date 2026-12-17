@@ -1,170 +1,194 @@
 [
   {
     "storyId": "sad_cat_001",
+    "revision": 3,
     "emotion": "sad",
     "petType": "cat",
-    "title": "窓辺の雨音とぬくもり",
-    "revision": 2
+    "title": "雨の駅に置いた小さな手紙",
+    "contentSha256": "0962a274f914e68277e9e1bde76bca84464f07989b5d3c3b5e636fae11ac2060"
   },
   {
     "storyId": "sad_cat_002",
+    "revision": 3,
     "emotion": "sad",
     "petType": "cat",
-    "title": "洗いたてのかごと小さな結び目",
-    "revision": 2
+    "title": "つぎはぎの布に残る花",
+    "contentSha256": "9c4e51cce9ab67cfc61d910081758520265e2d0444afa76ef339b4fd675c9ae1"
   },
   {
     "storyId": "sad_cat_003",
+    "revision": 3,
     "emotion": "sad",
     "petType": "cat",
-    "title": "花びらの見送る庭の小道",
-    "revision": 2
+    "title": "花びらで作る帰り道",
+    "contentSha256": "d79b38ebcf3b849d6768d57677b69b29367646cd21c049cf3794a924abc75dd7"
   },
   {
     "storyId": "lonely_cat_001",
+    "revision": 3,
     "emotion": "lonely",
     "petType": "cat",
-    "title": "縁側のひだまりと乾いた葉",
-    "revision": 2
+    "title": "縁側にひらいた小さな席",
+    "contentSha256": "8484e8bb098eeba84a351f9eafcfacbcf3fdcfef587c8875cda298742d96e274"
   },
   {
     "storyId": "anxious_rabbit_001",
+    "revision": 3,
     "emotion": "anxious",
     "petType": "rabbit",
-    "title": "草かげの細道の奥へ",
-    "revision": 2
+    "title": "霧の地図と次の目印",
+    "contentSha256": "1058eb90578dfc10c8485ae1cc29c6208607a69033e9f86a68e3657a9ae726f3"
   },
   {
     "storyId": "anxious_rabbit_002",
+    "revision": 3,
     "emotion": "anxious",
     "petType": "rabbit",
-    "title": "木漏れ日の揺れる午後",
-    "revision": 2
+    "title": "影の舞台と紙の小鳥",
+    "contentSha256": "0e80e32cdcece5ef08fdd44bb657161d533800c142f87bb1a7c49e9b896fb004"
   },
   {
     "storyId": "anxious_rabbit_003",
+    "revision": 3,
     "emotion": "anxious",
     "petType": "rabbit",
-    "title": "巣穴の入り口の小さな音",
-    "revision": 2
+    "title": "風の戸口と小さな音の正体",
+    "contentSha256": "1a767d5e370a0cda94ddd8bf73d2970f4e6204efb8aed6e8293129697f63f1dc"
   },
   {
     "storyId": "stressed_rabbit_002",
+    "revision": 3,
     "emotion": "stressed",
     "petType": "rabbit",
-    "title": "巣の奥にできた小さな場所",
-    "revision": 2
+    "title": "机の上にできた余白",
+    "contentSha256": "c9322d30af56649b80bf002ea20b24904a3458375b382eb075346118c985c192"
   },
   {
     "storyId": "angry_dog_001",
+    "revision": 3,
     "emotion": "angry",
     "petType": "dog",
-    "title": "土の道に残ったぼくの足あと",
-    "revision": 2
+    "title": "あなたの足あとが続く道",
+    "contentSha256": "8ebfccca68a2a595ee343957aed102c9e53a4798137686ca7190014bfd5b5914"
   },
   {
     "storyId": "angry_dog_002",
+    "revision": 3,
     "emotion": "angry",
     "petType": "dog",
-    "title": "水面を流れる葉を見つめる午後",
-    "revision": 2
+    "title": "川の橋で選んだ言葉",
+    "contentSha256": "b8b454fd2e1ab9d414e92bd4515d252d2e23c425d4f790224ac834a714ff4b55"
   },
   {
     "storyId": "angry_dog_003",
+    "revision": 3,
     "emotion": "angry",
     "petType": "dog",
-    "title": "玄関のタイルと小さな足音",
-    "revision": 2
+    "title": "戸口に置いた赤い札",
+    "contentSha256": "11f024e2d325deb745c72a2b1aae1ef4867f3a3460c67adaa53300b8624471c6"
   },
   {
     "storyId": "happy_dog_001",
+    "revision": 3,
     "emotion": "happy",
     "petType": "dog",
-    "title": "風と草の匂いを追いかけて",
-    "revision": 2
+    "title": "風をつかまえた紙の羽",
+    "contentSha256": "17b2edfd82da9b59b448ed0431d5e8e996d2123277856eea09cd34de05ab5231"
   },
   {
     "storyId": "happy_dog_002",
+    "revision": 3,
     "emotion": "happy",
     "petType": "dog",
-    "title": "砂浜に残った小さな輪",
-    "revision": 2
+    "title": "砂浜の小さな町づくり",
+    "contentSha256": "0533aa93151aeacf4350e8a59d692200714bed1516ce3b90138ebf11d385db47"
   },
   {
     "storyId": "happy_dog_003",
+    "revision": 3,
     "emotion": "happy",
     "petType": "dog",
-    "title": "パン屋の前を通る朝",
-    "revision": 2
+    "title": "丸いパンと朝の祝い",
+    "contentSha256": "4ff9ef9a73c702436e77e1ecaa3bd6eb3eac5a6a366993b37c9972bf1cf6611c"
   },
   {
     "storyId": "calm_dolphin_001",
+    "revision": 3,
     "emotion": "calm",
     "petType": "dolphin",
-    "title": "砂の上の光と潮のゆらぎ",
-    "revision": 2
+    "title": "波打ちぎわの光の時計",
+    "contentSha256": "427ba90ce7f8a74a83173db298e6c10f8420417d75c8067fb8112d734824d686"
   },
   {
     "storyId": "calm_dolphin_002",
+    "revision": 3,
     "emotion": "calm",
     "petType": "dolphin",
-    "title": "青い海と岩礁のゆたかな時間",
-    "revision": 2
+    "title": "海の窓とゆっくり選ぶ席",
+    "contentSha256": "7fa1457b48312cb14c8aa1172bc7802d1d4b384ceaf4b5c634baf2ce2ddd0f0f"
   },
   {
     "storyId": "calm_dolphin_003",
+    "revision": 3,
     "emotion": "calm",
     "petType": "dolphin",
-    "title": "ゆるい潮に並ぶ影",
-    "revision": 2
+    "title": "並んだ影と別々の歩幅",
+    "contentSha256": "ae8d22715ad38714332a10aa793b9634c8a0026a43170c60d0b3ade6e409d210"
   },
   {
     "storyId": "lonely_cat_004",
+    "revision": 3,
     "emotion": "lonely",
     "petType": "cat",
-    "title": "本棚の足もとと青い紙片",
-    "revision": 2
+    "title": "青いしおりに届いた返事",
+    "contentSha256": "09db816787c2ad1f77d45625e9690494f41bd5c2fc87817df8e451412933871d"
   },
   {
     "storyId": "lonely_cat_006",
+    "revision": 3,
     "emotion": "lonely",
     "petType": "cat",
-    "title": "庭の鈴と帰り道",
-    "revision": 2
+    "title": "庭の鈴から始まる帰り道",
+    "contentSha256": "f1faf1eb787336af1ff654d6944b8ecd4f76741fd209b043014670c032a349ca"
   },
   {
     "storyId": "stressed_rabbit_003",
+    "revision": 3,
     "emotion": "stressed",
     "petType": "rabbit",
-    "title": "葉のひさしに集まる雨粒",
-    "revision": 2
+    "title": "雨宿りの店と置いた荷物",
+    "contentSha256": "827eb9e6257ed3fe770ce7ed687040013eaa40353aa271fb96383a39b376b558"
   },
   {
     "storyId": "stressed_rabbit_004",
+    "revision": 3,
     "emotion": "stressed",
     "petType": "rabbit",
-    "title": "小石の間の休み時間",
-    "revision": 2
+    "title": "小さな音楽会の一つの音",
+    "contentSha256": "a48f170b83c30f42b4c2ad0304cf1deddb19b946d7c7e6a5810925e22f7e9fc5"
   },
   {
     "storyId": "other_dolphin_003",
+    "revision": 3,
     "emotion": "other",
     "petType": "dolphin",
-    "title": "波に運ばれた白い羽",
-    "revision": 2
+    "title": "白い羽と名前のない港",
+    "contentSha256": "7d1bb3178a767c213955c98859a5a2a1495c06f9b4d71e44b45d6f667ad6cddc"
   },
   {
     "storyId": "other_dolphin_004",
+    "revision": 3,
     "emotion": "other",
     "petType": "dolphin",
-    "title": "白い貝と二本の砂の筋",
-    "revision": 2
+    "title": "まだ名前のない貝の地図",
+    "contentSha256": "1fada34a4d88627546634f0ca08a642b54a2e20e2ddd3cf19f55ffc886909ce4"
   },
   {
     "storyId": "other_dolphin_005",
+    "revision": 3,
     "emotion": "other",
     "petType": "dolphin",
-    "title": "月明かりを運ぶ潮",
-    "revision": 2
+    "title": "月の橋で選んだ帰り道",
+    "contentSha256": "829c28344fd2cf7037ad5d248daea8c4d7e1a745489ae46fbda3618c0f4bbd4f"
   }
 ]

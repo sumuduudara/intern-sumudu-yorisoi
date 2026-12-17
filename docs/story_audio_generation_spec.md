@@ -1,5 +1,13 @@
 # Issue #13 — 日本語ストーリー音声の事前生成仕様
 
+> **2026-12-14 Issue #16更新:** 現行原稿は利用者が主人公のrevision 3（24話、686〜743文字）。
+> 共通Promptはv5、旧v4とrevision 2の実行結果は履歴として保持する。
+> spoken welcome〜closingを一つの本文・content hash・音声へ結合する。
+> 現行local outputは`~/Yorisoi_Local_Story_Audio/voicevox-user-centered-r3/`。
+> 旧`voicevox-local-v1/`は回復可能なr2履歴であり、r3へ流用しない。
+> 詳細・今回の実検証結果は[Issue #16](pet_animation_spec.md)を参照。以下の日付付き過去結果は新たな実行結果ではない。
+
+
 作成日：2026-11-22 / 仕様版：`yorisoi-tts-spec-v1`
 
 ## 1. 目的・実装範囲

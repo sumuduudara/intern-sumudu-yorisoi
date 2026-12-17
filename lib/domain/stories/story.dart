@@ -52,7 +52,8 @@ class Story {
     String text(String key) {
       final v = json[key];
       if (v is! String || v.trim().isEmpty) invalid();
-      return v.trim();
+      // Spoken source whitespace participates in the narration hash.
+      return key == 'storyText' ? v : v.trim();
     }
 
     int positiveInt(String key) {

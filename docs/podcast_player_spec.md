@@ -1,5 +1,8 @@
 # Issue #15 — ライブ配信風・Podcast再生画面仕様
 
+> **2026-12-14更新:** 利用者が主人公のrevision 3原稿・音声・感情別copy・local debug配信は[Issue #16仕様](pet_animation_spec.md)を参照。以下の日付付き過去結果はその時点の履歴であり、r3の検証結果ではない。production公開条件は変更しない。
+
+
 最終確認日：2026-12-13。対象：既存のYorisoi Flutterアプリ。
 
 ## 1. 概要

@@ -8,6 +8,7 @@ import '../../../domain/stories/story_draft.dart';
 import '../../../repositories/story_repository.dart';
 import 'story_choice_card.dart';
 import 'story_list_design.dart';
+import 'story_emotion_message.dart';
 
 /// Official frames 109:25/125/225/325 and Empty State 109:425.
 /// Presentation only; eligibility, repository and navigation stay unchanged.
@@ -150,14 +151,18 @@ class StoryListView extends StatelessWidget {
                         ],
                       ),
                     ),
-                    _PetGreeting(design: design, empty: empty),
+                    _PetGreeting(
+                      design: design,
+                      empty: empty,
+                      emotion: result.main,
+                    ),
                     const SizedBox(height: 12),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: _Message(
                         design: design,
                         empty: empty,
-                        sad: result.main == EmotionCategory.sad,
+                        emotion: result.main,
                       ),
                     ),
                     if (empty) ...[
@@ -338,7 +343,12 @@ class StoryListView extends StatelessWidget {
 }
 
 class _PetGreeting extends StatelessWidget {
-  const _PetGreeting({required this.design, required this.empty});
+  const _PetGreeting({
+    required this.design,
+    required this.empty,
+    required this.emotion,
+  });
+  final EmotionCategory emotion;
   final StoryPetDesign design;
   final bool empty;
   @override
@@ -405,7 +415,10 @@ class _PetGreeting extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            empty ? 'いまは、おはなしの\n準備中だよ' : design.heading,
+                            empty
+                                ? 'いまは、おはなしの\n準備中だよ'
+                                : StoryEmotionMessage.forEmotion(emotion)
+                                      .heading,
                             style: storyText(
                               18,
                               weight: FontWeight.w900,
@@ -414,7 +427,10 @@ class _PetGreeting extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            empty ? 'No stories yet.' : design.english,
+                            empty
+                                ? 'No stories yet.'
+                                : StoryEmotionMessage.forEmotion(emotion)
+                                      .english,
                             style: storyText(
                               11,
                               color: storyMuted,
@@ -439,11 +455,11 @@ class _Message extends StatelessWidget {
   const _Message({
     required this.design,
     required this.empty,
-    required this.sad,
+    required this.emotion,
   });
   final StoryPetDesign design;
   final bool empty;
-  final bool sad;
+  final EmotionCategory emotion;
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -451,9 +467,7 @@ class _Message extends StatelessWidget {
       Text(
         empty
             ? '新しいおはなしが届くまで、少しだけ待っててね。また会いに来てくれるとうれしいな。'
-            : sad
-            ? '今日は少し悲しい気持ちなんだね。ねこと一緒に、ゆっくり聴こう。'
-            : design.message,
+            : StoryEmotionMessage.forEmotion(emotion).message,
         key: const Key('story-pet-description'),
         style: storyText(
           13,
@@ -466,9 +480,7 @@ class _Message extends StatelessWidget {
       Text(
         empty
             ? 'New stories are on the way. Please check back soon.'
-            : sad
-            ? 'Feeling a little sad today. Let’s listen together, slowly.'
-            : design.messageEnglish,
+            : StoryEmotionMessage.forEmotion(emotion).messageEnglish,
         style: storyText(11, color: storyMuted),
       ),
     ],
