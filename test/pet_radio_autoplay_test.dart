@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:yorisoi/development/speech_envelope.dart';
+import 'package:yorisoi/domain/emotions/emotion_analysis_result.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yorisoi/presentation/screens/pet_radio_preview_screen.dart';
 import 'package:yorisoi/services/settings/audio_preferences.dart';
@@ -13,11 +15,13 @@ import 'support/fake_story_repository.dart';
 class AutoplayAudio extends FakeAudio {
   bool reject = false;
   int attempts = 0;
+  Completer<void>? firstAttempt;
   @override
   Future<void> play() async {
     attempts++;
     if (reject) throw StateError('NotAllowedError');
     await super.play();
+    if (attempts == 1) await firstAttempt?.future;
   }
 }
 
@@ -28,6 +32,75 @@ class DelayedStore extends MemoryAudioStore {
 }
 
 void main() {
+  for (final emotion in [
+    EmotionCategory.sad,
+    EmotionCategory.anxious,
+    EmotionCategory.happy,
+    EmotionCategory.calm,
+  ]) {
+    testWidgets('autoplay starts before stalled sidecar for $emotion', (
+      t,
+    ) async {
+      final settings = AudioPreferences(store: MemoryAudioStore());
+      await settings.setAutoPlay(true);
+      final p = AutoplayAudio();
+      final sidecar = Completer<SpeechEnvelope>();
+      await open(t, p, settings, emotion: emotion, sidecar: sidecar);
+      expect(p.playing, isTrue);
+      await t.pump(const Duration(seconds: 16));
+      sidecar.completeError(const FormatException());
+      await t.pump();
+      expect(p.playing, isTrue);
+      expect(p.attempts, 1);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+  for (final scenario in ['reset', 'manual', 'replace', 'dispose']) {
+    testWidgets('optimistic playing flag and late refusal: $scenario', (
+      t,
+    ) async {
+      final settings = AudioPreferences(store: MemoryAudioStore());
+      await settings.setAutoPlay(true);
+      final p = AutoplayAudio()..firstAttempt = Completer<void>();
+      final sidecar = Completer<SpeechEnvelope>();
+      await open(t, p, settings, sidecar: sidecar);
+      expect(p.playing, isTrue);
+      final toggle = find.byKey(const Key('preview-audio-toggle'));
+      final next = AutoplayAudio();
+      if (scenario == 'manual') {
+        await t.tap(toggle);
+        await t.pump();
+        expect(p.playing, isFalse);
+        await t.tap(toggle);
+        await t.pump();
+      } else if (scenario == 'replace') {
+        await open(t, next, settings, number: 2);
+      } else if (scenario == 'dispose') {
+        await t.pumpWidget(const SizedBox());
+      }
+      p.firstAttempt!.completeError(StateError('NotAllowedError'));
+      sidecar.completeError(const FormatException());
+      await t.pump();
+      await t.pump();
+      final notice = find.textContaining('再生ボタンを押してください');
+      if (scenario == 'reset') {
+        expect(p.playing, isFalse);
+        expect(notice, findsOneWidget);
+        await t.tap(toggle);
+        await t.pump();
+      }
+      expect(notice, findsNothing);
+      if (scenario == 'replace' || scenario == 'dispose') {
+        expect(p.calls.last, 'dispose');
+        if (scenario == 'replace') expect(next.playing, isTrue);
+      } else {
+        expect(p.playing, isTrue);
+        expect(p.attempts, 2);
+      }
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('delayed preferences never override a manual Play then Pause', (
     t,
   ) async {
@@ -119,6 +192,9 @@ Future<void> open(
   AutoplayAudio player,
   AudioPreferences settings, {
   Completer<LocalStoryAudio>? gate,
+  Completer<SpeechEnvelope>? sidecar,
+  int number = 1,
+  EmotionCategory emotion = EmotionCategory.happy,
 }) async {
   t.view.physicalSize = const Size(390, 1000);
   t.view.devicePixelRatio = 1;
@@ -131,12 +207,20 @@ Future<void> open(
         child: ch!,
       ),
       home: PetRadioPreviewScreen(
-        story: storyFixture(active: false, approved: false, audioReady: false),
+        story: storyFixture(
+          number: number,
+          emotion: emotion,
+          active: false,
+          approved: false,
+          audioReady: false,
+        ),
         preferences: settings,
         playerFactory: () => player,
         audioLoader: (_) => gate?.future ?? Future.value(audio),
-        envelopeLoader: (_) async =>
-            throw const FormatException('No fixture sidecar'),
+        envelopeLoader: (_) async {
+          if (sidecar != null) return sidecar.future;
+          throw const FormatException('No fixture sidecar');
+        },
       ),
     ),
   );

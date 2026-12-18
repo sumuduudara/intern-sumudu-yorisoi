@@ -26,7 +26,7 @@ import '../../services/audio/preview_audio_backend.dart';
 import '../../services/settings/audio_preferences.dart';
 import '../widgets/stories/story_list_design.dart';
 
-class PetRadioPreviewScreen extends StatefulWidget {
+class PetRadioPreviewScreen extends StatelessWidget {
   const PetRadioPreviewScreen({
     super.key,
     required this.story,
@@ -42,11 +42,24 @@ class PetRadioPreviewScreen extends StatefulWidget {
   final PreviewAudioBackend Function()? playerFactory;
   final Future<SpeechEnvelope> Function(LocalStoryAudio)? envelopeLoader;
 
+  // A replacement story must own a fresh player, subscriptions and load state.
   @override
-  State<PetRadioPreviewScreen> createState() => _PetRadioPreviewScreenState();
+  Widget build(BuildContext context) => _RadioSession(
+    key: ValueKey((story.storyId, story.revision)),
+    screen: this,
+  );
 }
 
-class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
+class _RadioSession extends StatefulWidget {
+  const _RadioSession({required super.key, required this.screen});
+  final PetRadioPreviewScreen screen;
+
+  @override
+  State<_RadioSession> createState() => _RadioSessionState();
+}
+
+class _RadioSessionState extends State<_RadioSession> {
+  PetRadioPreviewScreen get screen => widget.screen;
   late final PreviewAudioBackend _player;
   LocalStoryAudio? _audio;
   SpeechEnvelope? _envelope;
@@ -61,6 +74,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
   String? _autoPlayNotice;
   bool _initialPlaybackHandled = false;
   bool _userPlaybackInteracted = false;
+  bool _manualToggle = false;
   int _loadGeneration = 0;
 
   AccountLifetime? _account;
@@ -70,7 +84,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
     super.initState();
     _account = AccountLifetime.of(context);
     _account?.addListener(_endSession);
-    _player = widget.playerFactory?.call() ?? JustAudioPreviewBackend();
+    _player = screen.playerFactory?.call() ?? JustAudioPreviewBackend();
     final player = _player;
     if (player is PreviewAudioFailureSource) {
       _failures = (player as PreviewAudioFailureSource).failures.listen(
@@ -99,13 +113,14 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
           _error = null;
           _ready = false;
           _envelope = null;
+          _autoPlayNotice = null;
         });
         await _player.pause();
         if (!mounted || _leaving) return;
       }
       if (!kDebugMode) throw const FormatException('Debug only.');
-      final audio = await (widget.audioLoader ?? LocalStoryAudio.load)(
-        widget.story,
+      final audio = await (screen.audioLoader ?? LocalStoryAudio.load)(
+        screen.story,
       );
       if (!mounted || _leaving) return;
       await _player.load(audio.uri);
@@ -114,20 +129,11 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
         _audio = audio;
         _ready = true;
       });
-      if (kDebugMode) {
-        try {
-          final envelope = await (widget.envelopeLoader ?? SpeechEnvelope.load)(
-            audio,
-          );
-          if (mounted && !_leaving) setState(() => _envelope = envelope);
-        } catch (_) {
-          // Missing/mismatched sidecar keeps the mouth closed, audio unchanged.
-        }
-      }
       if (!retry && !_initialPlaybackHandled) {
         _initialPlaybackHandled = true;
         unawaited(_autoPlayOnEntry(generation));
       }
+      unawaited(_loadEnvelope(audio, generation));
     } catch (_) {
       if (mounted && !_leaving) {
         setState(() => _error = 'このお話の未承認ローカル音声は準備中です。');
@@ -141,31 +147,55 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
     }
   }
 
+  bool _current(int generation) =>
+      mounted &&
+      !_leaving &&
+      _ready &&
+      _error == null &&
+      generation == _loadGeneration;
+
+  Future<void> _loadEnvelope(LocalStoryAudio audio, int generation) async {
+    try {
+      final envelope = await (screen.envelopeLoader ?? SpeechEnvelope.load)(
+        audio,
+      ).timeout(const Duration(seconds: 15));
+      if (_current(generation) && identical(_audio, audio)) {
+        setState(() => _envelope = envelope);
+      }
+    } catch (_) {
+      // Optional animation metadata. Keep the mouth closed and audio usable.
+    }
+  }
+
   Future<void> _autoPlayOnEntry(int generation) async {
-    final settings = widget.preferences ?? AudioPreferences.instance;
+    final settings = screen.preferences ?? AudioPreferences.instance;
     await settings.load();
-    if (!mounted ||
-        _leaving ||
-        !_ready ||
-        _error != null ||
-        generation != _loadGeneration ||
+    if (!mounted) return;
+    if (!_current(generation) ||
         !settings.autoPlay ||
         _userPlaybackInteracted ||
         _player.playing ||
         !(ModalRoute.of(context)?.isCurrent ?? true)) {
       return;
     }
-    // Browser policy rejection must leave the manual Play control usable.
-    unawaited(
-      _player.play().catchError((Object _) {
-        if (mounted &&
-            !_leaving &&
-            generation == _loadGeneration &&
-            !_player.playing) {
-          setState(() => _autoPlayNotice = '自動再生できませんでした。再生ボタンを押してください。');
-        }
-      }),
-    );
+    try {
+      // Called unawaited by the loader. play() may last until pause or end.
+      await _player.play();
+    } catch (_) {
+      if (!_current(generation) || _manualToggle) return;
+      // just_audio can optimistically mark a rejected request as playing.
+      // Serialize the reset with the toggle so a late pause cannot stop a new play.
+      _actionBusy = true;
+      try {
+        if (_player.playing) await _player.pause();
+        if (!_current(generation)) return;
+        setState(() => _autoPlayNotice = '自動再生できませんでした。再生ボタンを押してください。');
+      } catch (_) {
+        if (_current(generation)) _playbackFailed();
+      } finally {
+        _actionBusy = false;
+      }
+    }
   }
 
   void _playbackFailed({String message = '音声を再生できませんでした。'}) {
@@ -195,6 +225,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
   Future<void> _togglePlayback() async {
     if (!_ready || _actionBusy || _leaving) return;
     _userPlaybackInteracted = true;
+    _manualToggle = true;
     _actionBusy = true;
     try {
       if (_player.processingState == ProcessingState.completed) {
@@ -369,11 +400,11 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
                 key: const Key('preview-audio-seek'),
                 activeColor:
                     tint ??
-                    (widget.story.petType == StoryPet.dolphin
+                    (screen.story.petType == StoryPet.dolphin
                         ? dolphinRoomBlue
                         : storyPink),
                 inactiveColor: tint == null
-                    ? (widget.story.petType == StoryPet.dolphin
+                    ? (screen.story.petType == StoryPet.dolphin
                           ? const Color(0xFFD5E5F3)
                           : null)
                     : catTrack,
@@ -434,16 +465,16 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
       return SizedBox(
         width: compact
             ? 56
-            : (widget.story.petType == StoryPet.dolphin ? 72 : 80),
+            : (screen.story.petType == StoryPet.dolphin ? 72 : 80),
         height: compact
             ? 56
-            : (widget.story.petType == StoryPet.dolphin ? 72 : 80),
+            : (screen.story.petType == StoryPet.dolphin ? 72 : 80),
         child: FloatingActionButton(
           key: const Key('preview-audio-toggle'),
           tooltip: playing ? '一時停止' : '再生',
           backgroundColor: storyPink,
           foregroundColor: Colors.white,
-          shape: widget.story.petType == StoryPet.dolphin
+          shape: screen.story.petType == StoryPet.dolphin
               ? const CircleBorder()
               : null,
           onPressed: _ready ? _togglePlayback : null,
@@ -457,11 +488,11 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
   );
 
   Widget _audioControls({bool compact = false}) => Container(
-    key: widget.story.petType == StoryPet.dolphin
+    key: screen.story.petType == StoryPet.dolphin
         ? const Key('dolphin-audio-card')
         : null,
     padding: EdgeInsets.all(
-      compact ? 14 : (widget.story.petType == StoryPet.dolphin ? 18 : 22),
+      compact ? 14 : (screen.story.petType == StoryPet.dolphin ? 18 : 22),
     ),
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: .92),
@@ -470,7 +501,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
     child: Column(
       children: [
         Text(
-          widget.story.title,
+          screen.story.title,
           textAlign: TextAlign.center,
           style: storyText(compact ? 18 : 20, weight: FontWeight.w700),
         ),
@@ -493,7 +524,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
         SizedBox(
           height: compact
               ? 8
-              : (widget.story.petType == StoryPet.dolphin ? 14 : 24),
+              : (screen.story.petType == StoryPet.dolphin ? 14 : 24),
         ),
         if (compact)
           Row(
@@ -505,7 +536,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
           )
         else ...[
           _progressControls(),
-          SizedBox(height: widget.story.petType == StoryPet.dolphin ? 12 : 20),
+          SizedBox(height: screen.story.petType == StoryPet.dolphin ? 12 : 20),
           _playbackToggle(),
         ],
         _playbackStatus(),
@@ -581,7 +612,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          widget.story.title,
+          screen.story.title,
           textAlign: TextAlign.center,
           style: storyText(
             compact ? 18 : 20,
@@ -641,9 +672,9 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final design = StoryPetDesign.forPet(widget.story.petType);
+    final design = StoryPetDesign.forPet(screen.story.petType);
 
-    if (kDebugMode && widget.story.petType == StoryPet.cat) {
+    if (kDebugMode && screen.story.petType == StoryPet.cat) {
       return TickerMode(
         enabled: !_leaving && _error == null,
         child: Scaffold(
@@ -681,7 +712,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
       );
     }
 
-    final screen = Scaffold(
+    final scaffold = Scaffold(
       backgroundColor: storyPaper,
       body: Center(
         child: ConstrainedBox(
@@ -689,18 +720,18 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
           child: Stack(
             children: [
               Positioned.fill(
-                child: widget.story.petType == StoryPet.rabbit
+                child: screen.story.petType == StoryPet.rabbit
                     ? const RabbitGardenBackground()
-                    : widget.story.petType == StoryPet.dog
+                    : screen.story.petType == StoryPet.dog
                     ? const DogRoomBackdrop()
-                    : widget.story.petType == StoryPet.dolphin
+                    : screen.story.petType == StoryPet.dolphin
                     ? const DolphinRoomBackdrop()
                     : Image.asset(design.background, fit: BoxFit.cover),
               ),
-              if (widget.story.petType == StoryPet.rabbit)
+              if (screen.story.petType == StoryPet.rabbit)
                 const Positioned.fill(child: RabbitRoomEffects())
-              else if (widget.story.petType != StoryPet.dog &&
-                  widget.story.petType != StoryPet.dolphin)
+              else if (screen.story.petType != StoryPet.dog &&
+                  screen.story.petType != StoryPet.dolphin)
                 const Positioned.fill(
                   child: ColoredBox(color: Color(0x80FBF5EF)),
                 ),
@@ -716,7 +747,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
                         style: storyText(26, weight: FontWeight.w900),
                       ),
                       const SizedBox(height: 24),
-                      if (kDebugMode && widget.story.petType == StoryPet.rabbit)
+                      if (kDebugMode && screen.story.petType == StoryPet.rabbit)
                         PetEnvironmentIntegration(
                           pet: StoryPet.rabbit,
                           child: RabbitSpeechPortrait(
@@ -726,7 +757,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
                           ),
                         )
                       else if (kDebugMode &&
-                          widget.story.petType == StoryPet.dog)
+                          screen.story.petType == StoryPet.dog)
                         PetEnvironmentIntegration(
                           pet: StoryPet.dog,
                           child: DogSpeechPortrait(
@@ -736,7 +767,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
                           ),
                         )
                       else if (kDebugMode &&
-                          widget.story.petType == StoryPet.dolphin)
+                          screen.story.petType == StoryPet.dolphin)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           child: PetEnvironmentIntegration(
@@ -753,7 +784,7 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
                         )
                       else if (kDebugMode)
                         PetSpeechPortrait(
-                          pet: widget.story.petType,
+                          pet: screen.story.petType,
                           envelope: _envelope,
                           positions: _player.positionStream,
                           states: _player.playerStateStream,
@@ -775,6 +806,6 @@ class _PetRadioPreviewScreenState extends State<PetRadioPreviewScreen> {
         ),
       ),
     );
-    return TickerMode(enabled: !_leaving && _error == null, child: screen);
+    return TickerMode(enabled: !_leaving && _error == null, child: scaffold);
   }
 }

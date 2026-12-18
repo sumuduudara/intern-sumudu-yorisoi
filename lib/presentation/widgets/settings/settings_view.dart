@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../services/settings/audio_preferences.dart';
@@ -191,20 +192,12 @@ class SettingsView extends StatelessWidget {
           children: [
             Tooltip(
               message: audio.muted ? 'ミュートを解除' : 'ミュート',
-              child: Semantics(
+              child: _AudioToggle(
+                key: const Key('settings-mute'),
                 label: 'ミュート',
-                toggled: audio.muted,
+                value: audio.muted,
                 onTap: audio.loaded ? () => audio.setMuted(!audio.muted) : null,
-                child: ExcludeSemantics(
-                  child: GestureDetector(
-                    key: const Key('settings-mute'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: audio.loaded
-                        ? () => audio.setMuted(!audio.muted)
-                        : null,
-                    child: _tile('volume', const Color(0xFFE1ECFA)),
-                  ),
-                ),
+                child: _tile('volume', const Color(0xFFE1ECFA)),
               ),
             ),
             const SizedBox(width: 14),
@@ -276,57 +269,48 @@ class SettingsView extends StatelessWidget {
       ],
     ),
   );
-  Widget _autoplay() => Semantics(
+  Widget _autoplay() => _AudioToggle(
+    key: const Key('settings-autoplay'),
     label: '自動再生',
-    toggled: audio.autoPlay,
+    value: audio.autoPlay,
     onTap: audio.loaded ? () => audio.setAutoPlay(!audio.autoPlay) : null,
-    child: ExcludeSemantics(
-      child: GestureDetector(
-        key: const Key('settings-autoplay'),
-        behavior: HitTestBehavior.opaque,
-        onTap: audio.loaded ? () => audio.setAutoPlay(!audio.autoPlay) : null,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
-            children: [
-              _tile('autoplay', const Color(0xFFFBE8D3)),
-              const SizedBox(width: 14),
-              Expanded(child: _label('自動再生', 'Auto Play')),
-              Text(
-                audio.autoPlay ? 'ON' : 'OFF',
-                style: _text(12, color: _pink),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          _tile('autoplay', const Color(0xFFFBE8D3)),
+          const SizedBox(width: 14),
+          Expanded(child: _label('自動再生', 'Auto Play')),
+          Text(audio.autoPlay ? 'ON' : 'OFF', style: _text(12, color: _pink)),
+          const SizedBox(width: 8),
+          Container(
+            width: 58,
+            height: 34,
+            padding: const EdgeInsets.all(4),
+            alignment: audio.autoPlay
+                ? Alignment.centerRight
+                : Alignment.centerLeft,
+            decoration: BoxDecoration(
+              color: audio.autoPlay ? null : const Color(0xFFF1DCDD),
+              gradient: audio.autoPlay
+                  ? const LinearGradient(
+                      colors: [Color(0xFFD97C84), Color(0xFFBF5D67)],
+                    )
+                  : null,
+              borderRadius: BorderRadius.circular(17),
+            ),
+            child: Container(
+              width: 26,
+              height: 26,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
               ),
-              const SizedBox(width: 8),
-              Container(
-                width: 58,
-                height: 34,
-                padding: const EdgeInsets.all(4),
-                alignment: audio.autoPlay
-                    ? Alignment.centerRight
-                    : Alignment.centerLeft,
-                decoration: BoxDecoration(
-                  color: audio.autoPlay ? null : const Color(0xFFF1DCDD),
-                  gradient: audio.autoPlay
-                      ? const LinearGradient(
-                          colors: [Color(0xFFD97C84), Color(0xFFBF5D67)],
-                        )
-                      : null,
-                  borderRadius: BorderRadius.circular(17),
-                ),
-                child: Container(
-                  width: 26,
-                  height: 26,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                  ),
-                  child: _svg('toggle_heart', 12),
-                ),
-              ),
-            ],
+              child: _svg('toggle_heart', 12),
+            ),
           ),
-        ),
+        ],
       ),
     ),
   );
@@ -598,4 +582,67 @@ class _FullWidthTrack extends RoundedRectSliderTrackShape {
     parentBox.size.width,
     8,
   );
+}
+
+class _AudioToggle extends StatefulWidget {
+  const _AudioToggle({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onTap,
+    required this.child,
+  });
+  final String label;
+  final bool value;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  @override
+  State<_AudioToggle> createState() => _AudioToggleState();
+}
+
+class _AudioToggleState extends State<_AudioToggle> {
+  bool _highlight = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.onTap != null;
+    return FocusableActionDetector(
+      enabled: enabled,
+      onShowFocusHighlight: (value) => setState(() => _highlight = value),
+      shortcuts: const {
+        SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+        SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+      },
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            widget.onTap?.call();
+            return null;
+          },
+        ),
+      },
+      child: Semantics(
+        label: widget.label,
+        toggled: widget.value,
+        enabled: enabled,
+        onTap: widget.onTap,
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              border: enabled && _highlight
+                  ? Border.all(color: _pink, width: 2)
+                  : null,
+            ),
+            child: widget.child,
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -6,11 +6,14 @@ import 'package:just_audio/just_audio.dart';
 import 'package:yorisoi/app/yorisoi_app.dart';
 import 'package:yorisoi/app/account_boundary.dart';
 import 'package:yorisoi/development/local_story_audio.dart';
+import 'package:yorisoi/development/speech_envelope.dart';
 import 'package:yorisoi/domain/emotions/emotion_analysis_result.dart';
 import 'package:yorisoi/presentation/screens/home_screen.dart';
 import 'package:yorisoi/presentation/screens/pet_radio_preview_screen.dart';
 import 'package:yorisoi/services/audio/preview_audio_backend.dart';
+import 'package:yorisoi/services/settings/audio_preferences.dart';
 
+import 'audio_preferences_test.dart' show MemoryAudioStore;
 import 'support/fake_story_repository.dart';
 
 class _Audio implements PreviewAudioBackend {
@@ -73,6 +76,8 @@ Future<NavigatorState> _openRadio(
   _Audio audio, {
   EmotionCategory emotion = EmotionCategory.happy,
   Future<LocalStoryAudio>? pendingManifest,
+  AudioPreferences? preferences,
+  Future<SpeechEnvelope>? pendingEnvelope,
   Widget? root,
 }) async {
   tester.view.physicalSize = const Size(390, 1000);
@@ -102,6 +107,8 @@ Future<NavigatorState> _openRadio(
           audioReady: false,
         ),
         playerFactory: () => audio,
+        preferences: preferences,
+        envelopeLoader: pendingEnvelope == null ? null : (_) => pendingEnvelope,
         audioLoader: (_) => pendingManifest ?? Future.value(testAudio),
       ),
     ),
@@ -126,6 +133,50 @@ Future<void> tapHome(WidgetTester tester) async {
 }
 
 void main() {
+  for (final loading in [true, false]) {
+    testWidgets(
+      'account exit invalidates autoplay while loading ${loading ? "audio" : "envelope"}',
+      (tester) async {
+        final audio = _Audio();
+        final accounts = StreamController<String?>(sync: true);
+        addTearDown(accounts.close);
+        final settings = AudioPreferences(store: MemoryAudioStore());
+        await settings.setAutoPlay(true);
+        final manifest = Completer<LocalStoryAudio>();
+        final envelope = Completer<SpeechEnvelope>();
+        final nav = await _openRadio(
+          tester,
+          audio,
+          preferences: settings,
+          pendingManifest: loading ? manifest.future : null,
+          pendingEnvelope: envelope.future,
+          root: AccountBoundary(
+            initialUid: 'A',
+            changes: accounts.stream,
+            child: const MaterialApp(home: HomeScreen(displayName: 'Test')),
+          ),
+        );
+        expect(audio.playing, !loading);
+        accounts.add(loading ? null : 'B');
+        // Cleanup must start before the replacement navigator's first frame.
+        expect(audio.pauses, 1);
+        expect(audio.playing, isFalse);
+        expect(audio.disposals, 1);
+        if (loading) {
+          manifest.complete(testAudio);
+        } else {
+          envelope.completeError(const FormatException('Late sidecar'));
+        }
+        await tester.pumpAndSettle();
+        expect(nav.mounted, isFalse);
+        expect(audio.loads, loading ? 0 : 1);
+        expect(audio.plays, loading ? 0 : 1);
+        expect(audio.disposals, 1);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets(
     'UID change stops playback and removes the entire old navigator',
     (tester) async {
