@@ -1,5 +1,7 @@
 import 'package:just_audio/just_audio.dart';
 
+import '../settings/audio_preferences.dart';
+
 /// Injectable transport for the local, unapproved Pet Radio preview only.
 abstract interface class PreviewAudioBackend {
   Future<void> load(Uri uri);
@@ -21,20 +23,37 @@ abstract interface class PreviewAudioFailureSource {
 
 class JustAudioPreviewBackend
     implements PreviewAudioBackend, PreviewAudioFailureSource {
+  JustAudioPreviewBackend({AudioPreferences? preferences}) {
+    _settings = AudioPreferenceBinding(
+      preferences ?? AudioPreferences.instance,
+      _player.setVolume,
+      onFailure: _player.pause,
+    );
+  }
   final AudioPlayer _player = AudioPlayer();
+  late final AudioPreferenceBinding _settings;
   @override
   Future<void> load(Uri uri) async {
+    await _settings.synchronize();
     await _player.setUrl(uri.toString());
   }
 
   @override
-  Future<void> play() => _player.play();
+  Future<void> play() async {
+    await _settings.synchronize();
+    await _player.play();
+  }
+
   @override
   Future<void> pause() => _player.pause();
   @override
   Future<void> seek(Duration position) => _player.seek(position);
   @override
-  Future<void> dispose() => _player.dispose();
+  Future<void> dispose() async {
+    await _settings.dispose();
+    await _player.dispose();
+  }
+
   @override
   bool get playing => _player.playing;
   @override
