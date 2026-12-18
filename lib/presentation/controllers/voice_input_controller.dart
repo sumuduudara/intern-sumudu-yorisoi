@@ -25,6 +25,10 @@ class VoiceInputController extends ChangeNotifier {
   bool _hasPartial = false;
   int _session = 0;
   bool _disposed = false;
+  // Home controllers are recreated on UID changes, but share one recognizer.
+  // Reserve a turn synchronously and release it only after native cancellation.
+  static final _tails = Expando<Future<void>>();
+  late Completer<void> _released;
   bool _initialized = false;
   bool _ending = false;
   Completer<void>? _finished;
@@ -35,6 +39,13 @@ class VoiceInputController extends ChangeNotifier {
 
   bool get busy => phase != VoiceInputPhase.idle;
   bool get canTap => !busy || phase == VoiceInputPhase.listening;
+
+  void clearFeedback() {
+    if (busy || _disposed) return;
+    feedback = null;
+    error = null;
+    _originalText = '';
+  }
 
   void clearError() {
     if (error == null || _disposed) return;
@@ -61,11 +72,20 @@ class VoiceInputController extends ChangeNotifier {
     error = null;
     feedback = null;
     phase = VoiceInputPhase.preparing;
+    final previous = _tails[recognition];
+    _released = Completer<void>();
+    _tails[recognition] = _released.future;
+    _initialized = false;
+    final startup = Completer<void>();
+    _starting = startup.future;
     notifyListeners();
-    final starting = _start(session);
-    _starting = starting;
-    await starting;
-    if (identical(_starting, starting)) _starting = null;
+    try {
+      if (previous != null) await previous;
+      if (_current(session)) await _start(session);
+    } finally {
+      startup.complete();
+      _starting = null;
+    }
   }
 
   Future<void> _start(int session) async {
@@ -226,6 +246,7 @@ class VoiceInputController extends ChangeNotifier {
     if (!keepResult && !retainedPartial) {
       textController.text = _originalText;
     }
+    _originalText = '';
     error = message;
     feedback = keepResult
         ? '音声を入力しました。確認・修正できます。'
@@ -236,12 +257,7 @@ class VoiceInputController extends ChangeNotifier {
     notifyListeners();
     // If permissions resolve after cancellation, _start sees the old session
     // and never starts the microphone. Wait before allowing another session.
-    await _starting;
-    try {
-      if (_initialized) await recognition.cancel();
-    } catch (_) {
-      error ??= '音声入力を終了できませんでした。文字で入力してください。';
-    }
+    await _release();
     _ending = false;
     if (_current(session)) {
       phase = VoiceInputPhase.idle;
@@ -260,6 +276,7 @@ class VoiceInputController extends ChangeNotifier {
   void dispose() {
     // Invalidate callbacks before Home disposes its text controller.
     final needsCancel = busy && !_ending;
+    _originalText = '';
     _disposed = true;
     _session++;
     _cancelTimers();
@@ -272,7 +289,13 @@ class VoiceInputController extends ChangeNotifier {
     try {
       if (_initialized) await recognition.cancel();
     } catch (_) {
-      // No UI remains. Do not log speech or internal exception details.
+      if (!_disposed) error ??= '音声入力を終了できませんでした。文字で入力してください。';
+    } finally {
+      // A cancelled waiter must not free a newer controller's reservation.
+      if (identical(_tails[recognition], _released.future)) {
+        _tails[recognition] = null;
+      }
+      _released.complete();
     }
   }
 }

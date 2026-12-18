@@ -12,7 +12,7 @@ class _Credential extends Fake implements UserCredential {
 
 class _User extends Fake implements User {
   @override
-  String get uid => 'test-created-user';
+  String uid = 'test-created-user';
   String? savedName;
   Object? profileError;
   int profileWrites = 0;
@@ -380,6 +380,19 @@ void main() {
     expect(original.forceRefresh, isNull);
     expect(refreshed.forceRefresh, isTrue);
   });
+
+  test(
+    'restoration cannot refresh or sign out a replacement account',
+    () async {
+      final original = _User();
+      final replacement = _User()..uid = 'synthetic-other';
+      final auth = _Auth()..user = original;
+      original.onReload = () => auth.user = replacement;
+      expect(await FirebaseAuthService(auth: auth).restoreSession(), isFalse);
+      expect(replacement.forceRefresh, isNull);
+      expect(auth.user, same(replacement));
+    },
+  );
 
   test('user disappearing during reload is not restored', () async {
     final user = _User();

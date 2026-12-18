@@ -30,6 +30,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - docs/privacy_policy_draft.md
+    - docs/terms_of_service_draft.md
     - docs/story_generation_prompt.md
     - assets/images/settings/
     - assets/images/home/

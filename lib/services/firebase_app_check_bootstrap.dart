@@ -17,8 +17,31 @@ bool shouldUseLocalAppCheckDebug({
 
 /// Call after Firebase.initializeApp and before creating Firebase AI clients.
 /// Trust the generated token in Firebase Console; never put it in source code.
-/// Production attestation requires separate provider configuration.
+/// Profile/release require real attestation before authentication starts.
 Future<void> initializeLocalAppCheck() async {
+  if (!kDebugMode) {
+    final check = FirebaseAppCheck.instance;
+    await activateReleaseCheck(
+      web: kIsWeb,
+      platform: defaultTargetPlatform,
+      siteKey: const String.fromEnvironment(
+        'YORISOI_RECAPTCHA_ENTERPRISE_SITE_KEY',
+      ),
+      activate: (provider) async {
+        if (provider is WebProvider) {
+          await check.activate(providerWeb: provider);
+        } else if (provider is AndroidAppCheckProvider) {
+          await check.activate(providerAndroid: provider);
+        } else if (provider is AppleAppCheckProvider) {
+          await check.activate(providerApple: provider);
+        } else {
+          throw UnsupportedError('Unsupported attestation provider');
+        }
+      },
+      token: () => check.getToken(),
+    );
+    return;
+  }
   if (!shouldUseLocalAppCheckDebug(
     enabled: const bool.fromEnvironment('YORISOI_APP_CHECK_DEBUG'),
     isWeb: kIsWeb,
@@ -34,5 +57,31 @@ Future<void> initializeLocalAppCheck() async {
   await FirebaseAppCheck.instance.activate(providerWeb: WebDebugProvider());
   if (kDebugMode && const bool.fromEnvironment('YORISOI_AI_DIAGNOSTICS')) {
     debugPrint('YORISOI_APP_CHECK debug_provider_activated');
+  }
+}
+
+/// No debug provider or unauthenticated retry in profile/release builds.
+Future<void> activateReleaseCheck({
+  required bool web,
+  required TargetPlatform platform,
+  required String siteKey,
+  required Future<void> Function(Object provider) activate,
+  required Future<String?> Function() token,
+}) async {
+  if (web) {
+    if (siteKey.trim().isEmpty) {
+      throw StateError('Missing App Check configuration');
+    }
+    await activate(ReCaptchaEnterpriseProvider(siteKey.trim()));
+  } else {
+    await activate(switch (platform) {
+      TargetPlatform.android => const AndroidPlayIntegrityProvider(),
+      TargetPlatform.iOS =>
+        const AppleAppAttestWithDeviceCheckFallbackProvider(),
+      _ => throw UnsupportedError('Unsupported App Check platform'),
+    });
+  }
+  if ((await token())?.trim().isNotEmpty != true) {
+    throw StateError('App Check unavailable');
   }
 }

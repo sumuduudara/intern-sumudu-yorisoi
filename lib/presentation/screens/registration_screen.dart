@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../services/auth/firebase_auth_service.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
+import 'privacy_documents.dart';
 import '../widgets/auth/auth_design.dart';
 
 typedef RegistrationAction = Future<void> Function({
@@ -248,7 +249,21 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               return null;
             },
           ),
-          const SizedBox(height: 29),
+          TextButton(
+            key: const Key('registration-privacy'),
+            onPressed: _isSubmitting
+                ? null
+                : () => showPrivacyDocuments(context),
+            style: TextButton.styleFrom(
+              foregroundColor: authPink,
+              minimumSize: const Size(48, 36),
+            ),
+            child: Text(
+              'プライバシーポリシー・利用規約（草案）',
+              style: authText(13, color: const Color(0xFFAA465A)),
+              textAlign: TextAlign.center,
+            ),
+          ),
           AuthPrimaryButton(
             label: _profileFailure == null ? 'アカウントを作成' : 'ニックネームを再保存',
             english: _profileFailure == null ? 'Create Account' : '',

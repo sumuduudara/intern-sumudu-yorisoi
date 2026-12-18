@@ -11,6 +11,7 @@ import 'package:yorisoi/presentation/screens/story_list_screen.dart';
 import 'package:yorisoi/presentation/screens/welcome_screen.dart';
 import 'package:yorisoi/presentation/widgets/home/analysis_loading_view.dart';
 
+import 'support/processing_notice.dart';
 import 'support/fake_voice_recognition.dart';
 import 'support/fake_emotion_analyzer.dart';
 import 'support/fake_story_repository.dart';
@@ -53,6 +54,14 @@ bool microphoneIsTinted() => find
     .evaluate()
     .isNotEmpty;
 
+Future<void> tapMic(WidgetTester tester) async {
+  await tester.tap(find.byKey(mic));
+  await tester.pump();
+  if (find.byKey(const Key('confirm-processing')).evaluate().isNotEmpty) {
+    await acceptProcessing(tester);
+  }
+}
+
 void main() {
   testWidgets('native early end removes pink state and keeps editable text', (
     tester,
@@ -60,7 +69,7 @@ void main() {
     final fake = FakeVoiceRecognition();
     await openHome(tester, fake);
     await tester.enterText(find.byKey(input), '元の文章');
-    await tester.tap(find.byKey(mic));
+    await tapMic(tester);
     await tester.pumpAndSettle();
     expect(microphoneIsTinted(), isTrue);
     fake.result!('寂しいです', false);
@@ -85,7 +94,7 @@ void main() {
         final fake = FakeVoiceRecognition();
         await openHome(tester, fake);
         if (listening) {
-          await tester.tap(find.byKey(mic));
+          await tapMic(tester);
           await tester.pumpAndSettle();
         }
         final artworkFinder = find.byKey(const Key('home-microphone-artwork'));
@@ -167,7 +176,7 @@ void main() {
       expect(idleArtwork.color, isNull);
       expect(microphoneIsTinted(), isFalse);
 
-      await tester.tap(find.byKey(mic));
+      await tapMic(tester);
       await tester.pumpAndSettle();
       final filter = tester.widget<ColorFiltered>(
         find.byKey(const Key('home-microphone-listening-tint')),
@@ -259,7 +268,7 @@ void main() {
       );
       expect(microphoneIsTinted(), isFalse);
       await tester.enterText(find.byKey(input), '今日は学校に行きました。');
-      await tester.tap(find.byKey(mic));
+      await tapMic(tester);
       await tester.pumpAndSettle();
       expect(fake.starts, 1);
       expect(microphoneIsTinted(), isTrue);
@@ -272,7 +281,7 @@ void main() {
       await tester.pump();
       expect(textOf(tester), '今日は学校に行きました。\nとても寂しいです');
       expect(submissions, isEmpty);
-      await tester.tap(find.byKey(mic));
+      await tapMic(tester);
       await tester.pump();
       expect(fake.stops, 1);
       expect(microphoneIsTinted(), isFalse);
@@ -288,6 +297,7 @@ void main() {
       expect(submissions, isEmpty);
       await tester.enterText(find.byKey(input), '${textOf(tester)}。');
       await tester.tap(find.byKey(submit));
+      await acceptProcessing(tester);
       await tester.pumpAndSettle();
       expect(submissions, ['今日は学校に行きました。\nとても寂しいです。']);
       expect(find.byType(StoryListScreen), findsOneWidget);
@@ -301,7 +311,7 @@ void main() {
       final fake = FakeVoiceRecognition();
       await openHome(tester, fake);
       await tester.enterText(find.byKey(input), '元の気持ち');
-      await tester.tap(find.byKey(mic));
+      await tapMic(tester);
       await tester.pumpAndSettle();
       fake.result!('未確定', false);
       fake.error!('not-allowed');
@@ -314,7 +324,7 @@ void main() {
       await tester.enterText(find.byKey(input), '文字で修正');
       await tester.pump();
       expect(find.textContaining('許可されていません'), findsNothing);
-      await tester.tap(find.byKey(mic));
+      await tapMic(tester);
       await tester.pumpAndSettle();
       expect(fake.starts, 2);
       fake.result!('新しい気持ち', true);
@@ -328,11 +338,11 @@ void main() {
   ) async {
     final fake = FakeVoiceRecognition()..initialization = Completer<bool>();
     await openHome(tester, fake);
-    await tester.tap(find.byKey(mic));
+    await tapMic(tester);
     await tester.pump();
     expect(microphoneIsTinted(), isFalse);
     expect(tester.widget<IconButton>(find.byKey(mic)).onPressed, isNull);
-    await tester.tap(find.byKey(mic));
+    await tapMic(tester);
     fake.initialization!.complete(true);
     await tester.pumpAndSettle();
     expect(fake.starts, 1);
@@ -348,7 +358,7 @@ void main() {
         ..initialization = Completer<bool>()
         ..emitListening = false;
       await openHome(tester, fake);
-      await tester.tap(find.byKey(mic));
+      await tapMic(tester);
       await tester.pump();
       expect(microphoneIsTinted(), isFalse);
       expect(find.text('音声入力を準備しています。'), findsOneWidget);
@@ -394,7 +404,7 @@ void main() {
     final fake = FakeVoiceRecognition()..ready = false;
     await openHome(tester, fake);
     await tester.enterText(find.byKey(input), '元の文章');
-    await tester.tap(find.byKey(mic));
+    await tapMic(tester);
     await tester.pumpAndSettle();
     expect(fake.starts, 0);
     expect(microphoneIsTinted(), isFalse);
@@ -409,15 +419,15 @@ void main() {
     (tester) async {
       final fake = FakeVoiceRecognition();
       await openHome(tester, fake);
-      await tester.tap(find.byKey(mic));
+      await tapMic(tester);
       await tester.pumpAndSettle();
       fake.result!('とても寂しいです', false);
-      await tester.tap(find.byKey(mic));
+      await tapMic(tester);
       await tester.pump();
       expect(microphoneIsTinted(), isFalse);
       expect(find.text('音声を確認しています。'), findsOneWidget);
-      await tester.tap(find.byKey(mic));
-      await tester.tap(find.byKey(mic));
+      await tapMic(tester);
+      await tapMic(tester);
       await tester.pump();
       expect(fake.starts, 1);
       expect(fake.stops, 1);
@@ -432,7 +442,7 @@ void main() {
         isNotNull,
       );
 
-      await tester.tap(find.byKey(mic));
+      await tapMic(tester);
       await tester.pumpAndSettle();
       expect(fake.starts, 2);
       expect(microphoneIsTinted(), isTrue);
@@ -457,7 +467,7 @@ void main() {
         },
       );
       await tester.enterText(find.byKey(input), '元の気持ち');
-      await tester.tap(find.byKey(mic));
+      await tapMic(tester);
       await tester.pumpAndSettle();
       final oldResult = fake.result!;
       fake.result!('未確定', false);
@@ -496,7 +506,7 @@ void main() {
       final fake = FakeVoiceRecognition();
       await openHome(tester, fake);
       await tester.enterText(find.byKey(input), '元の気持ち');
-      await tester.tap(find.byKey(mic));
+      await tapMic(tester);
       await tester.pumpAndSettle();
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       await tester.pump();
@@ -520,7 +530,7 @@ void main() {
   ) async {
     final fake = FakeVoiceRecognition();
     await openHome(tester, fake);
-    await tester.tap(find.byKey(mic));
+    await tapMic(tester);
     await tester.pumpAndSettle();
     final oldResult = fake.result!;
     final oldError = fake.error!;
@@ -538,7 +548,7 @@ void main() {
     final fake = FakeVoiceRecognition();
     await openHome(tester, fake);
     final before = tester.getRect(find.byKey(mic));
-    await tester.tap(find.byKey(mic));
+    await tapMic(tester);
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byKey(mic)), before);
     expect(before.size, const Size(54, 54));

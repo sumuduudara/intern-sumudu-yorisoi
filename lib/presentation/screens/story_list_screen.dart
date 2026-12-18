@@ -94,7 +94,7 @@ class _StoryListScreenState extends State<StoryListScreen> {
     try {
       final items = await (widget.previewLoader ?? loadPreviewStories)(
         widget.result.main.englishKey,
-      );
+      ).timeout(const Duration(seconds: 20));
       if (!mounted) return;
       setState(() {
         _previews = items;
@@ -105,7 +105,7 @@ class _StoryListScreenState extends State<StoryListScreen> {
       if (!mounted) return;
       setState(() {
         _previewLoading = false;
-        _previewError = 'テストデータを読み込めませんでした。';
+        _previewError = 'ローカル音声サーバー（8895）と原稿の版を確認し、再試行してください。';
       });
     } finally {
       _previewRequestActive = false;
@@ -257,9 +257,7 @@ class _StoryListScreenState extends State<StoryListScreen> {
                   : null)
             : _controller.error,
         opening: _opening,
-        selectionError: _voicePreview
-            ? (_previews.isEmpty ? null : _previewError)
-            : _selectionError,
+        selectionError: _voicePreview ? _previewError : _selectionError,
         onRetry: _voicePreview ? _loadPreviews : _controller.load,
         onSelect: _select,
         onBack: () => Navigator.of(context).pop(),

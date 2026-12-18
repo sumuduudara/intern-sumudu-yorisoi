@@ -13,6 +13,7 @@ import 'package:yorisoi/presentation/screens/home_screen.dart';
 import 'package:yorisoi/repositories/json_story_repository.dart';
 import 'package:yorisoi/repositories/story_repository.dart';
 
+import 'support/processing_notice.dart';
 import 'support/fake_story_repository.dart';
 import 'support/fake_emotion_analyzer.dart';
 
@@ -92,7 +93,7 @@ void main() {
     }
   }
   testWidgets(
-    'Home analysis hands the same result to repository and returns with input intact',
+    'Home analysis hands the same result to repository and returns with input cleared',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -113,6 +114,7 @@ void main() {
         '今日はとても楽しいです',
       );
       await tester.tap(find.byKey(const Key('share-feeling')));
+      await acceptProcessing(tester);
       await tester.pumpAndSettle();
       expect(find.byType(StoryListScreen), findsOneWidget);
       expect(repo.analyses.single, same(happy));
@@ -130,7 +132,7 @@ void main() {
             .widget<TextField>(find.byKey(const Key('feeling-input')))
             .controller!
             .text,
-        '今日はとても楽しいです',
+        isEmpty,
       );
     },
   );
