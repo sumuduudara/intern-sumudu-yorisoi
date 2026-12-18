@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yorisoi/presentation/screens/settings_screen.dart';
 import 'package:yorisoi/services/settings/audio_preferences.dart';
@@ -8,6 +9,39 @@ import 'package:yorisoi/services/settings/audio_preferences.dart';
 import 'audio_preferences_test.dart' show MemoryAudioStore;
 
 void main() {
+  testWidgets(
+    'Tab shows focus and Enter and Space activate both audio toggles',
+    (t) async {
+      final prefs = AudioPreferences(store: MemoryAudioStore());
+      await t.pumpWidget(MaterialApp(home: SettingsScreen(preferences: prefs)));
+      await t.pumpAndSettle();
+      for (final name in ['mute', 'autoplay']) {
+        final target = find.byKey(Key('settings-$name'));
+        final gesture = find
+            .descendant(of: target, matching: find.byType(GestureDetector))
+            .first;
+        bool focused() => Focus.of(t.element(gesture)).hasPrimaryFocus;
+        for (var i = 0; i < 12 && !focused(); i++) {
+          await t.sendKeyEvent(LogicalKeyboardKey.tab);
+          await t.pumpAndSettle();
+        }
+        expect(focused(), isTrue);
+        final box = t.widget<DecoratedBox>(
+          find
+              .descendant(of: gesture, matching: find.byType(DecoratedBox))
+              .first,
+        );
+        expect((box.decoration as BoxDecoration).border, isNotNull);
+        await t.sendKeyEvent(LogicalKeyboardKey.enter);
+        await t.pumpAndSettle();
+        expect(name == 'mute' ? prefs.muted : prefs.autoPlay, isTrue);
+        await t.sendKeyEvent(LogicalKeyboardKey.space);
+        await t.pumpAndSettle();
+        expect(name == 'mute' ? prefs.muted : prefs.autoPlay, isFalse);
+      }
+    },
+  );
+
   testWidgets(
     'original Figma assets and real nickname preserve the reference layout',
     (tester) async {
