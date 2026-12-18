@@ -20,6 +20,28 @@ import 'support/fake_story_repository.dart';
 import 'support/fake_voice_recognition.dart';
 import 'support/processing_notice.dart';
 
+class _SharedSpeech extends FakeVoiceRecognition {
+  final cancelling = Completer<void>();
+  int registrations = 0;
+
+  @override
+  Future<bool> initialize({
+    required ValueChanged<String> onStatus,
+    required ValueChanged<String> onError,
+  }) {
+    registrations++;
+    return super.initialize(onStatus: onStatus, onError: onError);
+  }
+
+  @override
+  Future<void> cancel() async {
+    status = null;
+    error = null;
+    await super.cancel();
+    await cancelling.future;
+  }
+}
+
 void main() {
   final input = find.byKey(const Key('feeling-input'));
   final mic = find.byKey(const Key('home-microphone'));
@@ -30,7 +52,7 @@ void main() {
   late FakeEmotionAnalyzer ai;
   late Completer<EmotionAnalysisResult> pending;
 
-  Future<void> open(WidgetTester t) async {
+  Future<void> open(WidgetTester t, {FakeVoiceRecognition? shared}) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.resetPhysicalSize);
@@ -38,7 +60,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     changes = StreamController<String?>(sync: true);
     addTearDown(changes.close);
-    speech = FakeVoiceRecognition();
+    speech = shared ?? FakeVoiceRecognition();
     pending = Completer<EmotionAnalysisResult>();
     ai = FakeEmotionAnalyzer((_) => pending.future);
     await t.pumpWidget(
@@ -95,6 +117,72 @@ void main() {
       },
     );
   }
+
+  for (final skipMiddle in [false, true]) {
+    testWidgets(
+      'shared speech waits for delayed account teardown (rapid switch: $skipMiddle)',
+      (t) async {
+        final shared = _SharedSpeech()..initialization = Completer<bool>();
+        await open(t, shared: shared);
+        await t.tap(mic);
+        await acceptProcessing(t);
+        final oldStatus = shared.status!;
+        final oldError = shared.error!;
+        final gate = shared.initialization!;
+        shared.initialization = null;
+        for (final uid in ['B', if (skipMiddle) 'C']) {
+          changes.add(uid);
+          await t.pumpAndSettle();
+          await t.tap(mic);
+          await acceptProcessing(t);
+        }
+        expect(shared.registrations, 1);
+        gate.complete(true);
+        await t.pump();
+        expect(shared.cancels, 1);
+        expect(shared.starts, 0);
+        expect(shared.registrations, 1);
+        shared.cancelling.complete();
+        await t.pump();
+        expect(shared.registrations, 2);
+        expect(shared.starts, 1);
+        oldStatus('done');
+        oldError('network');
+        await t.pump();
+        expect(shared.cancels, 1);
+        expect(shared.status, isNotNull);
+        expect(shared.error, isNotNull);
+        shared.result!('新しいテスト', true);
+        await t.pumpAndSettle();
+        expect(t.widget<TextField>(input).controller!.text, '新しいテスト');
+        expect(shared.cancels, 2);
+      },
+    );
+  }
+
+  testWidgets('old speech callbacks cannot affect the replacement recording', (
+    t,
+  ) async {
+    await open(t);
+    await t.tap(mic);
+    await acceptProcessing(t);
+    final lateResult = speech.result!;
+    final lateStatus = speech.status!;
+    final lateError = speech.error!;
+    changes.add('B');
+    await t.pumpAndSettle();
+    await t.tap(mic);
+    await acceptProcessing(t);
+    lateResult('古いテスト', true);
+    lateStatus('done');
+    lateError('network');
+    await t.pump();
+    expect(t.widget<TextField>(input).controller!.text, isEmpty);
+    expect(speech.cancels, 1);
+    speech.result!('新しい入力', true);
+    await t.pumpAndSettle();
+    expect(t.widget<TextField>(input).controller!.text, '新しい入力');
+  });
 
   testWidgets('logout cancels active speech and drops late transcripts', (
     t,
