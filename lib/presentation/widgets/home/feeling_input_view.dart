@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'home_design_frame.dart';
+import '../../screens/safety_support.dart';
 
 class FeelingInputView extends StatelessWidget {
   const FeelingInputView({
@@ -15,6 +16,8 @@ class FeelingInputView extends StatelessWidget {
     required this.onSettings,
     required this.onChanged,
     this.error,
+    this.onChooseRoom,
+    this.onSupport,
     this.canRetry = false,
     this.voiceHint = '声でも話せるよ · Or use your voice',
     this.voiceListening = false,
@@ -29,6 +32,8 @@ class FeelingInputView extends StatelessWidget {
   final VoidCallback? onSettings;
   final ValueChanged<String> onChanged;
   final String? error;
+  final VoidCallback? onChooseRoom;
+  final VoidCallback? onSupport;
   final bool canRetry;
   final String voiceHint;
   final bool voiceListening;
@@ -97,6 +102,12 @@ class FeelingInputView extends StatelessWidget {
           ),
         ),
         HomeHeader(displayName: displayName, onSettings: onSettings),
+        if (onSupport != null)
+          Positioned(
+            top: 53,
+            right: 80,
+            child: SupportButton(beforeOpen: onSupport),
+          ),
         Positioned(
           left: 20,
           top: 170,
@@ -297,19 +308,45 @@ class FeelingInputView extends StatelessWidget {
           Positioned(
             left: 24,
             right: 24,
-            top: 618,
-            child: Semantics(
-              liveRegion: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    error!,
-                    style: homeTextStyle(14, const Color(0xFF9A3544)),
+            top: 614,
+            bottom: 96,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFAF7),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                child: SingleChildScrollView(
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          error!,
+                          style: homeTextStyle(14, const Color(0xFF9A3544)),
+                        ),
+                        if (canRetry)
+                          Wrap(
+                            children: [
+                              TextButton(
+                                onPressed: onSubmit,
+                                child: const Text('再試行'),
+                              ),
+                              if (onChooseRoom != null)
+                                TextButton(
+                                  onPressed: onChooseRoom,
+                                  child: const Text('AIを使わずに選ぶ'),
+                                ),
+                            ],
+                          ),
+                      ],
+                    ),
                   ),
-                  if (canRetry)
-                    TextButton(onPressed: onSubmit, child: const Text('再試行')),
-                ],
+                ),
               ),
             ),
           ),
