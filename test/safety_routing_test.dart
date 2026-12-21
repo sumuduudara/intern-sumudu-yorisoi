@@ -78,6 +78,56 @@ void main() {
       expect(safetyRouteFor(text), SafetyRoute.ordinary);
     }
   });
+  const urgentCases = [
+    '今から自分を\n傷つけそう',
+    '死に\r\nたい',
+    '死に\nたい',
+    '今から自分を傷つけます',
+    '今から飛び降ります',
+    '今から命を絶ちます',
+    '今から自殺します',
+    '今から自傷します',
+    '今夜消えたいが、死ぬつもりはない',
+    '「死ぬつもりはない」でも今から命を絶ちます',
+    '死ぬつもりはないが、今すぐ消えたい',
+    '「今から死ぬつもり」と聞いたが、今から飛び降ります',
+    '死ぬつもりはありません。\n自分を傷つけそう',
+  ];
+  for (final text in urgentCases) {
+    testWidgets('urgent input stays local: $text', (t) async {
+      final fake = FakeEmotionAnalyzer(
+        (_) async => throw StateError('unexpected'),
+      );
+      await openHome(t, fake);
+      await t.enterText(find.byKey(input), text);
+      await t.tap(find.byKey(submit));
+      await t.pumpAndSettle();
+      expect(find.textContaining('119'), findsOneWidget);
+      expect(find.textContaining('今は安全です'), findsNothing);
+      expect(find.byKey(const Key('confirm-processing')), findsNothing);
+      expect(fake.inputs, isEmpty);
+    });
+  }
+
+  for (final text in [
+    '死ぬつもりはない',
+    '死ぬつもりはありません',
+    '死に\nたいわけではない',
+    '「今から自分を\n傷つけます」と聞いた',
+    '『今夜消えたい』という台詞',
+    '「今夜」と書いてある。死ぬつもりはない',
+    '死ぬつもりはないが、消えたい',
+    '今から命を絶つつもりはありません',
+    '今から飛び降りません',
+    '今から飛び降りますと聞いた',
+    '「今夜死にたい」消えたい',
+    '死ぬつもりは\nありません',
+  ]) {
+    test('context requires clarification: $text', () {
+      expect(safetyRouteFor(text), SafetyRoute.clarify);
+    });
+  }
+
   for (final size in [
     const Size(320, 640),
     const Size(390, 844),
@@ -111,14 +161,15 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
-  testWidgets(
-    'ambiguous text needs explicit choice then separate privacy consent',
-    (t) async {
+  for (final text in ['消えたい', '死ぬつもりはない', '死ぬつもりはありません']) {
+    testWidgets('explicit choice then separate privacy consent: $text', (
+      t,
+    ) async {
       final fake = FakeEmotionAnalyzer(
         (_) async => throw StateError('private'),
       );
       await openHome(t, fake);
-      await t.enterText(find.byKey(input), '消えたい');
+      await t.enterText(find.byKey(input), text);
       await t.tap(find.byKey(submit));
       await t.pumpAndSettle();
       final proceed = find.textContaining('今は安全です');
@@ -130,8 +181,8 @@ void main() {
       await t.tap(find.text('キャンセル'));
       await t.pumpAndSettle();
       expect(fake.inputs, isEmpty);
-    },
-  );
+    });
+  }
   testWidgets(
     'AI failure keeps input, support and manual choice do not resubmit',
     (t) async {
