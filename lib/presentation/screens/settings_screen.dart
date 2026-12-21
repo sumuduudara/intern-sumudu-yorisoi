@@ -30,7 +30,8 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late final AudioPreferences _audio;
   late final FirebaseAuthService? _auth;
-  late final String? _userId;
+  String? _userId;
+  StreamSubscription<String?>? _accountEvents;
   late final TextEditingController _nickname;
   bool _savingNickname = false;
   String? _nicknameError, _nicknameStatus;
@@ -44,20 +45,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
         (Firebase.apps.isEmpty ? null : FirebaseAuthService());
     _userId = _auth?.currentUserId;
     _nickname = TextEditingController(
-      text: _auth?.displayName ?? widget.displayName ?? '',
+      text: _auth == null ? widget.displayName : _auth.displayName,
+    );
+    _accountEvents = _auth?.accountChanges.listen(
+      _onAccountChanged,
+      onError: (Object _) => _clearProfile(),
+      cancelOnError: true,
     );
     _audio = widget.preferences ?? AudioPreferences.instance;
     unawaited(_audio.load());
   }
 
+  void _onAccountChanged(String? uid) {
+    if (!mounted || uid == _userId) return;
+    // Bind a late initial session once. Never retarget an open editor.
+    if (_userId != null || uid != _auth?.currentUserId) {
+      _clearProfile();
+      return;
+    }
+    setState(() {
+      _userId = uid;
+      _nickname.text = _auth?.displayName ?? '';
+    });
+  }
+
+  void _clearProfile() {
+    unawaited(_accountEvents?.cancel());
+    if (!mounted) return;
+    setState(() {
+      _userId = null;
+      _nickname.clear();
+      _nicknameError = null;
+      _nicknameStatus = null;
+    });
+  }
+
   @override
   void dispose() {
+    unawaited(_accountEvents?.cancel());
     _nickname.dispose();
     super.dispose();
   }
 
   Future<void> _saveNickname() async {
-    if (_savingNickname || _loggingOut || _userId == null) return;
+    final uid = _userId;
+    if (_savingNickname || _loggingOut || uid == null) return;
     final name = _nickname.text.trim();
     if (name.isEmpty ||
         name.runes.length > 30 ||
@@ -74,14 +106,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _nicknameStatus = null;
     });
     try {
-      await _auth!.updateNickname(expectedUserId: _userId, nickname: name);
-      if (mounted) {
+      await _auth!.updateNickname(expectedUserId: uid, nickname: name);
+      if (mounted && _userId == uid && _auth.currentUserId == uid) {
         _nickname.text = name;
         setState(() => _nicknameStatus = '保存しました');
         FocusScope.of(context).unfocus();
       }
     } catch (_) {
-      if (mounted) {
+      if (mounted && _userId == uid) {
         setState(() => _nicknameError = '保存できませんでした。ログイン状態と接続を確認して再試行してください。');
       }
     } finally {

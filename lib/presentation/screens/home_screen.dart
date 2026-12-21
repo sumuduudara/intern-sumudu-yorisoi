@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import '../../services/auth/firebase_auth_service.dart';
@@ -20,6 +19,7 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     this.logoutAction,
+    this.authService,
     this.displayName,
     this.previewOnly = false,
     this.analysisPreviewAction,
@@ -29,6 +29,7 @@ class HomeScreen extends StatefulWidget {
   }) : assert(analysisPreviewAction == null || previewOnly);
 
   final Future<void> Function()? logoutAction;
+  final FirebaseAuthService? authService;
   final String? displayName;
   final bool previewOnly;
   final VoiceRecognition? voiceRecognition;
@@ -80,10 +81,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
+  FirebaseAuthService? get _profile {
+    if (widget.previewOnly) return null;
+    return widget.authService ??
+        (Firebase.apps.isEmpty ? null : FirebaseAuthService());
+  }
+
   String? get _displayName {
-    if (widget.displayName != null) return widget.displayName;
-    if (widget.previewOnly || Firebase.apps.isEmpty) return null;
-    return FirebaseAuth.instance.currentUser?.displayName;
+    final profile = _profile;
+    return profile == null ? widget.displayName : profile.displayName;
   }
 
   @override
@@ -191,7 +197,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => SettingsScreen(
-          displayName: _displayName,
+          authService: _profile,
+          displayName: widget.displayName,
           onLogout: widget.previewOnly ? null : _logout,
         ),
       ),

@@ -109,7 +109,6 @@ class SettingsView extends StatelessWidget {
       builder: (c, constraints) {
         final field = Container(
           height: 42,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
           alignment: Alignment.centerRight,
           decoration: BoxDecoration(
             color: const Color(0xFFFDF9F6),
@@ -133,7 +132,7 @@ class SettingsView extends StatelessWidget {
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
-              contentPadding: EdgeInsets.zero,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
               suffixIconConstraints: const BoxConstraints(
                 minWidth: 28,
                 maxWidth: 28,

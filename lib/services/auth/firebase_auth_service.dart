@@ -16,6 +16,9 @@ class FirebaseAuthService {
 
   final FirebaseAuth _auth;
 
+  Stream<String?> get accountChanges =>
+      _auth.authStateChanges().map((user) => user?.uid).distinct();
+
   String? get currentUserId => _auth.currentUser?.uid;
   String? get displayName => _auth.currentUser?.displayName;
 
