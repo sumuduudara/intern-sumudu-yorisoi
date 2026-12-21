@@ -82,12 +82,27 @@ class SpeechToTextService implements VoiceRecognition {
     _onStatus = onStatus;
     _onError = onError;
     if (!_ready) {
-      _ready = await _speech.initialize(
-        onStatus: (status) => _onStatus?.call(status),
-        onError: (error) => _onError?.call(error.errorMsg),
-        debugLogging: false,
-        options: [stt.SpeechToText.androidNoBluetooth],
-      );
+      // Only a successful initialization owns the permanent plugin callbacks.
+      // Retire failed attempts before the next Home can register its listeners.
+      var active = true;
+      try {
+        _ready = await _speech.initialize(
+          onStatus: (status) {
+            if (active) _onStatus?.call(status);
+          },
+          onError: (error) {
+            if (active) _onError?.call(error.errorMsg);
+          },
+          debugLogging: false,
+          options: [stt.SpeechToText.androidNoBluetooth],
+        );
+      } finally {
+        if (!_ready) {
+          active = false;
+          _onStatus = null;
+          _onError = null;
+        }
+      }
     }
     return _ready;
   }
