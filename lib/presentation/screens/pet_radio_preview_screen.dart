@@ -121,9 +121,9 @@ class _RadioSessionState extends State<_RadioSession> {
       if (!kDebugMode) throw const FormatException('Debug only.');
       final audio = await (screen.audioLoader ?? LocalStoryAudio.load)(
         screen.story,
-      );
+      ).timeout(const Duration(seconds: 20));
       if (!mounted || _leaving) return;
-      await _player.load(audio.uri);
+      await _player.load(audio.uri).timeout(const Duration(seconds: 30));
       if (!mounted || _leaving) return;
       setState(() {
         _audio = audio;
@@ -134,6 +134,10 @@ class _RadioSessionState extends State<_RadioSession> {
         unawaited(_autoPlayOnEntry(generation));
       }
       unawaited(_loadEnvelope(audio, generation));
+    } on TimeoutException {
+      if (mounted && !_leaving) {
+        setState(() => _error = '音声の読み込みに時間がかかっています。接続を確認してください。');
+      }
     } catch (_) {
       if (mounted && !_leaving) {
         setState(() => _error = 'このお話の未承認ローカル音声は準備中です。');

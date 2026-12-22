@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'home_screen.dart';
 import 'login_screen.dart';
+import 'safety_support.dart';
 
 /// Checks the saved session once at startup, before displaying either screen.
 class SessionStartupScreen extends StatefulWidget {
@@ -15,15 +16,19 @@ class SessionStartupScreen extends StatefulWidget {
 
 class _SessionStartupScreenState extends State<SessionStartupScreen> {
   late Future<bool> _session;
+  Future<bool> _restore() =>
+      Future<bool>.sync(widget.restoreSession)
+          .timeout(const Duration(seconds: 20));
 
   @override
   void initState() {
     super.initState();
-    _session = Future<bool>.sync(widget.restoreSession);
+    _session = _restore();
   }
 
-  void _retry() {
-    final session = Future<bool>.sync(widget.restoreSession);
+  void _retry(Future<bool> failed) {
+    if (!identical(_session, failed)) return;
+    final session = _restore();
     setState(() {
       _session = session;
     });
@@ -31,8 +36,9 @@ class _SessionStartupScreenState extends State<SessionStartupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final attempt = _session;
     return FutureBuilder<bool>(
-      future: _session,
+      future: attempt,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Scaffold(
@@ -43,6 +49,7 @@ class _SessionStartupScreenState extends State<SessionStartupScreen> {
                   CircularProgressIndicator(),
                   SizedBox(height: 16),
                   Text('ログイン状態を確認中...'),
+                  SupportButton(),
                 ],
               ),
             ),
@@ -63,9 +70,10 @@ class _SessionStartupScreenState extends State<SessionStartupScreen> {
                       ),
                       const SizedBox(height: 16),
                       ElevatedButton(
-                        onPressed: _retry,
+                        onPressed: () => _retry(attempt),
                         child: const Text('再試行'),
                       ),
+                      const SupportButton(),
                     ],
                   ),
                 ),

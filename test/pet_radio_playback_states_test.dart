@@ -86,6 +86,38 @@ Future<void> _close(WidgetTester tester) async {
 }
 
 void main() {
+  for (final transport in [false, true]) {
+    testWidgets(
+      'stalled audio layer times out safely (transport: $transport)',
+      (t) async {
+        final audio = _Transport();
+        final manifest = Completer<LocalStoryAudio>();
+        if (transport) audio.loadGate = Completer<void>();
+        await _open(
+          t,
+          audio,
+          manifest: transport ? Future.value(_audio) : manifest.future,
+        );
+        await t.pump(const Duration(seconds: 31));
+        await t.pump();
+        expect(find.byKey(_retry), findsOneWidget);
+        if (transport) {
+          audio.loadGate!.complete();
+        } else {
+          manifest.complete(_audio);
+        }
+        await t.pump();
+        expect(audio.playing, isFalse);
+        expect(find.byKey(_retry), findsOneWidget);
+        await t.tap(find.byKey(_retry));
+        await t.pump();
+        await t.pump();
+        expect(find.byKey(_retry), findsNothing);
+        expect(audio.playing, isFalse);
+        await _close(t);
+      },
+    );
+  }
   testWidgets(
     'pending manifest shows loading and blocks repeated Play and seek',
     (tester) async {
