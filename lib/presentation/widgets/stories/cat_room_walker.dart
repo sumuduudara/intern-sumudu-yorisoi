@@ -95,7 +95,7 @@ class _CatRoomWalkerState extends State<CatRoomWalker>
   MouthState get _mouth =>
       widget.envelope?.at(
         _audioPosition + (_audible ? _speechClock.elapsed : Duration.zero),
-        audible: _audible,
+        audible: _audible && !_reducedMotion && _foreground && _tickerEnabled,
       ) ??
       MouthState.closed;
   late PlayerState _playback;

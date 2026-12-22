@@ -5,6 +5,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'original_cloud_layers.dart';
+
 const dolphinRoomBackgroundAsset =
     'assets/images/story_list/dolphin_room_background.png';
 const dolphinRoomBlue = Color(0xFF91BADD);
@@ -19,6 +21,7 @@ class _DolphinRoomBackdropState extends State<DolphinRoomBackdrop>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _clock;
   ui.Image? _image;
+  OriginalCloudLayers? _clouds;
   @override
   void initState() {
     super.initState();
@@ -36,11 +39,21 @@ class _DolphinRoomBackdropState extends State<DolphinRoomBackdrop>
       final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
       final image = (await codec.getNextFrame()).image;
       codec.dispose();
+      OriginalCloudLayers? clouds;
+      try {
+        clouds = await OriginalCloudLayers.load('dolphin', image);
+      } catch (_) {
+        /* Exact static original is the safe fallback. */
+      }
       if (!mounted) {
         image.dispose();
+        clouds?.dispose();
         return;
       }
-      setState(() => _image = image);
+      setState(() {
+        _image = image;
+        _clouds = clouds;
+      });
     } catch (_) {
       /* Static asset fallback keeps the audio/navigation usable. */
     }
@@ -69,6 +82,7 @@ class _DolphinRoomBackdropState extends State<DolphinRoomBackdrop>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _clock.dispose();
+    _clouds?.dispose();
     _image?.dispose();
     super.dispose();
   }
@@ -87,6 +101,7 @@ class _DolphinRoomBackdropState extends State<DolphinRoomBackdrop>
             painter: DolphinOceanPainter(
               image,
               MediaQuery.disableAnimationsOf(context) ? 0 : _clock.value,
+              clouds: _clouds,
             ),
           );
         },
@@ -96,23 +111,14 @@ class _DolphinRoomBackdropState extends State<DolphinRoomBackdrop>
 }
 
 class DolphinOceanPainter extends CustomPainter {
-  const DolphinOceanPainter(this.image, this.progress);
+  const DolphinOceanPainter(this.image, this.progress, {this.clouds});
+  final OriginalCloudLayers? clouds;
   final ui.Image image;
   final double progress;
   static Offset pointAt(Offset p, double progress) {
     final phase = progress * 2 * math.pi;
     final edge = math.sin(p.dx * math.pi);
-    var dx =
-        .015 *
-        math.sin(phase * 2) *
-        edge *
-        (math.exp(
-              -math.pow((p.dy - .30) / .065, 2) -
-                  math.pow((p.dx - .13) / .3, 2),
-            ) +
-            math.exp(
-              -math.pow((p.dy - .22) / .06, 2) - math.pow((p.dx - .92) / .3, 2),
-            ));
+    var dx = 0.0; // Preserve original pink-cloud silhouettes.
     final water = ((p.dy - .63) / .15).clamp(0.0, 1.0);
     dx +=
         .022 *
@@ -176,13 +182,14 @@ class DolphinOceanPainter extends CustomPainter {
       Paint()
         ..filterQuality = FilterQuality.medium
         ..shader = ImageShader(
-          image,
+          clouds?.textureAt(image, progress) ?? image,
           TileMode.clamp,
           TileMode.clamp,
           Matrix4.identity().storage,
         ),
     );
     mesh.dispose();
+    clouds?.paint(canvas, progress);
     final phase = progress * 2 * math.pi;
     const stars = [
       Offset(.30, .037),

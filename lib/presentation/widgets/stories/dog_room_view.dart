@@ -1,15 +1,16 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'original_cloud_layers.dart';
+
 const dogRoomBackgroundAsset =
     'assets/images/story_list/dog_room_background.png';
 
 /// Dog-only background layer; the existing character and player stay separate.
-/// Original watercolor clouds move as a continuous texture, not pasted copies.
+/// Original watercolor cloud layers drift rigidly behind the fixed trees.
 class DogRoomBackdrop extends StatefulWidget {
   const DogRoomBackdrop({super.key});
 
@@ -21,6 +22,7 @@ class _DogRoomBackdropState extends State<DogRoomBackdrop>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _wind;
   ui.Image? _image;
+  OriginalCloudLayers? _clouds;
 
   @override
   void initState() {
@@ -39,11 +41,21 @@ class _DogRoomBackdropState extends State<DogRoomBackdrop>
       final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List());
       final image = (await codec.getNextFrame()).image;
       codec.dispose();
+      OriginalCloudLayers? clouds;
+      try {
+        clouds = await OriginalCloudLayers.load('dog', image);
+      } catch (_) {
+        /* Exact static original is the safe fallback. */
+      }
       if (!mounted) {
         image.dispose();
+        clouds?.dispose();
         return;
       }
-      setState(() => _image = image);
+      setState(() {
+        _image = image;
+        _clouds = clouds;
+      });
     } catch (_) {
       // Keep the static asset fallback if animated decoding is unavailable.
     }
@@ -74,6 +86,7 @@ class _DogRoomBackdropState extends State<DogRoomBackdrop>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _wind.dispose();
+    _clouds?.dispose();
     _image?.dispose();
     super.dispose();
   }
@@ -92,6 +105,7 @@ class _DogRoomBackdropState extends State<DogRoomBackdrop>
             painter: DogRoomPainter(
               image,
               MediaQuery.disableAnimationsOf(context) ? 0 : _wind.value,
+              clouds: _clouds,
             ),
           );
         },
@@ -101,21 +115,13 @@ class _DogRoomBackdropState extends State<DogRoomBackdrop>
 }
 
 class DogRoomPainter extends CustomPainter {
-  const DogRoomPainter(this.image, this.progress);
+  const DogRoomPainter(this.image, this.progress, {this.clouds});
+  final OriginalCloudLayers? clouds;
   final ui.Image image;
   final double progress;
 
   static Offset pointAt(Offset p, double progress) {
-    final t = ((.32 - p.dy) / .20).clamp(0.0, 1.0);
-    final sky = t * t * (3 - 2 * t);
-    return p +
-        Offset(
-          .025 *
-              math.sin(progress * math.pi * 4) *
-              sky *
-              math.sin(p.dx * math.pi),
-          0,
-        );
+    return p; // Rigid cloud layers never warp the sky, trees or perspective.
   }
 
   @override
@@ -124,58 +130,19 @@ class DogRoomPainter extends CustomPainter {
     final fit = applyBoxFit(BoxFit.cover, native, size);
     final source = Alignment.center.inscribe(fit.source, Offset.zero & native);
     final dest = Alignment.center.inscribe(fit.destination, Offset.zero & size);
-    const cols = 24, rows = 40;
-    final positions = Float32List((cols + 1) * (rows + 1) * 2);
-    final texture = Float32List(positions.length);
-    final indices = <int>[];
-    for (var y = 0; y <= rows; y++) {
-      for (var x = 0; x <= cols; x++) {
-        final p = Offset(x / cols, y / rows);
-        final moved = pointAt(p, progress);
-        final i = (y * (cols + 1) + x) * 2;
-        positions[i] = moved.dx * native.width;
-        positions[i + 1] = moved.dy * native.height;
-        texture[i] = p.dx * native.width;
-        texture[i + 1] = p.dy * native.height;
-        if (x < cols && y < rows) {
-          final a = y * (cols + 1) + x;
-          indices.addAll([
-            a,
-            a + 1,
-            a + cols + 1,
-            a + 1,
-            a + cols + 2,
-            a + cols + 1,
-          ]);
-        }
-      }
-    }
-    final mesh = ui.Vertices.raw(
-      ui.VertexMode.triangles,
-      positions,
-      textureCoordinates: texture,
-      indices: Uint16List.fromList(indices),
-    );
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     canvas.save();
     canvas.translate(dest.left, dest.top);
     canvas.scale(dest.width / source.width, dest.height / source.height);
     canvas.translate(-source.left, -source.top);
-    canvas.drawVertices(
-      mesh,
-      BlendMode.srcOver,
-      Paint()
-        ..filterQuality = FilterQuality.medium
-        ..shader = ImageShader(
-          image,
-          TileMode.clamp,
-          TileMode.clamp,
-          Matrix4.identity().storage,
-        ),
+    canvas.drawImage(
+      clouds?.textureAt(image, progress) ?? image,
+      Offset.zero,
+      Paint()..filterQuality = FilterQuality.medium,
     );
+    clouds?.paint(canvas, progress);
     canvas.restore();
-    mesh.dispose();
     DogSunlightPainter(progress).paint(canvas, size);
     // A few small pastel petals; the original trees/flowers remain untouched.
     for (var i = 0; i < 7; i++) {

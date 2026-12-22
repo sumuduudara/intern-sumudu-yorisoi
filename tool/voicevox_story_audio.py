@@ -21,7 +21,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from validate_tts_plan import ROOT, DEFAULT_ARCHIVE, DEFAULT_CONFIG, validate_archive, require
 
 PROFILES = ROOT / 'docs/voicevox_story_profiles.json'
-DEFAULT_OUTPUT = Path.home() / 'Yorisoi_Local_Story_Audio' / 'voicevox-local-v1'
+DEFAULT_OUTPUT = Path.home() / 'Yorisoi_Local_Story_Audio' / 'voicevox-user-centered-r3'
 
 
 def sha(data):
@@ -224,12 +224,21 @@ def handler_for(output):
             try:
                 manifest = json.loads((output / 'manifest.json').read_text())
                 allowed = {'manifest.json': 'application/json'}
+                if (output / 'narrations.json').is_file():
+                    allowed['narrations.json'] = 'application/json'
                 allowed.update({r['audioFile']: 'audio/wav' for r in manifest['stories']})
                 allowed.update({str(Path(r['audioFile']).with_suffix('.envelope.json')): 'application/json'
                                 for r in manifest['stories'] if r.get('petType') in ('cat', 'rabbit', 'dog', 'dolphin')})
                 require(path in allowed, 'not_available')
                 target = (output / path).resolve()
                 require(output in target.parents, 'invalid_path')
+                # Never serve altered PCM or a sidecar from another audio file.
+                for item in manifest['stories']:
+                    if path == item['audioFile']:
+                        require(sha(target.read_bytes()) == item['audioSha256'], 'audio_hash_mismatch')
+                    elif path == str(Path(item['audioFile']).with_suffix('.envelope.json')):
+                        require(json.loads(target.read_text())['audioSha256'] == item['audioSha256'],
+                                'envelope_audio_mismatch')
                 size = target.stat().st_size
                 start, end = 0, size - 1
                 byte_range = self.headers.get('Range')

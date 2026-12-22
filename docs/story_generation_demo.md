@@ -1,5 +1,13 @@
 # Issue #10 開発者用・実Gemini物語生成デモ
 
+> **2026-12-14 Issue #16更新:** 現行原稿は利用者が主人公のrevision 3（24話、686〜743文字）。
+> 共通Promptはv5、旧v4とrevision 2の実行結果は履歴として保持する。
+> spoken welcome〜closingを一つの本文・content hash・音声へ結合する。
+> 現行local outputは`~/Yorisoi_Local_Story_Audio/voicevox-user-centered-r3/`。
+> 旧`voicevox-local-v1/`は回復可能なr2履歴であり、r3へ流用しない。
+> 詳細・今回の実検証結果は[Issue #16](pet_animation_spec.md)を参照。以下の日付付き過去結果は新たな実行結果ではない。
+
+
 このデモは**制作担当者がTerminalで一話を生成するもの**です。アプリ利用者向けのruntime生成ではありません。
 既存の[仕様](emotion_pet_story_spec.md)の対応表・安全方針を守り、[共通Prompt](story_generation_prompt.md)を制作上の原本として使います。
 現在のPromptはv4です。コードとrecord templateの版を同期しています。v3以前の実生成記録は下記の履歴として保持します。一回限定retry、承認gate、対応表は変更しません。

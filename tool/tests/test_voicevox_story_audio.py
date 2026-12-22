@@ -133,7 +133,7 @@ class VoicevoxTests(unittest.TestCase):
             root=Path(folder)
             (root/'audio.wav').write_bytes(b'RIFF'+b'x'*100)
             (root/'query.json').write_text('private local query')
-            (root/'manifest.json').write_text(json.dumps({'stories':[{'audioFile':'audio.wav'}]}))
+            (root/'manifest.json').write_text(json.dumps({'stories':[{'audioFile':'audio.wav','audioSha256':vox.sha(b'RIFF'+b'x'*100)}]}))
             server=vox.ThreadingHTTPServer(('127.0.0.1',0),vox.handler_for(root))
             worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
             try:
@@ -147,6 +147,9 @@ class VoicevoxTests(unittest.TestCase):
                 for path,origin in [('query.json','http://localhost:8894'),('audio.wav','https://example.com')]:
                     with self.assertRaises(urllib.error.HTTPError):
                         op.open(urllib.request.Request(url+path,headers={'Origin':origin}))
+                (root/'audio.wav').write_bytes(b'ALTERED_AUDIO')
+                with self.assertRaises(urllib.error.HTTPError):
+                    op.open(urllib.request.Request(url+'audio.wav',headers={'Origin':'http://localhost:8894'}))
             finally:
                 server.shutdown();server.server_close();worker.join()
 

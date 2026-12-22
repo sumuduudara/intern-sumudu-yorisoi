@@ -22,7 +22,7 @@ class _FakeModel implements StoryTextModel {
 void main() {
   final document = File('docs/story_generation_prompt.md').readAsStringSync();
   final selection = StorySelection.fromKeys('lonely', 'cat');
-  final body = List.filled(25, 'ぼくは窓辺の布に座り、午後の光を静かに眺めています。').join();
+  final body = List.filled(25, 'あなたは窓辺で手紙を開き、自分の言葉で一行を書きました。').join();
   String output({String? text}) =>
       jsonEncode({'title': '窓辺に残った午後の光', 'story_text': text ?? body});
   Matcher error(StoryGenerationError code) => isA<StoryGenerationException>()
@@ -78,7 +78,7 @@ void main() {
 
   test('prompt version matches the shared document and record template', () {
     expect(document, contains(storyPromptVersion));
-    expect(storyPromptVersion, 'yorisoi-story-v4');
+    expect(storyPromptVersion, 'yorisoi-story-v5');
     final record = jsonDecode(
       File('docs/story_record_template.json').readAsStringSync(),
     ) as Map<String, dynamic>;
@@ -87,6 +87,37 @@ void main() {
     expect(document, contains('合計20文前後'));
     expect(document, contains('同じ文・意味・感覚描写を繰り返したり'));
   });
+
+  test('user protagonist does not require narrator first-person pronouns', () {
+    final draft = StoryDraft.parse(
+      response: output(),
+      selection: selection,
+      generatedAt: DateTime.utc(2026),
+    );
+    expect(draft.text, contains('あなた'));
+    expect(draft.text, isNot(contains('ぼく')));
+    final narrator = StoryDraft.parse(
+      response: output(text: 'ぼくは猫の語り手です。$body'),
+      selection: selection,
+      generatedAt: DateTime.utc(2026),
+    );
+    expect(narrator.text, contains('あなた'));
+    expect(narrator.humanApproved, false);
+  });
+  test(
+    'an animal autobiography is not accepted as the new narrative policy',
+    () {
+      final text = List.filled(25, 'ぼくは窓辺で前足を揃え、雨を静かに眺めています。').join();
+      expect(
+        () => StoryDraft.parse(
+          response: output(text: text),
+          selection: selection,
+          generatedAt: DateTime.utc(2026),
+        ),
+        throwsA(error(StoryGenerationError.invalidOutput)),
+      );
+    },
+  );
 
   for (final invalid in [
     '',
@@ -130,7 +161,7 @@ void main() {
     'short draft warns instead of falsely meeting the recommended length',
     () {
       final draft = StoryDraft.parse(
-        response: output(text: 'ぼく${'。あ' * 100}'),
+        response: output(text: 'あなた${'。あ' * 100}'),
         selection: selection,
         generatedAt: DateTime.now(),
       );
@@ -151,7 +182,7 @@ void main() {
 
   for (final count in [599, 600, 900, 901]) {
     test('body-only target boundary: $count characters', () {
-      final text = 'ぼく${'あ' * (count - 3)}。';
+      final text = 'あなた${'あ' * (count - 4)}。';
       final raw = jsonEncode({
         'title': '文字数に加算しない長いテスト用の表題',
         'story_text': text,
@@ -172,7 +203,7 @@ void main() {
     });
   }
 
-  String bodyWithLength(int count) => 'ぼく${'あ' * (count - 3)}。';
+  String bodyWithLength(int count) => 'あなた${'あ' * (count - 4)}。';
 
   for (final count in [600, 750, 900]) {
     test('in-range first result makes exactly one request: $count', () async {

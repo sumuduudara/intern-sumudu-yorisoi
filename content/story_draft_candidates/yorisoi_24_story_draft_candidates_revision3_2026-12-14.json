@@ -1,0 +1,2697 @@
+{
+  "schema_version": "yorisoi-local-drafts-v1",
+  "drafts": [
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "sad_cat_001",
+      "revision": 3,
+      "display_order": 1,
+      "emotion": {
+        "label": "悲しい",
+        "key": "sad"
+      },
+      "pet": {
+        "label": "猫",
+        "key": "cat"
+      },
+      "language": "ja-JP",
+      "title": "雨の駅に置いた小さな手紙",
+      "story_text": "猫のラジオへようこそ。今日は、雨の駅であなたが選ぶ、小さな一行のお話です。\n\nあなたは、屋根のある小さな駅で雨宿りをしています。かばんには、まだ白いままの便箋が一枚あります。何かを書こうとして持ってきたのに、言葉はうまく並びません。雨ににじむ時計を見上げても、胸の悲しさはそのままでした。\n\n待合室の隅に、木の箱があります。「届く日を決めなくていい手紙」と、小さな札が掛かっていました。ふたを開けると、色の違う封筒が静かに並んでいます。どれにも宛先はありません。あなたは箱を閉じ、いったん長椅子へ戻りました。\n\n向かいの窓で、雨粒が二つつながります。一本になった跡は、途中でまた分かれました。便箋を膝に広げたあなたは、書き出しを何度か考えます。楽しかったことまで書けなくなるのは、少し惜しい気がしました。\n\nそこで、覚えていた景色を一つだけ書きました。「あの日の空は、薄い桃色でした。」続きはまだ出てきません。それでも、その一行を消さずに残すことを、あなたは選びます。悲しいまま書けた字は、少し傾いていました。\n\n箱へ戻る途中、風で開きかけた扉をあなたが押さえます。入ってきた旅人が、小さく会釈をしました。あなたも会釈を返し、自分の封筒を奥へ滑らせます。誰かに読まれる約束はありませんが、思いを置いた場所は確かにできました。\n\n列車の明かりが、濡れた線路の向こうに見えました。あなたは空になった便箋の袋を畳み、かばんへしまいます。胸はまだ少し重たいままです。でも、白い紙を前にしていたときとは違い、あの空の色が自分の言葉で残っていました。\n\n聴いてくれてありがとう。書けた一行も、まだ書けなかった続きも、このお話は大切に預かっています。",
+      "content_sha256": "0962a274f914e68277e9e1bde76bca84464f07989b5d3c3b5e636fae11ac2060",
+      "character_count": 704,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-10T12:29:43.387Z",
+        "generation_attempts": 1,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "sad_cat_001",
+        "source_revision": 3,
+        "source_content_sha256": "0962a274f914e68277e9e1bde76bca84464f07989b5d3c3b5e636fae11ac2060",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "sad_cat_001",
+        "source_revision": 2,
+        "source_content_sha256": "45883f15d7282aaf161e2521791365071524ddb4aebde70ae7289eedb66a1a80",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-10T12:29:43.387Z",
+          "generation_attempts": 1,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "cat",
+        "setting": "雨の日の小さな駅",
+        "event": "書けない手紙と駅の手紙箱",
+        "choice": "一行だけ書いて自分で預ける",
+        "outcome": "悲しさを消さず思いを置く場所を得る",
+        "welcome": "猫のラジオへようこそ。今日は、雨の駅であなたが選ぶ、小さな一行のお話です。",
+        "closing": "聴いてくれてありがとう。書けた一行も、まだ書けなかった続きも、このお話は大切に預かっています。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "sad_cat_002",
+      "revision": 3,
+      "display_order": 2,
+      "emotion": {
+        "label": "悲しい",
+        "key": "sad"
+      },
+      "pet": {
+        "label": "猫",
+        "key": "cat"
+      },
+      "language": "ja-JP",
+      "title": "つぎはぎの布に残る花",
+      "story_text": "来てくれてありがとう。猫が語る今夜のお話では、あなたの手から小さな花が生まれます。\n\n午後の机に、古い布が一枚あります。あなたが長く大切にしてきた布ですが、端に小さな穴が開いていました。指でそっと広げると、薄くなった糸が光を通します。前と同じには戻らない気がして、針箱のふたを開けたまま、しばらく座りました。\n\n箱の底には、少しずつ残った色糸があります。布と同じ色は見つかりません。代わりに、淡い黄色の糸が指に掛かりました。窓の外には黄色い花が一輪あります。あなたは糸を布に重ね、今日は隠すのではなく、形を作ってみようと思いました。\n\n最初の一針は、思った場所から少しずれます。抜こうとして手を止め、あなたは隣にも同じ長さの線を縫いました。二本の線は、小さな花びらのように見えます。そのそばにもう一枚足すと、穴の周りへゆっくり輪ができました。\n\n途中で、針に通した糸が短くなりました。残っていた薄緑の糸を取り出し、花に一本の茎を添えます。きれいに揃った花ではありません。それでも、あなたが迷いながら選んだ二つの色は、その布の上によく似合っていました。\n\n縫い終えた布を、机のかごに掛けました。角が丸くなったところも、古い折り目も残っています。あなたはそこを撫で、黄色い花のある端を、いちばん見える側へ向けました。手放したくなかった理由は、説明しなくても胸の中にあります。\n\n夕方、片づける前にもう一度かごを見ると、花に細い影が落ちていました。前の布ではなくなった寂しさは、まだあります。でも、残す方法をあなた自身で選べたことが、針箱を閉じる手を少し穏やかにしました。\n\n最後まで聴いてくれてありがとう。新しい花の隣には、古い折り目の場所も、ちゃんと残っています。",
+      "content_sha256": "9c4e51cce9ab67cfc61d910081758520265e2d0444afa76ef339b4fd675c9ae1",
+      "character_count": 717,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-10T12:35:07.012Z",
+        "generation_attempts": 2,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "sad_cat_002",
+        "source_revision": 3,
+        "source_content_sha256": "9c4e51cce9ab67cfc61d910081758520265e2d0444afa76ef339b4fd675c9ae1",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "sad_cat_002",
+        "source_revision": 2,
+        "source_content_sha256": "65cd79bddc05094649c5080a6da6f51a3e62524d6728c10a1a5ac2ffb9037ed2",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-10T12:35:07.012Z",
+          "generation_attempts": 2,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "cat",
+        "setting": "午後の裁縫机",
+        "event": "大切な布のほころび",
+        "choice": "元通りではなく自分の模様で繕う",
+        "outcome": "変化した形で大切なものを残す",
+        "welcome": "来てくれてありがとう。猫が語る今夜のお話では、あなたの手から小さな花が生まれます。",
+        "closing": "最後まで聴いてくれてありがとう。新しい花の隣には、古い折り目の場所も、ちゃんと残っています。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "sad_cat_003",
+      "revision": 3,
+      "display_order": 3,
+      "emotion": {
+        "label": "悲しい",
+        "key": "sad"
+      },
+      "pet": {
+        "label": "猫",
+        "key": "cat"
+      },
+      "language": "ja-JP",
+      "title": "花びらで作る帰り道",
+      "story_text": "猫のラジオへ、おかえりなさい。今日は、あなたと花の庭へ。悲しい気持ちを、急いで明るくしなくていいお話です。\n\n庭へ来たあなたは、昨日まで咲いていた花の場所で足を止めます。細い茎の先には、もう花びらがありません。雨のあとの土に、赤や白のかけらが重なっていました。楽しみにしていた景色が変わり、持ってきた小さな籠を、あなたは膝の前で握りました。\n\n花壇のそばで、風が一枚の花びらを運びます。追いかけようとしたあなたの靴先に、古い道しるべが見えました。土で隠れた矢印は、奥の休憩所を指しています。道は草に紛れ、初めて来た人には分かりにくそうでした。\n\nあなたは籠を地面へ置き、きれいに残った花びらを数枚拾います。花を元に戻すためではありません。矢印の先へ一枚、その次の石へ一枚。小道の縁に色を置いてみると、曲がる場所が少し分かりやすくなりました。\n\n白い花びらは、明るい石の上ではよく見えません。あなたは暗い土の側へ移し、その先に赤い花びらを並べました。手を止めて振り返ると、小さな道はゆるい弧を描いています。最後の一枚は、休憩所の階段の下へ置きました。\n\nしばらくして、庭を訪れた人が色の続く道へ入ってきます。あなたは声を掛けず、その人が迷わず休憩所へ着くのを見送りました。散った花を見たときの寂しさは消えません。でも、あの色にもう一つの出番ができたことは、静かにうれしく感じられました。\n\n帰り際、残った籠を持ち上げると、一枚だけ花びらが底にありました。あなたは無理にどこかへ置かず、そのまま連れて帰ります。明日も同じ道があるかは分かりません。今日あなたが作った曲がり角は、確かに誰かを休める場所へつないでいました。\n\n聴いてくれてありがとう。見送る気持ちと、何かを大切にしたい気持ちは、一緒にここに置いていけます。",
+      "content_sha256": "d79b38ebcf3b849d6768d57677b69b29367646cd21c049cf3794a924abc75dd7",
+      "character_count": 743,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T08:57:40.782Z",
+        "generation_attempts": 1,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "sad_cat_003",
+        "source_revision": 3,
+        "source_content_sha256": "d79b38ebcf3b849d6768d57677b69b29367646cd21c049cf3794a924abc75dd7",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "sad_cat_003",
+        "source_revision": 2,
+        "source_content_sha256": "f955ff3d44b3af77a4105006f65272405be1f9665971a0f1428e7407057f717c",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T08:57:40.782Z",
+          "generation_attempts": 1,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "cat",
+        "setting": "花の庭",
+        "event": "散った花で途切れた花壇",
+        "choice": "落ちた花びらを道の目印にする",
+        "outcome": "失われた形を惜しみつつ新しい役割を見つける",
+        "welcome": "猫のラジオへ、おかえりなさい。今日は、あなたと花の庭へ。悲しい気持ちを、急いで明るくしなくていいお話です。",
+        "closing": "聴いてくれてありがとう。見送る気持ちと、何かを大切にしたい気持ちは、一緒にここに置いていけます。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "lonely_cat_001",
+      "revision": 3,
+      "display_order": 1,
+      "emotion": {
+        "label": "寂しい",
+        "key": "lonely"
+      },
+      "pet": {
+        "label": "猫",
+        "key": "cat"
+      },
+      "language": "ja-JP",
+      "title": "縁側にひらいた小さな席",
+      "story_text": "来てくれてありがとう。猫のラジオです。今夜の主人公は、長い縁側に腰を下ろしたあなたです。\n\n共同の庭に面した縁側で、あなたは湯のみを両手に包んでいました。隣には、誰も座っていない長い板が続いています。遠くで話し声がしても、自分のところまでは届きません。今日はひとりなのだと気づくたび、庭の広さがいつもより大きく感じられました。\n\n足元へ、丸い木の実が転がってきます。拾い上げると、小さな帽子のような形をしていました。あなたは盆の端へ置き、もう一つ落ちていないか庭を見ます。石のそばに見つけた二つ目は、少しだけ背が高い木の実でした。\n\n二つを並べていると、庭仕事を終えた人が縁側の手前で立ち止まります。あなたは挨拶をしようとして、言葉を迷いました。その代わり、自分の荷物を膝へ移します。離れたところに、一人分の場所ができました。\n\nその人は小さく頭を下げ、空いた板へ腰を下ろしました。すぐに会話が始まるわけではありません。あなたが並べた木の実に目を留め、「こっちは背が高いですね」と言いました。あなたも二つを見て、思わず小さく笑いました。\n\n風が来ると、背の高いほうが倒れます。あなたは起こしかけた手を止め、もう一つも横にしてみました。二人で眺める木の実は、昼寝をしているように見えます。何を話せばいいか考えていた肩の力が、そこで少し抜けました。\n\n夕方、その人が立つとき、あなたは手を軽く振りました。縁側はまた静かになりましたが、板の上には二つの木の実があります。誰かと過ごした短い時間を、急いで大きな出来事にしなくてもよい気がしました。\n\n聴いてくれてありがとう。言葉の少ないひとときにも、あなたが分け合ったぬくもりは残っています。",
+      "content_sha256": "8484e8bb098eeba84a351f9eafcfacbcf3fdcfef587c8875cda298742d96e274",
+      "character_count": 703,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T08:57:51.774Z",
+        "generation_attempts": 2,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "lonely_cat_001",
+        "source_revision": 3,
+        "source_content_sha256": "8484e8bb098eeba84a351f9eafcfacbcf3fdcfef587c8875cda298742d96e274",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "lonely_cat_001",
+        "source_revision": 2,
+        "source_content_sha256": "79e7effbe3c8c169898f9eaef6cce65ad365808bf5bf5ce71567153f4026f615",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T08:57:51.774Z",
+          "generation_attempts": 2,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "cat",
+        "setting": "共同の庭に面した縁側",
+        "event": "独りで座る長い縁側に人が訪れる",
+        "choice": "近すぎない隣の席を空ける",
+        "outcome": "言葉が少なくても時間を分け合える",
+        "welcome": "来てくれてありがとう。猫のラジオです。今夜の主人公は、長い縁側に腰を下ろしたあなたです。",
+        "closing": "聴いてくれてありがとう。言葉の少ないひとときにも、あなたが分け合ったぬくもりは残っています。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "anxious_rabbit_001",
+      "revision": 3,
+      "display_order": 1,
+      "emotion": {
+        "label": "不安",
+        "key": "anxious"
+      },
+      "pet": {
+        "label": "うさぎ",
+        "key": "rabbit"
+      },
+      "language": "ja-JP",
+      "title": "霧の地図と次の目印",
+      "story_text": "うさぎのラジオへようこそ。急がなくていい時間に、あなたが選ぶ道のお話を届けます。\n\nあなたは霧のかかった庭の入り口で、小さな地図を広げています。行き先は丘の休憩所。でも、曲がり角の向こうは白く隠れ、地図の線も途中で薄くなっていました。最後まで分からないまま歩き出すことが、今日は少し心細く感じられます。\n\n門の脇には、青い石の目印がありました。地図にも同じ色の丸が描かれています。その隣の札には「次の印は丸い木の根元」と書かれていました。あなたは遠くを見るのをやめ、いま見える一本の木へ目を向けます。\n\n木までの道は、平らで短いものでした。途中で戻ることもできそうです。あなたは地図を畳まずに持ち、その木まで行ってみることを選びました。靴が濡れた草に触れ、細い水の粒が揺れます。胸の心配は、まだ一緒についてきました。\n\n木の根元に着くと、丸い石の上に小さな屋根がありました。下には腰掛けと、次の目印を示す紙があります。あなたはそこで一度座り、来た道を振り返りました。門は霧越しに見えています。進むかどうかを、ここでもう一度選べると気づきました。\n\nしばらくすると、風が霧の端を少し持ち上げます。次の印である赤い柵が、近くに現れました。あなたはその距離を確かめ、自分で立ち上がります。地図の全部が読めたからではなく、次の場所なら見てみたいと思えたからです。\n\n休憩所へ着くころも、丘の向こうには霧が残っていました。あなたは地図の余白に、小さな屋根の絵を描き足します。途中で休める場所を知った地図は、朝より少し、あなた自身のものになっていました。\n\n聴いてくれてありがとう。進んだ距離だけでなく、立ち止まる場所を選んだことも、この道には残っています。",
+      "content_sha256": "1058eb90578dfc10c8485ae1cc29c6208607a69033e9f86a68e3657a9ae726f3",
+      "character_count": 709,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T08:58:13.710Z",
+        "generation_attempts": 2,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "anxious_rabbit_001",
+        "source_revision": 3,
+        "source_content_sha256": "1058eb90578dfc10c8485ae1cc29c6208607a69033e9f86a68e3657a9ae726f3",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "anxious_rabbit_001",
+        "source_revision": 2,
+        "source_content_sha256": "c70787c7bdac8c91db9997e82e41188e4bf4fcf6c777eed2493e7150a58596e1",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T08:58:13.710Z",
+          "generation_attempts": 2,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "rabbit",
+        "setting": "霧の庭の散歩道",
+        "event": "先が見えない道と部分だけ描かれた地図",
+        "choice": "次の目印まで進むか休むか選ぶ",
+        "outcome": "全部分からなくても自分の範囲を選べる",
+        "welcome": "うさぎのラジオへようこそ。急がなくていい時間に、あなたが選ぶ道のお話を届けます。",
+        "closing": "聴いてくれてありがとう。進んだ距離だけでなく、立ち止まる場所を選んだことも、この道には残っています。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "anxious_rabbit_002",
+      "revision": 3,
+      "display_order": 2,
+      "emotion": {
+        "label": "不安",
+        "key": "anxious"
+      },
+      "pet": {
+        "label": "うさぎ",
+        "key": "rabbit"
+      },
+      "language": "ja-JP",
+      "title": "影の舞台と紙の小鳥",
+      "story_text": "来てくれてありがとう。うさぎが語る今日は、あなたが小さな影絵を作る、午後のお話です。\n\n庭の片隅に、白い布を張った舞台がありました。あなたは紙で切った小鳥を一羽、手に持っています。夕方の展示に出すつもりですが、布へ映すと翼の形が大きく伸びました。思い描いた姿と違って、うまくできないかもしれない気持ちが膨らみます。\n\n雲が動くたび、舞台の明るさも変わります。あなたは何度も鳥を動かし、どの位置が正しいのか分からなくなりました。机の端には、まだ白い紙が残っています。作り直そうと手を伸ばしましたが、その前に今の鳥をもう一度見ました。\n\n翼の端には、小さな丸い穴があります。切り損ねたと思っていたところです。光を通すと、その穴だけが明るい点になりました。あなたは布から一歩離れ、鳥を少し低く持ちます。明るい点は、夜道を照らす灯りのように映りました。\n\nあなたは机の紙を丸く切り、もう一つの影を作りました。鳥の横へ置くと、月のある景色になります。予想通りにいかないところが、別の場面の始まりになりました。全部を直すのではなく、今見つけた形を使うことにします。\n\nそれでも展示の時間が近づくと、指は少し固くなりました。あなたは台に小さな印を描き、さっき確かめた位置へ鳥を置きます。光が変わっても戻れる目印ができたので、動かす手順を一つずつ思い出せました。\n\n最初の見物人が布の前へ座ります。あなたが鳥をゆっくり動かすと、翼の灯りも月の横を通りました。緊張は残っています。でも、舞台の中には、自分で試して見つけた一場面が確かにありました。\n\n聴いてくれてありがとう。心配と一緒に持っていた小鳥は、あなたの手で、自分らしい空を見つけました。",
+      "content_sha256": "0e80e32cdcece5ef08fdd44bb657161d533800c142f87bb1a7c49e9b896fb004",
+      "character_count": 700,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T08:58:17.380Z",
+        "generation_attempts": 1,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "anxious_rabbit_002",
+        "source_revision": 3,
+        "source_content_sha256": "0e80e32cdcece5ef08fdd44bb657161d533800c142f87bb1a7c49e9b896fb004",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "anxious_rabbit_002",
+        "source_revision": 2,
+        "source_content_sha256": "85e711016a957838a897e23fbd543a2419ff9ada88b7b42f335b234a2864f85a",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T08:58:17.380Z",
+          "generation_attempts": 1,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "rabbit",
+        "setting": "庭の小さな影絵劇場",
+        "event": "影が変わり仕上がりが予想できない",
+        "choice": "完成を急がず位置を一つずつ試す",
+        "outcome": "変化を観察し自分で確かめる手がかりを得る",
+        "welcome": "来てくれてありがとう。うさぎが語る今日は、あなたが小さな影絵を作る、午後のお話です。",
+        "closing": "聴いてくれてありがとう。心配と一緒に持っていた小鳥は、あなたの手で、自分らしい空を見つけました。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "anxious_rabbit_003",
+      "revision": 3,
+      "display_order": 3,
+      "emotion": {
+        "label": "不安",
+        "key": "anxious"
+      },
+      "pet": {
+        "label": "うさぎ",
+        "key": "rabbit"
+      },
+      "language": "ja-JP",
+      "title": "風の戸口と小さな音の正体",
+      "story_text": "うさぎのラジオです。今日は、音のする戸口であなたが選ぶ、確かめ方のお話を始めます。\n\n森の休憩小屋へ来たあなたは、入口で足を止めました。戸の向こうから、かたん、かたんと知らない音がします。前に来たときには聞こえなかった音です。中をのぞきたい気持ちと、近づきたくない気持ちが重なり、取っ手へ伸ばした手が止まりました。\n\n窓のそばには、小屋を手入れする人がいます。あなたが音のことを尋ねると、その人は入口まで一緒に来てくれました。すぐに戸を開けるのではなく、二人で外から耳を澄ませます。音は風が通ったあとに、少し遅れて聞こえました。\n\n横の窓から中を見ると、壁の道具が揺れています。吊るされた木の札が、棚の縁へ当たっていました。理由は分かりましたが、あなたの胸はまだ少し速く動いています。手入れの人は先を急がず、窓の横に立って待っていました。\n\nあなたは戸を少しだけ開け、外の光が床へ伸びるのを見ます。木の札の下まで道がよく見えました。そこで初めて、自分から中へ一歩入ります。音を止めることより、どこから来るのか見てみたい気持ちが、今は少し大きくなっていました。\n\n札には、昔この小屋を使った人の短い言葉が彫られています。あなたは丸い文字を指で追わず、目でゆっくり読みました。「雨の日も、ひと休み。」道具だと思った札は、小さな案内板だったのです。\n\nあなたが置き場所を尋ねると、窓辺に空いた釘が見つかりました。そこへ掛けると、札は風に揺れても壁に当たりません。小屋は静かになりました。あなたは入口の見える席を選び、持ってきた水筒を机へ置きました。\n\n聴いてくれてありがとう。音が分かったあとも急がず、自分で確かめる順番を選んだあなたのお話でした。",
+      "content_sha256": "1a767d5e370a0cda94ddd8bf73d2970f4e6204efb8aed6e8293129697f63f1dc",
+      "character_count": 707,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T08:58:24.376Z",
+        "generation_attempts": 1,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "anxious_rabbit_003",
+        "source_revision": 3,
+        "source_content_sha256": "1a767d5e370a0cda94ddd8bf73d2970f4e6204efb8aed6e8293129697f63f1dc",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "anxious_rabbit_003",
+        "source_revision": 2,
+        "source_content_sha256": "19d7a88cd6c6194892672ccaee0565958b669f0bfc5f66b732eb6859336deaa9",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T08:58:24.376Z",
+          "generation_attempts": 1,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "rabbit",
+        "setting": "森の休憩小屋",
+        "event": "聞き慣れない音で入口に立ち止まる",
+        "choice": "安全な場所から人と一緒に確かめる",
+        "outcome": "理由が分かっても残る不安を急かさず扱う",
+        "welcome": "うさぎのラジオです。今日は、音のする戸口であなたが選ぶ、確かめ方のお話を始めます。",
+        "closing": "聴いてくれてありがとう。音が分かったあとも急がず、自分で確かめる順番を選んだあなたのお話でした。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "stressed_rabbit_002",
+      "revision": 3,
+      "display_order": 1,
+      "emotion": {
+        "label": "ストレス",
+        "key": "stressed"
+      },
+      "pet": {
+        "label": "うさぎ",
+        "key": "rabbit"
+      },
+      "language": "ja-JP",
+      "title": "机の上にできた余白",
+      "story_text": "うさぎのラジオへ、よく来てくれました。今日は、あなたの机に、小さな余白ができるお話です。\n\n紙の工房で、あなたの前には色々な紙が重なっています。折りかけの箱、直したい飾り、まだ読んでいない案内です。一つに手をつけるたび、別の端が目に入りました。椅子へ座っても落ち着かず、どこから始めればよいのか分からなくなっています。\n\n窓を開けた拍子に、丸い紙が一枚床へ落ちました。拾おうと机の下をのぞくと、空の浅い箱がありました。あなたはそれを引き出します。底には、前に使った青い紙が一枚残り、今の机にはない、すっきりした面を見せていました。\n\nあなたはまず、折りかけのものを一つ箱へ移します。捨てるのではなく、続きの形が崩れないように置きました。次の紙も、少し間を空けて重ねます。全部を終わらせたわけではありませんが、机の中央に四角い場所が現れました。\n\nそこへ、さっき拾った丸い紙を置きます。今日はこの紙だけで、何か一つ作ってみようと思いました。半分に折り、もう一度開くと、真ん中に細い線が残ります。その線に沿って小さな舟を折る手は、さっきより迷わず動きました。\n\n途中で案内の紙が目に入ります。あなたは舟を置き、案内を箱のいちばん上へ移しました。「あとで見る」と、余った紙に書いて添えます。忘れない工夫ができると、いま開いている折り目へ戻りやすくなりました。\n\n舟ができたころ、工房の外は夕方の色でした。あなたはそれを窓辺へ置きます。箱の中には続きが残っています。それでも、机の真ん中には肘を休める場所があり、今日はここまでにするという選び方もできました。\n\n聴いてくれてありがとう。できた舟と、まだ続きのある箱。その両方を置ける余白を、あなたは自分で作りました。",
+      "content_sha256": "c9322d30af56649b80bf002ea20b24904a3458375b382eb075346118c985c192",
+      "character_count": 715,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T09:02:31.496Z",
+        "generation_attempts": 2,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "stressed_rabbit_002",
+        "source_revision": 3,
+        "source_content_sha256": "c9322d30af56649b80bf002ea20b24904a3458375b382eb075346118c985c192",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "stressed_rabbit_002",
+        "source_revision": 2,
+        "source_content_sha256": "4ed921aad78bf2048edbae6cab1c0c7f1cccec45aca3fed5553b4279f153721e",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T09:02:31.496Z",
+          "generation_attempts": 2,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "rabbit",
+        "setting": "紙の工房",
+        "event": "やることの紙で作業机が埋まる",
+        "choice": "今日扱う一枚と保留箱を分ける",
+        "outcome": "未完のものが残っても居場所を作れる",
+        "welcome": "うさぎのラジオへ、よく来てくれました。今日は、あなたの机に、小さな余白ができるお話です。",
+        "closing": "聴いてくれてありがとう。できた舟と、まだ続きのある箱。その両方を置ける余白を、あなたは自分で作りました。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "angry_dog_001",
+      "revision": 3,
+      "display_order": 1,
+      "emotion": {
+        "label": "怒り",
+        "key": "angry"
+      },
+      "pet": {
+        "label": "犬",
+        "key": "dog"
+      },
+      "language": "ja-JP",
+      "title": "あなたの足あとが続く道",
+      "story_text": "犬のラジオへようこそ。今日は、あなたが自分の行き先を選び直す、土の道のお話です。\n\n公園の分かれ道で、あなたは足を止めました。楽しみにしていた丘へ行くはずが、一緒の相手は、何も聞かずに池の方へ曲がっています。あなたが呼ぶと相手も止まりましたが、胸の中には、熱い言葉がいくつも残りました。\n\nどうして勝手に決まったのだろう。そう思いながら地面を見ると、あなたの靴跡が深くついています。相手の跡とは、向きが少し違いました。あなたはその二つを見つめます。並んで歩いていても、同じ行き先を考えていたとは限らなかったのです。\n\nすぐには話せず、あなたは道の脇のベンチを指しました。相手がうなずいたので、二人で腰を下ろします。近くの木から種が一つ落ち、足跡の縁で止まりました。あなたはそれを眺めながら、言いたかったことを、一つの短い文に選びます。\n\n「今日は、丘の景色を見たかったんです。」声はまだ少し硬いままです。相手はあなたの方へ向き直り、予定を確かめず進んだことを謝りました。あなたはすぐに笑えませんでしたが、今度は自分の希望が、二人の間に置かれています。\n\n地図を広げると、丘から池へ下りる短い道がありました。あなたは指で線をたどり、先に丘へ行く案を出します。相手も時間を確かめ、その順番にうなずきました。どちらかの思いをなくすのではなく、二つを見ながら道を選べました。\n\n立ち上がったあなたは、土の柔らかいところを一歩進みます。今度の足跡は、丘の方へ向いていました。胸の熱はまだ少し残っています。それでも、黙ってついていくのとは違う歩き方を、自分で選んだ感触がありました。\n\n聴いてくれてありがとう。怒った気持ちも、伝えたかった希望も、あなたのお話では、どちらも置き去りにしません。",
+      "content_sha256": "8ebfccca68a2a595ee343957aed102c9e53a4798137686ca7190014bfd5b5914",
+      "character_count": 726,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T09:02:38.080Z",
+        "generation_attempts": 2,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "angry_dog_001",
+        "source_revision": 3,
+        "source_content_sha256": "8ebfccca68a2a595ee343957aed102c9e53a4798137686ca7190014bfd5b5914",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "angry_dog_001",
+        "source_revision": 2,
+        "source_content_sha256": "e2baad92e420663ca8b7d53debe4908b69d13d5d179c7fc4a98c48857fd9841f",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T09:02:38.080Z",
+          "generation_attempts": 2,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "dog",
+        "setting": "公園の分かれ道",
+        "event": "希望を聞かれず散歩の予定が変わる",
+        "choice": "行きたい場所を落ち着いて伝える",
+        "outcome": "気持ちを消さず自分の希望を扱える",
+        "welcome": "犬のラジオへようこそ。今日は、あなたが自分の行き先を選び直す、土の道のお話です。",
+        "closing": "聴いてくれてありがとう。怒った気持ちも、伝えたかった希望も、あなたのお話では、どちらも置き去りにしません。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "angry_dog_002",
+      "revision": 3,
+      "display_order": 2,
+      "emotion": {
+        "label": "怒り",
+        "key": "angry"
+      },
+      "pet": {
+        "label": "犬",
+        "key": "dog"
+      },
+      "language": "ja-JP",
+      "title": "川の橋で選んだ言葉",
+      "story_text": "来てくれてうれしいよ。犬のラジオです。今日は、川の橋であなたが、自分の言葉を選ぶお話です。\n\n町の催しの準備で、あなたが描いた案は、相談のないまま変えられていました。説明を聞いても、先に一言ほしかった気持ちは残ります。あなたは集会所を出て、すぐそばの橋に立ちました。柵の内側から、水面の葉が流れていくのを見つめます。\n\n頭の中では、言い返したい文が何度も重なりました。かばんの中のノートを開くと、絵を描くための白いページがあります。あなたはそこへ「変わっていたことが嫌だった」と書きます。字の下に一本線を引き、そのまま消さずに置きました。\n\n次の行は、すぐには書けません。何をしてほしかったのか考えると、絵そのものだけでなく、自分も話に加わりたかったのだと気づきます。あなたは「変える前に、一緒に見てほしかった」と書き足しました。二つの行は、似ているようで少し違いました。\n\n橋の下で葉が石の横を通り、ゆっくり向きを変えます。あなたはノートを閉じました。気持ちを水に流してしまうためではありません。持ち帰りたい言葉が決まったからです。集会所の窓には、まだ明かりがついていました。\n\n戻ったあなたは、ノートを手元に置いて話します。相手は途中で口を開きかけましたが、あなたが「最後まで聞いてください」と続けると待ちました。話し終えるまで、あなたの指は紙の角を握っていました。\n\nすべてが元の案へ戻ったわけではありません。でも、残したい部分を一緒に選び直す時間ができました。あなたは新しい紙へ、自分の線を一本描きます。今度その線は、誰かの説明の後ろではなく、相談の真ん中にありました。\n\n聴いてくれてありがとう。伝え方を選ぶことは、怒りをなかったことにすることではない。そんなあなたのお話でした。",
+      "content_sha256": "b8b454fd2e1ab9d414e92bd4515d252d2e23c425d4f790224ac834a714ff4b55",
+      "character_count": 731,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T09:02:46.680Z",
+        "generation_attempts": 2,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "angry_dog_002",
+        "source_revision": 3,
+        "source_content_sha256": "b8b454fd2e1ab9d414e92bd4515d252d2e23c425d4f790224ac834a714ff4b55",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "angry_dog_002",
+        "source_revision": 2,
+        "source_content_sha256": "333ef1c16c0f02701f1b1608d829fa14c8f5fa21306b194a45a208f0c76d0797",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T09:02:46.680Z",
+          "generation_attempts": 2,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "dog",
+        "setting": "川沿いの橋と集会所",
+        "event": "自分の案を無断で変えられた",
+        "choice": "嫌だった点と望むことを書いて伝える",
+        "outcome": "相手と具体的な修正を相談する",
+        "welcome": "来てくれてうれしいよ。犬のラジオです。今日は、川の橋であなたが、自分の言葉を選ぶお話です。",
+        "closing": "聴いてくれてありがとう。伝え方を選ぶことは、怒りをなかったことにすることではない。そんなあなたのお話でした。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "angry_dog_003",
+      "revision": 3,
+      "display_order": 3,
+      "emotion": {
+        "label": "怒り",
+        "key": "angry"
+      },
+      "pet": {
+        "label": "犬",
+        "key": "dog"
+      },
+      "language": "ja-JP",
+      "title": "戸口に置いた赤い札",
+      "story_text": "犬のラジオへ、おかえりなさい。今日は、あなたの大切な場所に、小さな札を掛けるお話です。\n\n共同の工房で、あなたは紙の家を組み立てていました。屋根を支える間に、そばの人が道具を動かし、次の相談を始めます。説明しようとするたび話が重なり、せっかく揃えた壁までずれました。あなたは家を机へ置き、唇を結びました。\n\n工房の戸口には、色のついた札が下がっています。昔使ったものらしく、裏は白いままでした。あなたは赤い札を一枚借り、椅子へ戻ります。怒っていることを隠すためではなく、同じことが続かない方法を、ここに置いてみたかったのです。\n\nまず、ずれた家を箱へ移しました。それから札に「いま、両手を使っています」と書きます。下には小さく、「終わったら声を掛けます」と添えました。自分の時間がほしいことと、ずっと話したくないわけではないこと。その両方が一枚に収まりました。\n\nあなたは札を見せ、「途中で触られると困ります」と伝えます。そばの人は家を見て、手を引きました。「急がせましたね」と言って、道具を元の位置へ戻します。胸の熱は残っていますが、あなたの声は、今度は最後まで届きました。\n\n屋根を留め終えたあと、あなたは自分から相手を呼びます。相談の紙を二人で並べ、話す順番も決めました。相手が考えている間、あなたも待ちます。一人分の区切りがあると、次の言葉を受け取る場所もできました。\n\n帰る前に、あなたは札を机の端へ掛けました。隣の机にも、別の色の札が増えています。明日から何も困らないとは限りません。それでも、大切にしてほしいことを示す印は、この工房に残りました。\n\n聴いてくれてありがとう。あなたのための区切りが、誰かと一緒に過ごす場所にもなったお話でした。",
+      "content_sha256": "11f024e2d325deb745c72a2b1aae1ef4867f3a3460c67adaa53300b8624471c6",
+      "character_count": 714,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T09:02:51.080Z",
+        "generation_attempts": 1,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "angry_dog_003",
+        "source_revision": 3,
+        "source_content_sha256": "11f024e2d325deb745c72a2b1aae1ef4867f3a3460c67adaa53300b8624471c6",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "angry_dog_003",
+        "source_revision": 2,
+        "source_content_sha256": "8b840b09a059a52af39e8fda0a480387bf31d3a5b579b864715b31437975c5ba",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T09:02:51.080Z",
+          "generation_attempts": 1,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "dog",
+        "setting": "共同の工房",
+        "event": "話を何度も遮られ大切な作業も触られる",
+        "choice": "作業中の札と話す順番を提案する",
+        "outcome": "尊重される境界を皆で共有する",
+        "welcome": "犬のラジオへ、おかえりなさい。今日は、あなたの大切な場所に、小さな札を掛けるお話です。",
+        "closing": "聴いてくれてありがとう。あなたのための区切りが、誰かと一緒に過ごす場所にもなったお話でした。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "happy_dog_001",
+      "revision": 3,
+      "display_order": 1,
+      "emotion": {
+        "label": "嬉しい",
+        "key": "happy"
+      },
+      "pet": {
+        "label": "犬",
+        "key": "dog"
+      },
+      "language": "ja-JP",
+      "title": "風をつかまえた紙の羽",
+      "story_text": "犬のラジオへようこそ。今日は、あなたが風をつかまえて、小さな喜びを見つけるお話です。\n\n丘の工作小屋で、あなたは黄色い紙を選びました。窓の外では草が揺れ、机の見本の風車がゆっくり回っています。自分でも作れそうな気がして、紙の四隅へ切り込みを入れました。薄い羽がそろうと、それだけで、もう少しうれしくなります。\n\nところが庭へ持って出ても、あなたの風車は動きません。見本と同じ色なのに、羽は棒へ貼りついたように静かです。あなたは走らず、その場で風の向きを見ました。草の先は、ちゃんと同じ方向へ倒れています。\n\n小屋へ戻り、見本を横から眺めます。羽の間には、小さな隙間がありました。あなたは自分の紙を少しずつ起こします。全部を曲げ直すのではなく、一枚を直しては窓へ向けました。最後の羽を動かしたとき、風車が半周しました。\n\n思わず声が出て、近くの人が顔を上げます。あなたが窓へ差し出すと、今度はくるりと一周しました。その人も笑い、別の色の紙を取りに行きます。あなたはさっき見つけた隙間を、指で小さく示しました。\n\n庭には、二つの風車が並びました。同じ風でも、少し違う速さで回ります。あなたは黄色い羽の影が、自分の手の上を通るのを見ました。初めて半周したときのうれしさが、もう一度胸へ戻ってきます。\n\n帰りの道では、風のない場所もありました。風車が止まっても、あなたは棒を振り回しません。次の角で草が揺れると、羽はまた動きます。見つけた仕組みと、誰かが笑った顔を連れて、あなたの足取りは軽くなりました。\n\n聴いてくれてありがとう。回った半周も、伝えた小さな工夫も、あなたが喜んでよかった、今日の出来事です。",
+      "content_sha256": "17b2edfd82da9b59b448ed0431d5e8e996d2123277856eea09cd34de05ab5231",
+      "character_count": 686,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T09:02:55.483Z",
+        "generation_attempts": 1,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "happy_dog_001",
+        "source_revision": 3,
+        "source_content_sha256": "17b2edfd82da9b59b448ed0431d5e8e996d2123277856eea09cd34de05ab5231",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "happy_dog_001",
+        "source_revision": 2,
+        "source_content_sha256": "2e49b0bf8a0331d30e530704921c3c2f26bc7a1e588003d1bac6f575a3f5541e",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T09:02:55.483Z",
+          "generation_attempts": 1,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "dog",
+        "setting": "丘の工作小屋",
+        "event": "作った風車が回らない",
+        "choice": "羽の折り角度を試す",
+        "outcome": "発見の喜びを誰かと分け合う",
+        "welcome": "犬のラジオへようこそ。今日は、あなたが風をつかまえて、小さな喜びを見つけるお話です。",
+        "closing": "聴いてくれてありがとう。回った半周も、伝えた小さな工夫も、あなたが喜んでよかった、今日の出来事です。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "happy_dog_002",
+      "revision": 3,
+      "display_order": 2,
+      "emotion": {
+        "label": "嬉しい",
+        "key": "happy"
+      },
+      "pet": {
+        "label": "犬",
+        "key": "dog"
+      },
+      "language": "ja-JP",
+      "title": "砂浜の小さな町づくり",
+      "story_text": "来てくれてありがとう。犬が語る今日は、あなたの指先から、砂の町が生まれるお話です。\n\n朝の砂浜で、あなたは波の届かない平らな場所を選びました。足元の砂は柔らかく、指で線を引くと、思ったよりくっきり残ります。道を一本描いたところへ、散歩の人が立ち止まりました。「町ですか」と聞かれ、あなたはうなずきました。\n\nまだ町の形は決まっていません。あなたは道の端に丸い広場を描き、その人は少し離れたところへ、小さな山を作りました。砂を手放す音が、乾いた紙をこするように響きます。二人で作ると、空いていた場所が次の景色へ変わっていきました。\n\nあなたが低い橋を作ろうとすると、真ん中が崩れてしまいます。押さえてみても、砂はさらさら落ちました。その形を横から見たあなたは、ふと指を止めます。低く残った両側は、広場へ入る門のように見えたのです。\n\n橋にするのをやめ、あなたは門から曲がる道を伸ばしました。相手はその先へ、木の枝の影を借りた庭を作ります。失敗した形が残っているのに、町はさっきより面白くなりました。あなたは門をくぐる小さな足を想像して、笑いました。\n\n仕上げに、二人でいちばん長い道の端へ立ちます。自分の作った角と、誰かが作った庭が、一つの町に見えました。あなたは写真を一枚だけ撮り、もう一度、画面ではなく目の前の砂を眺めます。出来上がった今の姿を、少し長く覚えていたくなりました。\n\n帰るころ、風が門の縁を少し丸くしました。明日まで同じ形ではないかもしれません。それでも、あの崩れた砂から門を見つけたことは、あなたの中に残ります。振り返ると、道は朝の光の中へ続いていました。\n\n最後まで聴いてくれてありがとう。あなたが作って、誰かと笑った小さな町へ、今日は静かに拍手を送ります。",
+      "content_sha256": "0533aa93151aeacf4350e8a59d692200714bed1516ce3b90138ebf11d385db47",
+      "character_count": 725,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T09:02:59.887Z",
+        "generation_attempts": 1,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "happy_dog_002",
+        "source_revision": 3,
+        "source_content_sha256": "0533aa93151aeacf4350e8a59d692200714bed1516ce3b90138ebf11d385db47",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "happy_dog_002",
+        "source_revision": 2,
+        "source_content_sha256": "5bafaed0901e7164cb4641ed5597fdce383f6ed02c9b52fc938d06e4d3a1dfd9",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T09:02:59.887Z",
+          "generation_attempts": 1,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "dog",
+        "setting": "朝の砂浜",
+        "event": "波の届かない場所で砂の町を作る",
+        "choice": "偶然できた形を広場に生かす",
+        "outcome": "一緒に作る楽しさと完成を味わう",
+        "welcome": "来てくれてありがとう。犬が語る今日は、あなたの指先から、砂の町が生まれるお話です。",
+        "closing": "最後まで聴いてくれてありがとう。あなたが作って、誰かと笑った小さな町へ、今日は静かに拍手を送ります。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "happy_dog_003",
+      "revision": 3,
+      "display_order": 3,
+      "emotion": {
+        "label": "嬉しい",
+        "key": "happy"
+      },
+      "pet": {
+        "label": "犬",
+        "key": "dog"
+      },
+      "language": "ja-JP",
+      "title": "丸いパンと朝の祝い",
+      "story_text": "犬のラジオです。今日は、特別な予定のない朝を、あなたが小さなお祝いにするお話です。\n\n角のパン屋を通ったあなたは、焼き上がりを知らせる鈴を聞きました。窓には丸いパンが並び、ひとつだけ、少し斜めに膨らんだものがあります。その形が何かに似ている気がして、あなたは立ち止まりました。見ているうちに、小さな丘のように思えます。\n\n店へ入り、好みのパンを一つ選びました。紙の袋を受け取ると、手のひらへ温かさが伝わります。何かのお祝いですか、と店の人に聞かれ、あなたは首を横に振りました。それから少し考え、「今日は、いい朝なので」と答えました。\n\n近くの共同の庭には、朝だけ使える丸い机があります。あなたはそこへ袋を置き、用意されていた布を一枚広げました。花を飾るほどではありませんが、端をまっすぐに整えると、机が自分の時間を待っているように見えます。\n\n椅子の脚が少し揺れたので、あなたは別の椅子と交換しました。腰を下ろすと、紙袋の影が布へ丸く映ります。食べ始める前に、あなたはその形を眺めました。急いで通り過ぎていたら、気づかなかった、小さな朝の景色です。\n\n庭を手入れしていた人が挨拶をすると、あなたも声を返します。パンの丘の話をすると、その人は窓の向こうの本当の丘を指しました。二つを見比べ、あなたは笑います。口にした言葉から、思いがけない楽しさがもう一つ増えました。\n\n食卓を片づけるとき、あなたは布を同じ形に畳みました。今日が記念日になったわけではありません。でも、いい朝だと思って立ち止まった時間は、確かに自分で選んだものでした。空の紙袋を持つ手にも、さっきの温かさが少し残っています。\n\n聴いてくれてありがとう。大きな理由がなくても、うれしかった朝を、あなたの好きな大きさで喜べるお話でした。",
+      "content_sha256": "4ff9ef9a73c702436e77e1ecaa3bd6eb3eac5a6a366993b37c9972bf1cf6611c",
+      "character_count": 734,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T09:03:04.565Z",
+        "generation_attempts": 1,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "happy_dog_003",
+        "source_revision": 3,
+        "source_content_sha256": "4ff9ef9a73c702436e77e1ecaa3bd6eb3eac5a6a366993b37c9972bf1cf6611c",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "happy_dog_003",
+        "source_revision": 2,
+        "source_content_sha256": "4f262039fed05f47f314e7f08fdf525bcee032b954bd2928dbda1c3ea9a36d58",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T09:03:04.565Z",
+          "generation_attempts": 1,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "dog",
+        "setting": "町のパン屋と共同の庭",
+        "event": "特別な日ではない朝に喜びを見つける",
+        "choice": "小さな食卓を自分で整える",
+        "outcome": "理由が大きくなくても喜びを味わえる",
+        "welcome": "犬のラジオです。今日は、特別な予定のない朝を、あなたが小さなお祝いにするお話です。",
+        "closing": "聴いてくれてありがとう。大きな理由がなくても、うれしかった朝を、あなたの好きな大きさで喜べるお話でした。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "calm_dolphin_001",
+      "revision": 3,
+      "display_order": 1,
+      "emotion": {
+        "label": "安心",
+        "key": "calm"
+      },
+      "pet": {
+        "label": "イルカ",
+        "key": "dolphin"
+      },
+      "language": "ja-JP",
+      "title": "波打ちぎわの光の時計",
+      "story_text": "イルカのラジオへようこそ。今日は、あなたが穏やかな海辺で見つける、光の時計のお話です。\n\n海辺の休憩所で、あなたは丸い窓のそばへ座りました。波は遠い砂の上を薄く広がり、引くたびに光を残しています。今日は急いで向かう場所がありません。机へ置いた手帳を開きかけ、そのまま閉じてもよい気がして、あなたは窓の外を眺めました。\n\n机の上には、細い影が一本伸びています。窓に掛かった貝の飾りの影でした。少し欠けた縁まで映り、波の反射がそこへ重なります。あなたは紙の端に、今の影の先を小さな点で記しました。\n\nお茶をひと口飲んでから見ると、影は点の横へ移っています。時計を確かめなくても、少し時間が過ぎたと分かりました。あなたは二つ目の点を描き、線ではつながずに置いておきます。間の白いところにも、何も描かない時間が残りました。\n\n外を歩く人が窓の前を通ると、紙は一瞬だけ暗くなります。あなたは鉛筆を持ち上げ、その人が通り過ぎるのを待ちました。光は戻り、飾りの影も元の場所へ現れます。同じではないけれど、なくなったわけでもない。その変化が、今は心地よく感じられました。\n\n波の音を聞きながら、あなたは三つ目の点を描きます。点を増やして何かを仕上げる必要はありません。紙の向こうでは、海そのものがゆっくり模様を変えています。あなたは鉛筆を机へ置き、しばらく両方を見比べました。\n\n帰るとき、紙を手帳へ挟みました。何分いたのかは、はっきり覚えていません。それでも三つの点を見ると、座っていた場所の明るさを思い出せます。何かを頑張った証ではなく、穏やかに過ごした時間が、そこにありました。\n\n聴いてくれてありがとう。今の安心を、もっと大きなものに変えなくてもいい。光の点が残る、あなたのお話でした。",
+      "content_sha256": "427ba90ce7f8a74a83173db298e6c10f8420417d75c8067fb8112d734824d686",
+      "character_count": 725,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T09:03:11.869Z",
+        "generation_attempts": 2,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "calm_dolphin_001",
+        "source_revision": 3,
+        "source_content_sha256": "427ba90ce7f8a74a83173db298e6c10f8420417d75c8067fb8112d734824d686",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "calm_dolphin_001",
+        "source_revision": 2,
+        "source_content_sha256": "6d2437afc4881a06513b5eb0d06e431175333ed544691934cae80d5b9c0d52a0",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T09:03:11.869Z",
+          "generation_attempts": 2,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "dolphin",
+        "setting": "穏やかな海辺の休憩所",
+        "event": "光と影の移動で時を測る",
+        "choice": "何も完成させず景色を楽しむ",
+        "outcome": "いまある安心を急いで変えず味わう",
+        "welcome": "イルカのラジオへようこそ。今日は、あなたが穏やかな海辺で見つける、光の時計のお話です。",
+        "closing": "聴いてくれてありがとう。今の安心を、もっと大きなものに変えなくてもいい。光の点が残る、あなたのお話でした。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "calm_dolphin_002",
+      "revision": 3,
+      "display_order": 2,
+      "emotion": {
+        "label": "安心",
+        "key": "calm"
+      },
+      "pet": {
+        "label": "イルカ",
+        "key": "dolphin"
+      },
+      "language": "ja-JP",
+      "title": "海の窓とゆっくり選ぶ席",
+      "story_text": "来てくれてありがとう。イルカが案内する、想像の海の船へ。今日は、あなたが窓辺の席を選びます。\n\nその船には、海の中が見える大きな窓があります。あなたは乾いた客室の椅子へ腰を下ろし、足元の透明な床をのぞきました。白い砂の上に、細い光の網が広がっています。船は静かな入り江を、景色を急がせない速さで進んでいました。\n\n向かいの窓には、黒い岩が見えてきます。あなたは席を移り、揺れる海草の間を眺めました。小魚の群れが通ると、銀色の点が一度だけ集まります。追って窓へ顔を近づけるより、離れて見たほうが、群れ全体の形がよく分かりました。\n\nあなたは椅子を少し後ろへ引きます。窓の縁も、海の青も一緒に視界へ入りました。魚が去ったあとの岩には、丸い貝が並んでいます。さっきの席では気づかなかった、小さな庭のような場所でした。\n\n船の机には、見つけた形を描く紙があります。あなたは魚を描こうとして、それから貝の丸を三つ描きました。上手に写すより、今見た配置を覚えていたかったのです。紙を窓へ向けると、本当の貝は一つ、影に隠れて見えなくなりました。\n\nそれも面白くて、あなたは消しゴムを使わずに紙を置きます。見えたものと、今は見えないものが、同じ海にあるのでした。窓の上へ光が差し、椅子の腕まで薄い青に染まります。あなたはその色を、しばらく眺めていました。\n\n港へ戻るころ、客室には他の席も空いていました。あなたは最後まで、自分の選んだ窓辺にいます。全部の景色を集めなくても、今日見つけた小さな庭が、十分に豊かに感じられました。\n\n聴いてくれてありがとう。あなたがゆっくり選んだ席からは、今日だけの海の形が見えたお話でした。",
+      "content_sha256": "7fa1457b48312cb14c8aa1172bc7802d1d4b384ceaf4b5c634baf2ce2ddd0f0f",
+      "character_count": 689,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T09:03:19.242Z",
+        "generation_attempts": 2,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "calm_dolphin_002",
+        "source_revision": 3,
+        "source_content_sha256": "7fa1457b48312cb14c8aa1172bc7802d1d4b384ceaf4b5c634baf2ce2ddd0f0f",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "calm_dolphin_002",
+        "source_revision": 2,
+        "source_content_sha256": "eabecb999f14f5785d3aa21961390312e6239807779d973b50970018a776a1dd",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T09:03:19.242Z",
+          "generation_attempts": 2,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "dolphin",
+        "setting": "想像の透明な底を持つ船",
+        "event": "同じ海が席によって違って見える",
+        "choice": "見たい景色に合わせ自分の席を選ぶ",
+        "outcome": "穏やかな好奇心を満たす",
+        "welcome": "来てくれてありがとう。イルカが案内する、想像の海の船へ。今日は、あなたが窓辺の席を選びます。",
+        "closing": "聴いてくれてありがとう。あなたがゆっくり選んだ席からは、今日だけの海の形が見えたお話でした。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "calm_dolphin_003",
+      "revision": 3,
+      "display_order": 3,
+      "emotion": {
+        "label": "安心",
+        "key": "calm"
+      },
+      "pet": {
+        "label": "イルカ",
+        "key": "dolphin"
+      },
+      "language": "ja-JP",
+      "title": "並んだ影と別々の歩幅",
+      "story_text": "イルカのラジオです。今日は、同じ速さでなくても並んでいられる、あなたと桟橋のお話です。\n\n海沿いの広い桟橋を、あなたは知り合いと歩いていました。水の上には二人の影が、細く長く伸びています。今日は話題を探そうとしなくても、沈黙が気になりません。手すりの向こうで小さな船が揺れるたび、影も静かにほどけていました。\n\n相手が景色を見るために止まると、あなたは少し先へ進みます。すぐ戻ろうとして振り返りましたが、その人はうなずいて、海の方を指しました。あなたの場所からも、白い鳥が見えます。離れた位置で、同じものを眺められました。\n\n足元の板には、丸い節が並んでいます。あなたはその一つをまたぎ、自分の歩きやすい幅で進みました。相手の靴音は、少し遅れてついてきます。ぴたりと揃っていなくても、音は同じ桟橋の上にありました。\n\n端の休憩所には、向きの違う椅子が置かれています。あなたは入り江の見える席を選び、相手は沖の見える席へ座りました。背中合わせになりかけたところで、「そっちは何が見えますか」とあなたが尋ねます。\n\n小さな灯台が見える、と返事がありました。あなたは自分の窓のように切り取られた入り江の話をします。席を交換せずに言葉を交わすと、見えていない海まで少し広がりました。同じ場所にいるために、同じ景色を選ぶ必要はなかったのです。\n\n帰り道、二人の影はまた長く伸びています。あなたは相手を追い越し、それから興味のある船の前で止まりました。そばを通る足音に顔を上げると、今度は自分が小さくうなずきます。穏やかな距離は、歩くたびに変わってよいものでした。\n\n聴いてくれてありがとう。自分の歩幅を残したまま誰かと過ごせた、あなたの静かな午後のお話でした。",
+      "content_sha256": "ae8d22715ad38714332a10aa793b9634c8a0026a43170c60d0b3ade6e409d210",
+      "character_count": 711,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T09:03:22.724Z",
+        "generation_attempts": 1,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "calm_dolphin_003",
+        "source_revision": 3,
+        "source_content_sha256": "ae8d22715ad38714332a10aa793b9634c8a0026a43170c60d0b3ade6e409d210",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "calm_dolphin_003",
+        "source_revision": 2,
+        "source_content_sha256": "130cc5da1d132a20c7d7ddc73d46fc4273fe9ef4881b26ddb8d0055aa5624343",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T09:03:22.724Z",
+          "generation_attempts": 1,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "dolphin",
+        "setting": "海沿いの広い桟橋",
+        "event": "同行者と歩幅が自然にずれる",
+        "choice": "同じ速さを求めず見える距離を選ぶ",
+        "outcome": "無理のないつながりの中で安心を味わう",
+        "welcome": "イルカのラジオです。今日は、同じ速さでなくても並んでいられる、あなたと桟橋のお話です。",
+        "closing": "聴いてくれてありがとう。自分の歩幅を残したまま誰かと過ごせた、あなたの静かな午後のお話でした。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "lonely_cat_004",
+      "revision": 3,
+      "display_order": 2,
+      "emotion": {
+        "label": "寂しい",
+        "key": "lonely"
+      },
+      "pet": {
+        "label": "猫",
+        "key": "cat"
+      },
+      "language": "ja-JP",
+      "title": "青いしおりに届いた返事",
+      "story_text": "猫のラジオへようこそ。今日はあなたが、青いしおりから始まる、小さなやり取りを見つけます。\n\n町の貸し本棚で、あなたは薄い絵本を手に取りました。誰とも約束のない午後です。家に戻っても話す相手がいないことを思うと、もう少しここにいたくなりました。本を開くと、青い紙が膝へ落ちてきます。\n\n紙には、手書きの小さな星と「このページが好きです」の一行がありました。示されたページには、夜の屋根で窓を開ける人が描かれています。あなたはその絵を眺め、同じ場所で誰かが立ち止まったことを、不思議に近く感じました。\n\n青い紙の裏は、まだ白いままです。自分も何か書いてよいのか迷い、あなたはいったん本を閉じます。本棚の横には「しおりで感想をどうぞ」という箱がありました。中の鉛筆を借りると、短くなった木の感触が指に馴染みます。\n\nあなたは「窓の向こうの、小さな灯りも好きです」と書きました。立派な感想ではありません。でも、自分が見つけたものを、自分の言葉で残せました。青い紙を元のページへ挟み、次の人が取り出しやすいよう、角を少しだけ見せておきます。\n\n数日後、返す本を持って同じ棚へ行くと、あの絵本が戻っていました。開いた紙には、星の隣に小さな窓が描き足されています。「見つけました」とだけ書かれていました。あなたは返事を何度も読み、鉛筆を持った知らない手を想像します。\n\n相手の名前も、次に会えるかどうかも分かりません。それでも、その午後のあなたの言葉は、誰かに届きました。今度はどの絵をゆっくり見ようかと、あなたは本の背を指でたどりました。\n\n聴いてくれてありがとう。小さな返事を待つ時間も、届いた一行のうれしさも、あなたのお話の一部です。",
+      "content_sha256": "09db816787c2ad1f77d45625e9690494f41bd5c2fc87817df8e451412933871d",
+      "character_count": 699,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "gemini",
+        "provider": "FirebaseAI.googleAI()",
+        "model_id": "gemini-3.5-flash-lite",
+        "prompt_version": "yorisoi-story-v4",
+        "generated_at": "2026-11-14T09:11:58.234Z",
+        "generation_attempts": 1,
+        "length_retry_error": null,
+        "length_target_met": true,
+        "warnings": [
+          "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+          "音声未生成。2〜3分の実測はしていません。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "lonely_cat_004",
+        "source_revision": 3,
+        "source_content_sha256": "09db816787c2ad1f77d45625e9690494f41bd5c2fc87817df8e451412933871d",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "lonely_cat_004",
+        "source_revision": 2,
+        "source_content_sha256": "0e5e5e084d8cf858cdbed4143d191483c34b80f34fae6fe017f4103d290f535a",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "gemini",
+          "provider": "FirebaseAI.googleAI()",
+          "model_id": "gemini-3.5-flash-lite",
+          "prompt_version": "yorisoi-story-v4",
+          "generated_at": "2026-11-14T09:11:58.234Z",
+          "generation_attempts": 1,
+          "length_retry_error": null,
+          "length_target_met": true,
+          "warnings": [
+            "人による全文・安全性・権利・読み上げ確認と承認が必要です。",
+            "音声未生成。2〜3分の実測はしていません。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "cat",
+        "setting": "小さな貸し本棚",
+        "event": "本に挟まれた見知らぬ読者のしおり",
+        "choice": "自分の好きな一節のページを記す",
+        "outcome": "顔を知らない相手との控えめな交流",
+        "welcome": "猫のラジオへようこそ。今日はあなたが、青いしおりから始まる、小さなやり取りを見つけます。",
+        "closing": "聴いてくれてありがとう。小さな返事を待つ時間も、届いた一行のうれしさも、あなたのお話の一部です。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "lonely_cat_006",
+      "revision": 3,
+      "display_order": 3,
+      "emotion": {
+        "label": "寂しい",
+        "key": "lonely"
+      },
+      "pet": {
+        "label": "猫",
+        "key": "cat"
+      },
+      "language": "ja-JP",
+      "title": "庭の鈴から始まる帰り道",
+      "story_text": "ここまで来てくれてありがとう。猫がそばで語る、あなたと夕暮れの鈴のお話を始めます。\n\n庭の門を出ようとしたあなたは、軒下の鈴が鳴るのを聞きました。今日は誰とも話さずに過ごし、帰り道まで静かなままなのが、少し寂しく感じられます。門には青いリボンが結ばれ、「小さな灯りの展示はこちら」と札が揺れていました。\n\nリボンの先は、塀沿いの短い道へ続いています。あなたは時計を見てから、少しだけ遠回りを選びました。角を曲がると、窓の中に紙で作った家が並んでいます。大きな家の隣には、指先ほどの小さな家もありました。\n\n入口のそばに「見るだけでもどうぞ」と書かれています。扉を押すか迷っていると、中の人が顔を上げました。あなたは小さく会釈し、「あの家を見てもいいですか」と尋ねます。声は思ったより細く出ましたが、相手にはちゃんと届きました。\n\n机の上で、一つの家だけ灯りが消えています。作った人は、紙の窓を少しずらしているところでした。あなたが見守っていると、屋根の下に柔らかな光がともります。二人で同じ瞬間を見て、「つきましたね」とあなたが言いました。\n\nその人はうなずき、机の端に小さな紙を置きました。「好きな窓の形を描けますよ。」あなたは丸い窓を一つ描き、隣に短い線を添えます。長く話さなくても、そこに自分のための小さな時間ができていました。\n\n工房を出るころ、庭の鈴がもう一度鳴りました。ひとりで歩く帰り道は変わりませんが、あなたの頭には灯りがともった家があります。次に来る日を約束しなくても、挨拶できた扉が一つ増えたことを、あなたはそっと覚えていました。\n\n聴いてくれてありがとう。短い挨拶も、あなたが選んで開いた、大切なつながりの入り口です。",
+      "content_sha256": "f1faf1eb787336af1ff654d6944b8ecd4f76741fd209b043014670c032a349ca",
+      "character_count": 706,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "chatgpt",
+        "provider": "OpenAI ChatGPT",
+        "model_id": "GPT-6",
+        "prompt_version": "yorisoi-story-v4-guided-original",
+        "generated_at": "2026-11-14T09:29:02.634773Z",
+        "generation_attempts": 1,
+        "length_target_met": true,
+        "length_retry_error": null,
+        "warnings": [
+          "ChatGPTによる新規草稿です。人による全文・安全性・日本語表現・権利・独自性・読み上げ確認と承認が必要です。",
+          "音声未生成。再生時間は未測定です。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "lonely_cat_006",
+        "source_revision": 3,
+        "source_content_sha256": "f1faf1eb787336af1ff654d6944b8ecd4f76741fd209b043014670c032a349ca",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "lonely_cat_006",
+        "source_revision": 2,
+        "source_content_sha256": "c44114fa2b526b1acf483cb73ab3c9c107f43df3de4cfa106abbb1de38f56236",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "chatgpt",
+          "provider": "OpenAI ChatGPT",
+          "model_id": "GPT-6",
+          "prompt_version": "yorisoi-story-v4-guided-original",
+          "generated_at": "2026-11-14T09:29:02.634773Z",
+          "generation_attempts": 1,
+          "length_target_met": true,
+          "length_retry_error": null,
+          "warnings": [
+            "ChatGPTによる新規草稿です。人による全文・安全性・日本語表現・権利・独自性・読み上げ確認と承認が必要です。",
+            "音声未生成。再生時間は未測定です。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "cat",
+        "setting": "夕方の庭と小さな工房",
+        "event": "閉じた門に掛かった道案内のリボン",
+        "choice": "気になった工房へ自分で挨拶する",
+        "outcome": "無理のない短い接点を作る",
+        "welcome": "ここまで来てくれてありがとう。猫がそばで語る、あなたと夕暮れの鈴のお話を始めます。",
+        "closing": "聴いてくれてありがとう。短い挨拶も、あなたが選んで開いた、大切なつながりの入り口です。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "stressed_rabbit_003",
+      "revision": 3,
+      "display_order": 2,
+      "emotion": {
+        "label": "ストレス",
+        "key": "stressed"
+      },
+      "pet": {
+        "label": "うさぎ",
+        "key": "rabbit"
+      },
+      "language": "ja-JP",
+      "title": "雨宿りの店と置いた荷物",
+      "story_text": "来てくれてありがとう。うさぎがそっと語る今日は、雨の途中で荷物を置いた、あなたのお話です。\n\nあなたは町の道を、いくつもの用事を思い浮かべながら歩いていました。かばんの持ち手が指へ食い込み、雨が落ち始めても、傘をどこへ入れたか思い出せません。次の角の花屋には、道へ張り出した屋根がありました。あなたはその下へ入りました。\n\n足元の葉に、雨粒が丸く並びます。店の人が「荷物、ここに置けますよ」と低い台を示しました。あなたは少し迷ってから、かばんを下ろします。手が空くと、指に残った線が見えました。忘れていた重さに、そこでようやく気づきます。\n\n台の隣には、風で倒れた小さな鉢がありました。土はほとんどこぼれていませんが、葉の一枚が棚へ引っかかっています。あなたが知らせると、店の人は鉢を起こしました。あなたは頼まれて、葉をそっと棚の外へよけます。\n\n二人で置き直した鉢は、屋根からの雨が当たらない場所へ収まりました。葉の先に一粒だけ残った水が、しばらくして落ちます。あなたはその行き先を見届けました。頭の中で重なっていた用事の声が、今だけは少し遠くにあります。\n\n店の人は、濡れた台を拭きながら、鉢の花がもうすぐ開くと話しました。あなたは膨らんだつぼみを見つけます。さっきまでは、店の前を通り過ぎることしか考えていませんでした。今はこの小さな鉢の向きも、覚えていられそうです。\n\n雨が弱まったところで、あなたはかばんを持ち直します。用事は全部なくなったわけではありません。けれど次の一件を確かめ、残りはそのあとに考えることにしました。振り返ると、葉は引っかからずに、風へ柔らかく揺れていました。\n\n聴いてくれてありがとう。荷物を置いた短い時間にも、あなたが誰かと分け合えた、やさしい出来事がありました。",
+      "content_sha256": "827eb9e6257ed3fe770ce7ed687040013eaa40353aa271fb96383a39b376b558",
+      "character_count": 736,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "chatgpt",
+        "provider": "OpenAI ChatGPT",
+        "model_id": "GPT-6",
+        "prompt_version": "yorisoi-story-v4-guided-original",
+        "generated_at": "2026-11-14T09:29:02.634773Z",
+        "generation_attempts": 1,
+        "length_target_met": true,
+        "length_retry_error": null,
+        "warnings": [
+          "ChatGPTによる新規草稿です。人による全文・安全性・日本語表現・権利・独自性・読み上げ確認と承認が必要です。",
+          "音声未生成。再生時間は未測定です。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "stressed_rabbit_003",
+        "source_revision": 3,
+        "source_content_sha256": "827eb9e6257ed3fe770ce7ed687040013eaa40353aa271fb96383a39b376b558",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "stressed_rabbit_003",
+        "source_revision": 2,
+        "source_content_sha256": "0412e8cb04f756acb80905d525b9ddf34290453f4af89a45113fff3324f77ab5",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "chatgpt",
+          "provider": "OpenAI ChatGPT",
+          "model_id": "GPT-6",
+          "prompt_version": "yorisoi-story-v4-guided-original",
+          "generated_at": "2026-11-14T09:29:02.634773Z",
+          "generation_attempts": 1,
+          "length_target_met": true,
+          "length_retry_error": null,
+          "warnings": [
+            "ChatGPTによる新規草稿です。人による全文・安全性・日本語表現・権利・独自性・読み上げ確認と承認が必要です。",
+            "音声未生成。再生時間は未測定です。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "rabbit",
+        "setting": "雨の日の屋根のある花屋",
+        "event": "用事の途中で荷物と段取りが重なる",
+        "choice": "荷物を預けて一つの鉢の手入れを手伝う",
+        "outcome": "すべてを急がず短い交流を持てる",
+        "welcome": "来てくれてありがとう。うさぎがそっと語る今日は、雨の途中で荷物を置いた、あなたのお話です。",
+        "closing": "聴いてくれてありがとう。荷物を置いた短い時間にも、あなたが誰かと分け合えた、やさしい出来事がありました。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "stressed_rabbit_004",
+      "revision": 3,
+      "display_order": 3,
+      "emotion": {
+        "label": "ストレス",
+        "key": "stressed"
+      },
+      "pet": {
+        "label": "うさぎ",
+        "key": "rabbit"
+      },
+      "language": "ja-JP",
+      "title": "小さな音楽会の一つの音",
+      "story_text": "うさぎのラジオです。今夜は、たくさんの音の中から、あなたの一つを見つけるお話を届けます。\n\n庭の音楽会を準備するあなたは、椅子を並べながら楽譜も確かめていました。あちらでは鈴が鳴り、こちらでは誰かが呼んでいます。何度も返事をするうちに、自分が持ってきた小さな木琴を、どこへ置いたのか分からなくなりました。\n\n木の陰でようやく箱を見つけ、ふたを開けます。細いばちが一本、楽譜の下に隠れていました。あなたは音を出そうとしましたが、まだ椅子の数が気になります。立ち上がりかけたとき、準備に来た人が隣へ座りました。\n\n「何かできますか」と聞かれて、あなたは初めて、残っていることを言葉にします。椅子と、案内板と、自分の練習。その人は椅子を引き受け、別の人が案内板を運びました。あなたの手元には、小さな木琴だけが残りました。\n\nばちを軽く落とすと、丸い音が一つ響きます。速く並べようとせず、その音が消えるところまで聞いてみました。次の音は、少し低くします。二つの間に空いた時間が、庭の風の通り道のように感じられました。\n\n演奏の仲間が集まると、あなたは短い二つの音を聞かせます。皆の楽器が、その間へ少しずつ入ってきました。自分が全部の音を埋めなくても、曲はつながります。あなたは木琴を持つ膝の位置を変え、もう一度同じ二音を鳴らしました。\n\n夕方、客席から小さな拍手が起こります。並んだ椅子も、入口の案内板も、誰かの手でそこにありました。あなたは楽器の箱を閉じる前に、ばちを二本そろえます。忙しかった庭には、自分だけでなく皆の作った音が残っていました。\n\n最後まで聴いてくれてありがとう。あなたの一つの音と、誰かの一つの仕事が、今日の音楽会を作ったお話でした。",
+      "content_sha256": "a48f170b83c30f42b4c2ad0304cf1deddb19b946d7c7e6a5810925e22f7e9fc5",
+      "character_count": 710,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "chatgpt",
+        "provider": "OpenAI ChatGPT",
+        "model_id": "GPT-6",
+        "prompt_version": "yorisoi-story-v4-guided-original",
+        "generated_at": "2026-11-14T09:29:02.634773Z",
+        "generation_attempts": 1,
+        "length_target_met": true,
+        "length_retry_error": null,
+        "warnings": [
+          "ChatGPTによる新規草稿です。人による全文・安全性・日本語表現・権利・独自性・読み上げ確認と承認が必要です。",
+          "音声未生成。再生時間は未測定です。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "stressed_rabbit_004",
+        "source_revision": 3,
+        "source_content_sha256": "a48f170b83c30f42b4c2ad0304cf1deddb19b946d7c7e6a5810925e22f7e9fc5",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "stressed_rabbit_004",
+        "source_revision": 2,
+        "source_content_sha256": "f142bec0fd6a474f69ccaae7d43f1ba0b6c526ea9b571d897a964d2039b1f0a0",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "chatgpt",
+          "provider": "OpenAI ChatGPT",
+          "model_id": "GPT-6",
+          "prompt_version": "yorisoi-story-v4-guided-original",
+          "generated_at": "2026-11-14T09:29:02.634773Z",
+          "generation_attempts": 1,
+          "length_target_met": true,
+          "length_retry_error": null,
+          "warnings": [
+            "ChatGPTによる新規草稿です。人による全文・安全性・日本語表現・権利・独自性・読み上げ確認と承認が必要です。",
+            "音声未生成。再生時間は未測定です。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "rabbit",
+        "setting": "庭の手作り音楽会",
+        "event": "皆の準備を抱えて音が重なる",
+        "choice": "役割を分け自分の一音を選ぶ",
+        "outcome": "全部を担わず仲間と完成できる",
+        "welcome": "うさぎのラジオです。今夜は、たくさんの音の中から、あなたの一つを見つけるお話を届けます。",
+        "closing": "最後まで聴いてくれてありがとう。あなたの一つの音と、誰かの一つの仕事が、今日の音楽会を作ったお話でした。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "other_dolphin_003",
+      "revision": 3,
+      "display_order": 1,
+      "emotion": {
+        "label": "その他",
+        "key": "other"
+      },
+      "pet": {
+        "label": "イルカ",
+        "key": "dolphin"
+      },
+      "language": "ja-JP",
+      "title": "白い羽と名前のない港",
+      "story_text": "イルカのラジオへようこそ。気持ちの名前を、今ここで決めなくてもいい、あなたのお話を始めます。\n\n入り江の観察台で、あなたは水に浮かぶ白い羽を見つけました。鳥の姿はありません。羽は波に持ち上がり、同じところでゆっくり回っています。見ていると胸が少し動きますが、うれしいとも寂しいとも、すぐには言えませんでした。\n\n台のそばには、訪れた人が景色を記す帳面があります。あなたは鉛筆を借り、何か書こうとして止まりました。感想の言葉が浮かばないのです。前のページには短い文章が並んでいますが、一つだけ、丸が三つ描かれたページもありました。\n\nあなたは新しいところへ、細い線を一本引きます。羽の軸のつもりでした。その横に短い線を足すと、本当の羽とは違う、不思議な形になります。あなたは消さずに、波のような曲線を下へ描きました。\n\n顔を上げると、羽は台から少し離れていました。白い部分の端が水に触れ、細く透けています。あなたはさっきより長い曲線をもう一本描きます。今度は見た形を写すというより、動いた時間を紙へ残しているようでした。\n\n通りかかった人が帳面をのぞき、「波ですか」と尋ねます。あなたは「羽を見ていたんです」と答えました。相手は水面を見て、静かにうなずきます。どんな気持ちなのかを説明しなくても、見ていたものは伝わりました。\n\n帰るころ、羽は小さくなり、波の明るさに混ざっていました。あなたは帳面を閉じる前に、自分の線をもう一度見ます。意味を一つに決めていない線は、あの時間のまま、そこにありました。今はそれでよい気がして、鉛筆を戻します。\n\n聴いてくれてありがとう。言葉になる前の景色も、あなたが確かに受け取った、お話の大切な一場面です。",
+      "content_sha256": "7d1bb3178a767c213955c98859a5a2a1495c06f9b4d71e44b45d6f667ad6cddc",
+      "character_count": 705,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "chatgpt",
+        "provider": "OpenAI ChatGPT",
+        "model_id": "GPT-6",
+        "prompt_version": "yorisoi-story-v4-guided-original",
+        "generated_at": "2026-11-14T09:29:02.634773Z",
+        "generation_attempts": 1,
+        "length_target_met": true,
+        "length_retry_error": null,
+        "warnings": [
+          "ChatGPTによる新規草稿です。人による全文・安全性・日本語表現・権利・独自性・読み上げ確認と承認が必要です。",
+          "音声未生成。再生時間は未測定です。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "other_dolphin_003",
+        "source_revision": 3,
+        "source_content_sha256": "7d1bb3178a767c213955c98859a5a2a1495c06f9b4d71e44b45d6f667ad6cddc",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "other_dolphin_003",
+        "source_revision": 2,
+        "source_content_sha256": "167b8d96847ad7c783ed5789ac2f6f1dc6d5fde53919e94ce9f91f3b3116f1fa",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "chatgpt",
+          "provider": "OpenAI ChatGPT",
+          "model_id": "GPT-6",
+          "prompt_version": "yorisoi-story-v4-guided-original",
+          "generated_at": "2026-11-14T09:29:02.634773Z",
+          "generation_attempts": 1,
+          "length_target_met": true,
+          "length_retry_error": null,
+          "warnings": [
+            "ChatGPTによる新規草稿です。人による全文・安全性・日本語表現・権利・独自性・読み上げ確認と承認が必要です。",
+            "音声未生成。再生時間は未測定です。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "dolphin",
+        "setting": "想像の入り江の観察台",
+        "event": "羽の動きに心が動くが感情名がない",
+        "choice": "見つけた形を言葉以外で描く",
+        "outcome": "名前を決めず体験を大切に残す",
+        "welcome": "イルカのラジオへようこそ。気持ちの名前を、今ここで決めなくてもいい、あなたのお話を始めます。",
+        "closing": "聴いてくれてありがとう。言葉になる前の景色も、あなたが確かに受け取った、お話の大切な一場面です。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "other_dolphin_004",
+      "revision": 3,
+      "display_order": 2,
+      "emotion": {
+        "label": "その他",
+        "key": "other"
+      },
+      "pet": {
+        "label": "イルカ",
+        "key": "dolphin"
+      },
+      "language": "ja-JP",
+      "title": "まだ名前のない貝の地図",
+      "story_text": "来てくれてありがとう。イルカが語る今日は、あなたが名前を急がずに作る、小さな地図のお話です。\n\n浜辺の休憩所には、拾ったものを並べる机があります。あなたは白い貝殻を三つ置き、その間へ細い木片を並べました。道のようにも、舟のようにも見えます。眺めていると心が動きますが、どんな気分かは、まだ分かりませんでした。\n\n机の札には、作品の名前を書く場所があります。あなたは鉛筆を持ち、「海の」と書いて止まりました。続ける言葉を決めると、今ある形が別のものになってしまいそうです。いったん鉛筆を置き、右端の貝を少し回しました。\n\n貝の裏は、表よりも薄い桃色でした。その色を見せると、木片で作った道の印象も変わります。あなたは真ん中の貝を動かし、間を少し広げました。何を作っているのかが分からないままでも、次に試したいことは見つかりました。\n\n風で小さな木片が一本ずれると、向こう側に空いた場所ができます。あなたは戻そうとして手を止めました。空いているところは、地図の先が続く場所のようです。そこだけは何も置かず、机の白さを残してみました。\n\n隣で模様を作っていた人が、こちらを見ます。あなたは札を裏返し、「まだ途中です」と伝えました。相手は自分の札も見直し、小さく笑います。完成しているかどうかだけでは分けられない時間が、机の上には並んでいました。\n\n帰る前、係の人に、今日は題を空けておきたいと伝えます。札には日付だけが残りました。あなたは机全体を見渡し、自分が迷って動かした貝の向きを覚えます。明日違う名前が浮かんでも、浮かばなくても、今日の形は一つ作れました。\n\n聴いてくれてありがとう。決めきれないところを残した地図にも、あなたが選んだ道は、ちゃんと描かれています。",
+      "content_sha256": "1fada34a4d88627546634f0ca08a642b54a2e20e2ddd3cf19f55ffc886909ce4",
+      "character_count": 718,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "chatgpt",
+        "provider": "OpenAI ChatGPT",
+        "model_id": "GPT-6",
+        "prompt_version": "yorisoi-story-v4-guided-original",
+        "generated_at": "2026-11-14T09:29:02.634773Z",
+        "generation_attempts": 1,
+        "length_target_met": true,
+        "length_retry_error": null,
+        "warnings": [
+          "ChatGPTによる新規草稿です。人による全文・安全性・日本語表現・権利・独自性・読み上げ確認と承認が必要です。",
+          "音声未生成。再生時間は未測定です。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "other_dolphin_004",
+        "source_revision": 3,
+        "source_content_sha256": "1fada34a4d88627546634f0ca08a642b54a2e20e2ddd3cf19f55ffc886909ce4",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "other_dolphin_004",
+        "source_revision": 2,
+        "source_content_sha256": "3ec7d4b8d7f4f1f90e95eee9411df6ce9d805cc22eaa196db345e71c472db0af",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "chatgpt",
+          "provider": "OpenAI ChatGPT",
+          "model_id": "GPT-6",
+          "prompt_version": "yorisoi-story-v4-guided-original",
+          "generated_at": "2026-11-14T09:29:02.634773Z",
+          "generation_attempts": 1,
+          "length_target_met": true,
+          "length_retry_error": null,
+          "warnings": [
+            "ChatGPTによる新規草稿です。人による全文・安全性・日本語表現・権利・独自性・読み上げ確認と承認が必要です。",
+            "音声未生成。再生時間は未測定です。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "dolphin",
+        "setting": "浜辺の模様づくりの机",
+        "event": "作品に題を付ける欄で迷う",
+        "choice": "題を空白にして変化を残す",
+        "outcome": "決めきれなさを失敗にせず形を保つ",
+        "welcome": "来てくれてありがとう。イルカが語る今日は、あなたが名前を急がずに作る、小さな地図のお話です。",
+        "closing": "聴いてくれてありがとう。決めきれないところを残した地図にも、あなたが選んだ道は、ちゃんと描かれています。"
+      }
+    },
+    {
+      "schema_version": "yorisoi-story-record-v2",
+      "story_id": "other_dolphin_005",
+      "revision": 3,
+      "display_order": 3,
+      "emotion": {
+        "label": "その他",
+        "key": "other"
+      },
+      "pet": {
+        "label": "イルカ",
+        "key": "dolphin"
+      },
+      "language": "ja-JP",
+      "title": "月の橋で選んだ帰り道",
+      "story_text": "イルカのラジオへ、おかえりなさい。今夜は、いくつもの気持ちを連れたあなたが、月の橋を渡るお話です。\n\n運河の祭りが終わり、あなたは小さな橋の入口に立っています。灯りの飾りはまだ水面へ映り、向こうでは片づけの音がしていました。楽しかったはずなのに、帰るのは少し寂しい。疲れてもいるようで、ひとつの言葉にはまとまりませんでした。\n\n橋の上で振り返ると、紙の灯りが一つ消えました。その隣には、まだ明るい灯りがあります。あなたは立ち止まり、両方が映る水を眺めました。消えた場所にも、細い月の光が通っていました。\n\n帰り道は橋の先で二つに分かれます。すぐ家の方へ向かう道と、広場を半周する道です。あなたは少し考え、広場の端までだけ歩くことにしました。夜を終わらせたくない気持ちも、そろそろ休みたい気持ちも、どちらも置いていかない距離でした。\n\n広場の椅子に座ると、祭りでもらった小さな紙がかばんから見えました。あなたはそれを広げ、裏へ今日見た灯りの数を、丸で描きます。途中で数が分からなくなり、最後の一つは大きな丸にしました。思い出せない分も、その中に入れておきます。\n\n遠くの片づけの音が静かになるころ、あなたは紙を畳みました。もっといたかった気持ちは残ります。でも、自分で帰る時間を選ぶと、祭りを途中で取り上げられたようには感じませんでした。椅子のそばに落とし物がないか見て、立ち上がります。\n\n橋を渡ると、月の光が水面で細かく分かれました。楽しいだけでも、寂しいだけでもない夜です。あなたは紙の入ったかばんを持ち直し、いろいろな気持ちのまま、家の方へ歩き出しました。\n\n最後まで聴いてくれてありがとう。一つにまとめなくても、今夜のあなたのお話は、そのまま大切に閉じられます。",
+      "content_sha256": "829c28344fd2cf7037ad5d248daea8c4d7e1a745489ae46fbda3618c0f4bbd4f",
+      "character_count": 721,
+      "target_duration_seconds": {
+        "min": 120,
+        "max": 180
+      },
+      "status": "draft",
+      "human_approved": false,
+      "generation": {
+        "origin": "chatgpt",
+        "provider": "OpenAI ChatGPT",
+        "model_id": "GPT-6",
+        "prompt_version": "yorisoi-story-v4-guided-original",
+        "generated_at": "2026-11-14T09:29:02.634773Z",
+        "generation_attempts": 1,
+        "length_target_met": true,
+        "length_retry_error": null,
+        "warnings": [
+          "ChatGPTによる新規草稿です。人による全文・安全性・日本語表現・権利・独自性・読み上げ確認と承認が必要です。",
+          "音声未生成。再生時間は未測定です。"
+        ]
+      },
+      "review": {
+        "reviewer_id": null,
+        "reviewed_at": null,
+        "mapping_checked": false,
+        "safety_checked": false,
+        "japanese_and_length_checked": false,
+        "privacy_and_rights_checked": false,
+        "read_aloud_checked": false,
+        "provenance_and_hash_checked": false,
+        "rights_basis": null,
+        "revision_notes": [
+          "AI-authored user-centred rewrite; NOT human approved."
+        ],
+        "user_protagonist_checked": false,
+        "narration_structure_checked": false
+      },
+      "approval": {
+        "approver_id": null,
+        "approved_at": null,
+        "approved_content_sha256": null
+      },
+      "audio_handoff": {
+        "status": "not_generated",
+        "source_story_id": "other_dolphin_005",
+        "source_revision": 3,
+        "source_content_sha256": "829c28344fd2cf7037ad5d248daea8c4d7e1a745489ae46fbda3618c0f4bbd4f",
+        "pronunciation_notes": [],
+        "asset_path": null,
+        "actual_duration_seconds": null,
+        "audio_sha256": null
+      },
+      "editorial": {
+        "schema_version": "yorisoi-editorial-revision-v1",
+        "source_story_id": "other_dolphin_005",
+        "source_revision": 2,
+        "source_content_sha256": "67f05aa7813f1b533611ec5c8ca1e30c69f58189f5f881e05c02a9d418866fa7",
+        "source_file_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+        "source_generation": {
+          "origin": "chatgpt",
+          "provider": "OpenAI ChatGPT",
+          "model_id": "GPT-6",
+          "prompt_version": "yorisoi-story-v4-guided-original",
+          "generated_at": "2026-11-14T09:29:02.634773Z",
+          "generation_attempts": 1,
+          "length_target_met": true,
+          "length_retry_error": null,
+          "warnings": [
+            "ChatGPTによる新規草稿です。人による全文・安全性・日本語表現・権利・独自性・読み上げ確認と承認が必要です。",
+            "音声未生成。再生時間は未測定です。"
+          ]
+        },
+        "edited_on": "2026-12-14",
+        "editor": "Codex (AI-authored editorial rewrite)",
+        "method": "ai_assisted_editorial_revision",
+        "change_type": "user_protagonist_complete_narration",
+        "narrative_policy": "yorisoi-user-centered-v1",
+        "human_review_required": true,
+        "notes": [
+          "Original generation provenance is historical; this revision is NOT a new Gemini output.",
+          "Spoken welcome, narrative support and closing are included in story_text and its count/hash."
+        ]
+      },
+      "narrative": {
+        "version": "yorisoi-user-centered-v1",
+        "protagonist": "user",
+        "narrator": "dolphin",
+        "setting": "月明かりの架空の運河",
+        "event": "帰り道に楽しさと名残惜しさが重なる",
+        "choice": "二つの気持ちを残して短い寄り道を選ぶ",
+        "outcome": "一つの感情にまとめず時間を閉じる",
+        "welcome": "イルカのラジオへ、おかえりなさい。今夜は、いくつもの気持ちを連れたあなたが、月の橋を渡るお話です。",
+        "closing": "最後まで聴いてくれてありがとう。一つにまとめなくても、今夜のあなたのお話は、そのまま大切に閉じられます。"
+      }
+    }
+  ],
+  "batch_jobs": [],
+  "content_stage": "revision_3_ai_authored_unapproved",
+  "source_archive_sha256": "6a7c3a5e6321e67adc93cae990943c55655c7c1ef5fc4fc9518295ada88079cd",
+  "editorial_date": "2026-12-14"
+}

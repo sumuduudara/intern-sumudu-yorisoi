@@ -109,7 +109,7 @@ class AudioStoragePlanTests(unittest.TestCase):
         for key,value in [('sizeBytes',0),('sizeBytes',True),('sizeBytes',storage.MAX_BYTES+1),
                           ('durationSeconds',float('nan')),('durationSeconds',True),('durationSeconds',600),
                           ('generation',123),('generation','0'),('generation','1?token=TEST'),
-                          ('sourceRevision',1),('revisionTag','r003'),('audioSha256','bad')]:
+                          ('sourceRevision',1),('revisionTag','r004'),('audioSha256','bad')]:
             bad=copy.deepcopy(row);bad['audioStorage'][key]=value
             with self.assertRaises(ValueError):storage.validate_object(bad)
 
@@ -132,7 +132,7 @@ class AudioStoragePlanTests(unittest.TestCase):
     def test_each_publication_gate_and_source_binding_is_required(self):
         library,story,row=self.ready_fixture()
         for key,value in [('isActive',False),('humanApproved',False),('approvalStatus','draft'),
-                          ('audioStatus','in_review'),('revision',3),('audioSourceRevision',1),
+                          ('audioStatus','in_review'),('revision',4),('audioSourceRevision',1),
                           ('audioSourceRevision',True),('duration',149),
                           ('contentSha256','b'*64),('storyId','sad_cat_002'),('emotion','lonely'),('petType','dog')]:
             bad=copy.deepcopy(story);bad[key]=value
@@ -147,9 +147,9 @@ class AudioStoragePlanTests(unittest.TestCase):
         for field,value in [('generation','1234567890123456790'),('audioSha256','b'*64)]:
             changed=copy.deepcopy(row);changed['audioStorage'][field]=value
             self.assertNotEqual(key,storage.cache_key('test-user-a',changed))
-        changed=copy.deepcopy(row);changed['revision']=3
-        changed['audioStorage'].update(sourceRevision=3,revisionTag='r003',objectPath=storage.object_path(
-            changed['emotion'],changed['petType'],changed['storyId'],3,changed['audioStorage']['configurationSha256']))
+        changed=copy.deepcopy(row);changed['revision']=4
+        changed['audioStorage'].update(sourceRevision=4,revisionTag='r004',objectPath=storage.object_path(
+            changed['emotion'],changed['petType'],changed['storyId'],4,changed['audioStorage']['configurationSha256']))
         self.assertNotEqual(key,storage.cache_key('test-user-a',changed))
 
     def test_cli_real_drafts_is_non_writing_non_network_plan(self):

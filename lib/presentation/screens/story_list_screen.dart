@@ -28,10 +28,12 @@ class StoryListScreen extends StatefulWidget {
     required this.result,
     this.repository,
     this.openStory,
+    this.previewLoader,
   });
   final EmotionAnalysisResult result;
   final StoryRepository? repository;
   final OpenStory? openStory;
+  final Future<List<StoryPreview>> Function(String emotion)? previewLoader;
 
   @override
   State<StoryListScreen> createState() => _StoryListScreenState();
@@ -39,8 +41,10 @@ class StoryListScreen extends StatefulWidget {
 
 class _StoryListScreenState extends State<StoryListScreen> {
   late final StoryListController _controller;
-  static const _voicePreview =
-      kDebugMode && bool.fromEnvironment('YORISOI_VOICE_PREVIEW');
+  bool get _voicePreview =>
+      kDebugMode &&
+      (const bool.fromEnvironment('YORISOI_VOICE_PREVIEW') ||
+          widget.previewLoader != null);
 
   AudioPlayer? _previewPlayer;
   bool _previewBusy = false;
@@ -67,9 +71,19 @@ class _StoryListScreenState extends State<StoryListScreen> {
   bool _previewLoading = true;
   String? _previewError;
 
+  bool _previewRequestActive = false;
   Future<void> _loadPreviews() async {
+    if (_previewRequestActive) return;
+    _previewRequestActive = true;
+    setState(() {
+      _previewLoading = true;
+      _previewError = null;
+      _previews = [];
+    });
     try {
-      final items = await loadPreviewStories(widget.result.main.englishKey);
+      final items = await (widget.previewLoader ?? loadPreviewStories)(
+        widget.result.main.englishKey,
+      );
       if (!mounted) return;
       setState(() {
         _previews = items;
@@ -82,6 +96,8 @@ class _StoryListScreenState extends State<StoryListScreen> {
         _previewLoading = false;
         _previewError = 'テストデータを読み込めませんでした。';
       });
+    } finally {
+      _previewRequestActive = false;
     }
   }
 
@@ -194,10 +210,19 @@ class _StoryListScreenState extends State<StoryListScreen> {
         ? SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: ElevatedButton.icon(
-                onPressed: _previewBusy ? null : _playPreview,
-                icon: const Icon(Icons.play_arrow),
-                label: Text(_previewBusy ? '再生中...' : '音声サンプルを聴く（テスト）'),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'DRAFT・未承認のローカル原稿／音声',
+                    key: Key('local-story-draft-label'),
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: _previewBusy ? null : _playPreview,
+                    icon: const Icon(Icons.play_arrow),
+                    label: Text(_previewBusy ? '再生中...' : '短い声サンプル（物語ではありません）'),
+                  ),
+                ],
               ),
             ),
           )
@@ -210,9 +235,15 @@ class _StoryListScreenState extends State<StoryListScreen> {
             ? [for (final item in _previews) item.toPreviewCard()]
             : _controller.stories,
         loading: _voicePreview ? _previewLoading : _controller.loading,
-        error: _voicePreview ? null : _controller.error,
+        error: _voicePreview
+            ? (_previewError != null && _previews.isEmpty
+                  ? StoryDataError.readFailed
+                  : null)
+            : _controller.error,
         opening: _opening,
-        selectionError: _voicePreview ? _previewError : _selectionError,
+        selectionError: _voicePreview
+            ? (_previews.isEmpty ? null : _previewError)
+            : _selectionError,
         onRetry: _voicePreview ? _loadPreviews : _controller.load,
         onSelect: _select,
         onBack: () => Navigator.of(context).pop(),
