@@ -79,14 +79,16 @@ class FirebaseAuthService {
     try {
       await user.reload();
       final refreshedUser = _auth.currentUser;
-      if (refreshedUser == null) return false;
+      if (refreshedUser == null || refreshedUser.uid != user.uid) return false;
       final token = await refreshedUser.getIdToken(true);
+      if (currentUserId != user.uid) return false;
       if (token == null || token.isEmpty) {
         await _auth.signOut();
         return false;
       }
       return true;
     } on FirebaseAuthException catch (error) {
+      if (currentUserId != user.uid) return false;
       const invalidSessionCodes = {
         'user-disabled',
         'user-not-found',

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yorisoi/presentation/screens/home_screen.dart';
 import 'package:yorisoi/presentation/widgets/home/analysis_loading_view.dart';
 
+import 'support/processing_notice.dart';
 import 'support/fake_voice_recognition.dart';
 
 const input = Key('feeling-input');
@@ -227,6 +228,7 @@ void main() {
         ),
       );
       await tester.tap(find.byKey(const Key('home-microphone')));
+      await acceptProcessing(tester);
       await tester.pumpAndSettle();
       expect(find.text('音声入力を利用できません。文字で入力してください。'), findsOneWidget);
       await tester.tap(find.byKey(const Key('home-settings')));

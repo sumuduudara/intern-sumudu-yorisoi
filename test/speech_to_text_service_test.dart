@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:yorisoi/presentation/controllers/voice_input_controller.dart';
 import 'package:yorisoi/services/voice/speech_to_text_service.dart';
@@ -37,6 +39,105 @@ void main() {
     });
   });
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+  testWidgets(
+    'callbacks from a failed permission request cannot reach the next account',
+    (tester) async {
+      final plugin = stt.SpeechToText.withMethodChannel();
+      final shared = SpeechToTextService(speech: plugin);
+      final permission = Completer<bool>();
+      var attempts = 0;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'initialize' && ++attempts == 1) {
+          return permission.future;
+        }
+        if (call.method == 'cancel') return null;
+        return true;
+      });
+      VoiceInputController home() {
+        final text = TextEditingController();
+        final controller = VoiceInputController(
+          textController: text,
+          recognition: shared,
+          isWeb: true,
+        );
+        addTearDown(text.dispose);
+        addTearDown(controller.dispose);
+        return controller;
+      }
+
+      final first = home();
+      final second = home();
+      final opening = first.toggle();
+      await tester.pump();
+      final staleStatus = plugin.statusListener!;
+      final staleError = plugin.errorListener!;
+      final closing = first.cancel();
+      final replacement = second.toggle();
+      await tester.pump();
+      expect(attempts, 1);
+      permission.complete(false);
+      await tester.pump();
+      await Future.wait([opening, closing, replacement]);
+      expect(attempts, 2);
+      staleStatus('listening');
+      expect(second.phase, VoiceInputPhase.preparing);
+      plugin.statusListener!('listening');
+      staleError(SpeechRecognitionError('network', false));
+      staleStatus('done');
+      await tester.pump();
+      expect(second.phase, VoiceInputPhase.listening);
+      expect(second.error, isNull);
+      await second.cancel();
+    },
+  );
+
+  testWidgets(
+    'shared plugin registers the next Home only after pending initialization and cancel',
+    (tester) async {
+      final permission = Completer<bool>();
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        if (call.method == 'initialize') return permission.future;
+        if (call.method == 'listen') return true;
+        return null;
+      });
+      VoiceInputController home() {
+        final text = TextEditingController();
+        final controller = VoiceInputController(
+          textController: text,
+          recognition: service,
+          isWeb: true,
+        );
+        addTearDown(text.dispose);
+        addTearDown(controller.dispose);
+        return controller;
+      }
+
+      final first = home();
+      final second = home();
+      final opening = first.toggle();
+      await tester.pump();
+      final closing = first.cancel();
+      final replacement = second.toggle();
+      await tester.pump();
+      expect(calls.map((c) => c.method), ['initialize']);
+      permission.complete(true);
+      await tester.pump();
+      await Future.wait([opening, closing, replacement]);
+      expect(calls.map((c) => c.method), ['initialize', 'cancel', 'listen']);
+      await event('notifyStatus', 'listening');
+      expect(second.phase, VoiceInputPhase.listening);
+      await event(
+        'notifyError',
+        jsonEncode({'errorMsg': 'network', 'permanent': false}),
+      );
+      await tester.pump();
+      expect(second.error, contains('接続'));
+      expect(first.error, isNull);
+      expect(second.busy, isFalse);
+    },
+  );
 
   testWidgets(
     'Android does not stop after 3 seconds without a partial result',

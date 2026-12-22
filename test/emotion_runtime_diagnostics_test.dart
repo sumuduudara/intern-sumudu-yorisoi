@@ -6,6 +6,29 @@ import 'package:yorisoi/services/emotion/emotion_runtime_diagnostics.dart';
 
 void main() {
   test(
+    'untrusted plugin, code and transcript never enter diagnostic fields',
+    () {
+      expect(
+        emotionFailureDiagnostic(
+          FirebaseException(
+            plugin: 'SYNTHETIC_NAME',
+            code: 'synthetic@example.invalid',
+            message: '仮の音声入力',
+          ),
+        ),
+        {
+          'exception': 'FirebaseException',
+          'plugin': 'unlisted',
+          'code': 'unlisted',
+        },
+      );
+      expect(emotionFailureDiagnostic(const FormatException('仮の応答', '仮の入力')), {
+        'exception': 'FormatException',
+      });
+    },
+  );
+
+  test(
     'logging requires explicit diagnostics flag and emits only safe fields',
     () {
       final lines = <String>[];

@@ -77,7 +77,7 @@ void main() {
     },
   );
   testWidgets(
-    'Japanese controls save and restore; documents honestly unavailable',
+    'Japanese controls save and restore; documents explicitly pending approval',
     (tester) async {
       final store = MemoryAudioStore();
       final prefs = AudioPreferences(store: store);
