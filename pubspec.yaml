@@ -33,6 +33,19 @@ flutter:
     - assets/images/auth/
     - assets/images/pets/
     - assets/images/story_list/
+    - assets/images/story_list/cat_room_final/
+    - assets/images/story_list/rabbit_animation/
+    - assets/images/story_list/dolphin_animation/
+    - assets/images/story_list/cat_animation/walking/
+    - assets/images/story_list/cat_animation/complete/
+    - assets/images/story_list/cat_animation/extra/yarn/cat_visible_01.png
+    - assets/images/story_list/cat_animation/extra/yarn/cat_visible_02.png
+    - assets/images/story_list/cat_animation/extra/yarn/cat_visible_03.png
+    - assets/images/story_list/cat_animation/extra/yarn/cat_visible_04.png
+    - assets/images/story_list/cat_animation/extra/yarn/cat_visible_05.png
+    - assets/images/story_list/cat_animation/extra/yarn/cat_visible_06.png
+    - assets/images/story_list/cat_animation/extra/looking_around/look_01.png
+    - assets/images/story_list/cat_animation/extra/looking_around/look_03.png
     - assets/audio/test/cat_test.wav
     - assets/audio/test/dog_test.wav
     - assets/audio/test/rabbit_test.wav

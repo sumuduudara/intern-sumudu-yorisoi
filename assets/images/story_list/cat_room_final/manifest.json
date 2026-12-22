@@ -1,0 +1,64 @@
+{
+  "background": {
+    "file": "background.png",
+    "generatedSource": "exec-5b85eb82-4801-432b-99bb-fe7208bed4d4.png",
+    "sourceSize": [
+      1216,
+      1293
+    ],
+    "size": [
+      941,
+      1000
+    ],
+    "sha256": "2f26ccf714f27db5cbb9d4e1a393cc8495a3bc59f46f00051bb6ab6457d3e5cc"
+  },
+  "bed": {
+    "file": "bed.png",
+    "generatedSource": "exec-43fdc946-107d-40da-8ace-1fa5bfe2b1e9.png",
+    "sourceSize": [
+      1393,
+      1129
+    ],
+    "size": [
+      512,
+      456
+    ],
+    "sha256": "b1f31aa7b3a815136a61ca8c4a5576d293cdab9e1c6e49545e61364a81984843"
+  },
+  "seat": {
+    "file": "seat.png",
+    "generatedSource": "exec-55ae2e5c-997c-4c5f-b333-1ce6fb25ce31.png",
+    "sourceSize": [
+      1526,
+      1031
+    ],
+    "size": [
+      512,
+      374
+    ],
+    "sha256": "c2dc71c1f34812a2a68537902f6d9f894985ad5c43115584ee3f4c133545504f"
+  },
+  "ball": {
+    "file": "ball.png",
+    "generatedSource": "exec-69246217-743d-4f47-b053-63df94800292.png",
+    "sourceSize": [
+      1536,
+      1024
+    ],
+    "size": [
+      512,
+      506
+    ],
+    "sha256": "77443f5cf74a2a05237c679b39d4961934a7363324115017bbb38043d1cf0b3e"
+  },
+  "referenceSha256": "5cbae17bf6e1fa9742cc6c5d23c51dd92e74feb5e2d302f36c23155ac57d43cf",
+  "foreground": {
+    "file": "foreground.png",
+    "size": [
+      941,
+      1000
+    ],
+    "sha256": "fc43532d499b8de35277b57283eeae4f9755866798379fa8129de9f3ac9401e4",
+    "method": "Deterministic visible-pixel masking from generated clean plate; same scene coordinates, fixed plants/lantern/table foreground only."
+  }
+}

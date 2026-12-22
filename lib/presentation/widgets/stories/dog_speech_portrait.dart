@@ -9,6 +9,7 @@ import 'package:just_audio/just_audio.dart';
 import '../../../development/speech_envelope.dart';
 import '../../../domain/stories/story_draft.dart';
 import 'pet_speech_portrait.dart';
+import 'dog_seated_motion.dart';
 
 enum DogFace { closed, halfOpen, open, blink }
 
@@ -89,15 +90,19 @@ class _DogSpeechPortraitState extends State<DogSpeechPortrait> {
     envelope: widget.envelope,
     positions: widget.positions,
     states: widget.states,
-    facePainter: (mouth, blink) => DogFacePainter(_images, mouth, blink),
+    bodyPainter: (image, time) => DogSeatedPainter(image, time),
+    portraitClip: Clip.none,
+    animatedFacePainter: (mouth, blink, time) =>
+        DogFacePainter(_images, mouth, blink, time: time),
   );
 }
 
 class DogFacePainter extends CustomPainter {
-  const DogFacePainter(this.images, this.mouth, this.blink);
+  const DogFacePainter(this.images, this.mouth, this.blink, {this.time = 0});
   final Map<DogFace, ui.Image> images;
   final MouthState mouth;
   final double blink;
+  final double time;
 
   // Fixed masks in the original 130 x 150 PNG's coordinates. Mouth/eyes are
   // independent, so blinking never swaps the mouth or moves the body.
@@ -112,6 +117,7 @@ class DogFacePainter extends CustomPainter {
     if (images.length != DogFace.values.length) return;
     canvas.save();
     canvas.scale(size.width / 130, size.height / 150);
+    DogSeatedMotion.transformHead(canvas, time);
     final face = switch (mouth) {
       MouthState.closed => DogFace.closed,
       MouthState.halfOpen => DogFace.halfOpen,
@@ -163,5 +169,8 @@ class DogFacePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(DogFacePainter old) =>
-      images != old.images || mouth != old.mouth || blink != old.blink;
+      images != old.images ||
+      mouth != old.mouth ||
+      blink != old.blink ||
+      time != old.time;
 }
