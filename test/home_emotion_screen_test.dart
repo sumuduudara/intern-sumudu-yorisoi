@@ -231,9 +231,21 @@ void main() {
       expect(find.text('音声入力を利用できません。文字で入力してください。'), findsOneWidget);
       await tester.tap(find.byKey(const Key('home-settings')));
       await tester.pumpAndSettle();
-      expect(find.text('設定プレビュー'), findsOneWidget);
+      expect(find.text('設定'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('UIプレビューのためログアウトは利用できません。'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text('UIプレビューのためログアウトは利用できません。'), findsOneWidget);
-      expect(find.text('ログアウト'), findsNothing);
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find.widgetWithText(OutlinedButton, 'ログアウト'),
+            )
+            .onPressed,
+        isNull,
+      );
     },
   );
 

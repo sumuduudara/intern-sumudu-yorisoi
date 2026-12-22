@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import '../../services/auth/firebase_auth_service.dart';
@@ -11,6 +10,7 @@ import '../../services/voice/speech_to_text_service.dart';
 import '../../repositories/story_repository.dart';
 import '../controllers/voice_input_controller.dart';
 import 'welcome_screen.dart';
+import 'settings_screen.dart';
 import 'story_list_screen.dart';
 import '../widgets/home/analysis_loading_view.dart';
 import '../widgets/home/feeling_input_view.dart';
@@ -19,6 +19,7 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     this.logoutAction,
+    this.authService,
     this.displayName,
     this.previewOnly = false,
     this.analysisPreviewAction,
@@ -28,6 +29,7 @@ class HomeScreen extends StatefulWidget {
   }) : assert(analysisPreviewAction == null || previewOnly);
 
   final Future<void> Function()? logoutAction;
+  final FirebaseAuthService? authService;
   final String? displayName;
   final bool previewOnly;
   final VoiceRecognition? voiceRecognition;
@@ -79,10 +81,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
+  FirebaseAuthService? get _profile {
+    if (widget.previewOnly) return null;
+    return widget.authService ??
+        (Firebase.apps.isEmpty ? null : FirebaseAuthService());
+  }
+
   String? get _displayName {
-    if (widget.displayName != null) return widget.displayName;
-    if (widget.previewOnly || Firebase.apps.isEmpty) return null;
-    return FirebaseAuth.instance.currentUser?.displayName;
+    final profile = _profile;
+    return profile == null ? widget.displayName : profile.displayName;
   }
 
   @override
@@ -187,37 +194,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _showSettings() async {
     await _voice.cancel();
     if (!mounted) return;
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('設定プレビュー'),
-              const SizedBox(height: 12),
-              const Text('設定画面全体は準備中です。'),
-              if (widget.previewOnly)
-                const Text('UIプレビューのためログアウトは利用できません。')
-              else
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(sheetContext).pop();
-                    _logout();
-                  },
-                  child: const Text('ログアウト'),
-                ),
-            ],
-          ),
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => SettingsScreen(
+          authService: _profile,
+          displayName: widget.displayName,
+          onLogout: widget.previewOnly ? null : _logout,
         ),
       ),
     );
+    // Firebase's updated displayName is read again when returning from Settings.
+    if (mounted) setState(() {});
   }
 
-  Future<void> _logout() async {
-    if (_isSigningOut) return;
+  Future<bool> _logout() async {
+    if (_isSigningOut) return false;
     setState(() => _isSigningOut = true);
     var openedWelcome = false;
     try {
@@ -227,20 +218,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       } else {
         await FirebaseAuthService().signOut();
       }
-      if (!mounted) return;
+      if (!mounted) return false;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const WelcomeScreen()),
         (route) => false,
       );
       openedWelcome = true;
     } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ログアウトできませんでした。もう一度お試しください。')),
-      );
+      if (!mounted) return false;
+      // The Settings screen presents the retryable error.
     } finally {
       if (mounted && !openedWelcome) setState(() => _isSigningOut = false);
     }
+    return openedWelcome;
   }
 
   @override

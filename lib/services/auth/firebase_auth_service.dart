@@ -16,6 +16,35 @@ class FirebaseAuthService {
 
   final FirebaseAuth _auth;
 
+  Stream<String?> get accountChanges =>
+      _auth.authStateChanges().map((user) => user?.uid).distinct();
+
+  String? get currentUserId => _auth.currentUser?.uid;
+  String? get displayName => _auth.currentUser?.displayName;
+
+  /// Write only to the account that opened Settings, never a replacement session.
+  Future<void> updateNickname({
+    required String expectedUserId,
+    required String nickname,
+  }) async {
+    final name = nickname.trim();
+    if (name.isEmpty ||
+        name.runes.length > 30 ||
+        RegExp(r'[\x00-\x1F\x7F]').hasMatch(name)) {
+      throw const FormatException('Invalid nickname');
+    }
+    final user = _auth.currentUser;
+    if (user == null || user.uid != expectedUserId) {
+      throw StateError('Account changed');
+    }
+    await user.updateDisplayName(name);
+    if (_auth.currentUser?.uid != expectedUserId) {
+      throw StateError('Account changed');
+    }
+    // updateDisplayName updates the Firebase SDK's persisted user profile.
+    // A failure propagates; no local nickname is written as a false success.
+  }
+
   /// Firebase clears the persisted session as well as the current user.
   Future<void> signOut() => _auth.signOut();
 

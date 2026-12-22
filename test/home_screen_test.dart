@@ -3,12 +3,22 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yorisoi/presentation/screens/home_screen.dart';
+import 'package:yorisoi/presentation/screens/settings_screen.dart';
 import 'package:yorisoi/presentation/screens/welcome_screen.dart';
 
 Future<void> tapLogout(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('home-settings')));
+  if (find.byType(SettingsScreen).evaluate().isEmpty) {
+    await tester.tap(find.byKey(const Key('home-settings')));
+  }
   await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(
+    find.text('ログアウト'),
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
   await tester.tap(find.text('ログアウト'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('ログアウトする'));
 }
 
 void main() {
@@ -34,11 +44,13 @@ void main() {
     expect(find.text('ログアウト中...'), findsOneWidget);
     expect(
       tester
-          .widget<TextButton>(find.byKey(const Key('share-feeling')))
+          .widget<TextButton>(
+            find.byKey(const Key('share-feeling'), skipOffstage: false),
+          )
           .onPressed,
       isNull,
     );
-    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(HomeScreen, skipOffstage: false), findsOneWidget);
     await tester.tap(find.text('ログアウト中...'));
     expect(calls, 1);
     pending.complete();
@@ -68,7 +80,7 @@ void main() {
       await tapLogout(tester);
       await tester.pumpAndSettle();
       expect(find.text('ログアウトできませんでした。もう一度お試しください。'), findsOneWidget);
-      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(HomeScreen, skipOffstage: false), findsOneWidget);
       await tapLogout(tester);
       await tester.pumpAndSettle();
       expect(find.byType(WelcomeScreen), findsOneWidget);
