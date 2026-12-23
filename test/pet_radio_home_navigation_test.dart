@@ -224,6 +224,13 @@ void main() {
       (tester) async {
         final audio = _Audio();
         final navigator = await _openRadio(tester, audio, emotion: emotion);
+        final home = find.byKey(const Key('pet-radio-home'));
+        expect(home.hitTestable(), findsOneWidget);
+        expect(tester.widget<IconButton>(home).tooltip, 'ホーム');
+        expect(
+          find.descendant(of: home, matching: find.byIcon(Icons.home_outlined)),
+          findsOneWidget,
+        );
         final original = tester.state(
           find.byType(HomeScreen, skipOffstage: false),
         );
