@@ -1,0 +1,33 @@
+{
+  "engineVersion": "0.26.2",
+  "profileVersion": "yorisoi-issue44-dog-sample-c-v1",
+  "voice": {
+    "style_id": 52,
+    "speaker_uuid": "0acebdee-a4a5-4e12-a695-e19609728e30",
+    "credit": "VOICEVOX:雀松朱司",
+    "speedScale": 0.9521,
+    "local_generation_permitted": true
+  },
+  "settings": {
+    "speedScale": 0.9521,
+    "pitchScale": 0.0,
+    "intonationScale": 1.05,
+    "volumeScale": 0.78,
+    "pauseLengthScale": 1.0,
+    "prePhonemeLength": 0.06,
+    "postPhonemeLength": 0.09,
+    "outputSamplingRate": 24000,
+    "outputStereo": false
+  },
+  "auditionWavSha256": "e7447b33aabe93a380b374d9d438bae0dcac0084e568d8a9b207db3189a8cb30",
+  "auditionSentenceSpeeds": [
+    0.9331,
+    0.9807,
+    0.9712,
+    0.9426,
+    0.9902,
+    0.9521,
+    0.914
+  ],
+  "adaptation": "Use verified central audition speed for full stories, with original corrected text, stock VOICEVOX mora timing, and standard sentence chunks. Audition-only 30-second padding and final RMS gain are omitted."
+}

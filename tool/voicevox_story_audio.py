@@ -133,7 +133,7 @@ def load_inputs():
     return archive, profiles
 
 
-def generate(output, engine, archive, profiles, limit=None):
+def generate(output, engine, archive, profiles, limit=None, *, archive_path=DEFAULT_ARCHIVE, readings=None):
     output = output.resolve()
     require(ROOT != output and ROOT not in output.parents, 'output_must_be_outside_repository')
     output.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -143,7 +143,7 @@ def generate(output, engine, archive, profiles, limit=None):
         available = {(sp['speaker_uuid'], st['id']) for sp in speakers for st in sp['styles']}
         manifest = {'schemaVersion': 'yorisoi-local-story-audio-v1', 'status': 'draft',
                     'humanApproved': False, 'audioApproved': False,
-                    'sourceArchiveSha256': sha(DEFAULT_ARCHIVE.read_bytes()), 'stories': [], 'blocked': []}
+                    'sourceArchiveSha256': sha(archive_path.read_bytes()), 'stories': [], 'blocked': []}
         dispatched = 0
         for record in archive['drafts']:
             profile = profiles['pets'][record['pet']['key']]
@@ -155,6 +155,9 @@ def generate(output, engine, archive, profiles, limit=None):
             identity = dict(storyId=story_id, revision=revision, contentSha256=record['content_sha256'],
                             engineVersion=version, profileVersion=profiles['profile_version'],
                             voice=profile, settings=profiles['settings'], chunkingVersion='sentences-80-v1')
+            spoken = (readings or {}).get(story_id, record['story_text'])
+            if spoken != record['story_text']:
+                identity['spokenTextSha256'] = sha(spoken.encode())
             fingerprint = sha(canonical(identity))
             folder = output / story_id / f'r{revision:03d}' / fingerprint
             folder.mkdir(parents=True, exist_ok=True)
@@ -175,7 +178,7 @@ def generate(output, engine, archive, profiles, limit=None):
                     write_json(journal, {'state': 'dispatching', **identity, 'configurationSha256': fingerprint})
                     dispatched += 1
                     print('Generating ' + story_id, flush=True)
-                    data, query = engine.synthesize(record['story_text'], profile, profiles['settings'])
+                    data, query = engine.synthesize(spoken, profile, profiles['settings'])
                     info = wav_info(data)
                     with open(audio_path, 'xb') as out:
                         os.chmod(audio_path, 0o600)
