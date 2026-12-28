@@ -39,7 +39,8 @@ def validate_envelope(envelope, info):
                 for v in levels), 'envelope_mismatch')
 
 
-def verify(root, archive, manifest):
+def verify(root, archive, manifest, *, archive_path=DEFAULT_ARCHIVE, readings=None,
+           profile_overrides=None):
     validate_archive(archive, json.loads(DEFAULT_CONFIG.read_text()))
     require(manifest.get('status') == 'draft' and manifest.get('humanApproved') is False and
             manifest.get('audioApproved') is False, 'not_debug_draft')
@@ -48,7 +49,7 @@ def verify(root, archive, manifest):
             len({e['storyId'] for e in entries}) == 24, 'incomplete_audio')
     records = {r['story_id']: r for r in archive['drafts']}
     profiles = json.loads(PROFILES.read_text())
-    require(manifest['sourceArchiveSha256'] == sha(DEFAULT_ARCHIVE.read_bytes()), 'source_archive_mismatch')
+    require(manifest['sourceArchiveSha256'] == sha(archive_path.read_bytes()), 'source_archive_mismatch')
     report = []
     for item in entries:
         record = records.get(item['storyId'])
@@ -58,11 +59,19 @@ def verify(root, archive, manifest):
                 item['petType'] == record['pet']['key'] and item['status'] == 'draft' and
                 item['humanApproved'] is False and item['audioApproved'] is False, 'audio_text_mismatch')
         tag = f"r{record['revision']:03d}"
-        profile = profiles['pets'][record['pet']['key']]
-        require(item['voice'] == profile and item['settings'] == profiles['settings'] and
-                item['profileVersion'] == profiles['profile_version'], 'voice_settings_mismatch')
+        pet = record['pet']['key']
+        selected = (profile_overrides or {}).get(pet, profiles)
+        profile = selected['pets'][pet]
+        require(item['voice'] == profile and item['settings'] == selected['settings'] and
+                item['profileVersion'] == selected['profile_version'], 'voice_settings_mismatch')
+        require('engine_version' not in selected or
+                item['engineVersion'] == selected['engine_version'], 'engine_changed')
         identity = {k:item[k] for k in ['storyId','revision','contentSha256','engineVersion',
                     'profileVersion','voice','settings','chunkingVersion']}
+        spoken = (readings or {}).get(item['storyId'], record['story_text'])
+        if spoken != record['story_text']:
+            identity['spokenTextSha256'] = sha(spoken.encode())
+        require(item.get('spokenTextSha256') == identity.get('spokenTextSha256'), 'reading_mismatch')
         require(sha(canonical(identity)) == item['configurationSha256'], 'configuration_hash_mismatch')
         expected = f"{record['story_id']}/{tag}/{item['configurationSha256']}/{record['story_id']}_{tag}.wav"
         require(item['audioFile'] == expected, 'audio_path_mismatch')
@@ -70,8 +79,8 @@ def verify(root, archive, manifest):
         require(root.resolve() in wav.parents, 'audio_path_escape')
         queries = json.loads((wav.parent/'query.json').read_text())
         require(sha(canonical(queries)) == item['querySha256'] and
-                len(queries) == len(split_text(record['story_text'])), 'query_hash_mismatch')
-        expected_settings = dict(profiles['settings'], speedScale=profile['speedScale'])
+                len(queries) == len(split_text(spoken)), 'query_hash_mismatch')
+        expected_settings = dict(selected['settings'], speedScale=profile['speedScale'])
         require(all(all(query.get(k) == v for k,v in expected_settings.items()) for query in queries),
                 'synthesis_settings_mismatch')
         info = wav_info(wav.read_bytes())

@@ -19,6 +19,48 @@ class UserCenteredStoriesTests(unittest.TestCase):
         cls.config = json.loads(tts.DEFAULT_CONFIG.read_text())
         cls.old = json.loads((tts.ROOT/'content/story_draft_candidates/yorisoi_24_story_draft_candidates_corrected_2026-11-14.json').read_text())
 
+    def test_review_revises_only_edited_manuscripts_and_keeps_readings_separate(self):
+        from prepare_story_review import ARCHIVE, READINGS, reading
+        review = json.loads(ARCHIVE.read_text())
+        self.assertEqual(len(tts.validate_archive(review, self.config)), 24)
+        edits, regenerated = set(), set()
+        for original, row in zip(self.archive['drafts'], review['drafts']):
+            sid = row['story_id']
+            for field in ('story_id', 'title', 'emotion', 'pet', 'generation'):
+                self.assertEqual(row[field], original[field])
+            if row['story_text'] != original['story_text']:
+                edits.add(sid)
+                self.assertEqual(row['revision'], 4)
+                self.assertEqual(row['editorial']['source_content_sha256'], original['content_sha256'])
+            else:
+                self.assertEqual(row, original)
+            spoken = reading(row)
+            self.assertEqual(spoken != row['story_text'], sid in READINGS)
+            for source, replacement in READINGS.get(sid, {}).items():
+                self.assertNotIn(source, spoken)
+                self.assertIn(replacement, spoken)
+            if spoken != original['story_text']:
+                regenerated.add(sid)
+        self.assertEqual(len(edits), 5)
+        self.assertEqual(len(regenerated), 14)
+
+    def test_final_dog_profile_reproduces_only_dog_settings(self):
+        from prepare_story_review import final_dog_profiles
+        from voicevox_story_audio import load_inputs
+        _, original = load_inputs()
+        dog = final_dog_profiles()
+        self.assertEqual(set(dog['pets']), {'dog'})
+        self.assertEqual(dog['engine_version'], '0.26.2')
+        voice = dog['pets']['dog']
+        self.assertEqual((voice['style_id'], voice['credit'], voice['speedScale']),
+                         (52, 'VOICEVOX:雀松朱司', .9521))
+        self.assertEqual(dog['settings'], {
+            'speedScale': .9521, 'pitchScale': 0.0, 'intonationScale': 1.05,
+            'volumeScale': .78, 'pauseLengthScale': 1.0, 'prePhonemeLength': .06,
+            'postPhonemeLength': .09, 'outputSamplingRate': 24000, 'outputStereo': False,
+        })
+        self.assertEqual(original['pets']['dog']['style_id'], 51)
+
     def test_exact_24_ids_mapping_and_revision_history(self):
         self.assertEqual(len(tts.validate_archive(self.archive, self.config)), 24)
         previous = {r['story_id']: r for r in self.old['drafts']}
@@ -114,9 +156,37 @@ class UserCenteredStoriesTests(unittest.TestCase):
                 manifest=vox.generate(root,ConfiguredFake(),self.archive,profiles)
             build(root,('cat','rabbit','dog','dolphin'))
             self.assertEqual(len(verify(root,self.archive,manifest)),24)
+            from prepare_story_review import final_dog_profiles
+            dogs = {**self.archive,
+                    'drafts': [r for r in self.archive['drafts'] if r['pet']['key'] == 'dog']}
+            final_dog = final_dog_profiles()
+
+            class FinalDogFake(ConfiguredFake):
+                def metadata(self):
+                    voice = final_dog['pets']['dog']
+                    return '0.26.2', [{'speaker_uuid': voice['speaker_uuid'],
+                                       'styles': [{'id': voice['style_id']}]}]
+
+            with patch.object(vox.time, 'sleep', lambda _: None):
+                dog_manifest = vox.generate(root, FinalDogFake(), dogs, final_dog)
+            mixed = {**manifest, 'stories': [
+                *[r for r in manifest['stories'] if r['petType'] != 'dog'],
+                *dog_manifest['stories'],
+            ]}
+            vox.write_json(root/'manifest.json', mixed)
+            build(root, ('dog',))
+            overrides = {'dog': final_dog}
+            self.assertEqual(len(verify(root, self.archive, mixed, profile_overrides=overrides)), 24)
+            with self.assertRaisesRegex(ValueError, 'voice_settings_mismatch'):
+                verify(root, self.archive, mixed)
+            dog_manifest['stories'][0]['engineVersion'] = '0.0.0'
+            with self.assertRaisesRegex(ValueError, 'engine_changed'):
+                verify(root, self.archive, mixed, profile_overrides=overrides)
             for key in ['configurationSha256','audioSha256','querySha256']:
                 bad=copy.deepcopy(manifest);bad['stories'][0][key]='f'*64
                 with self.assertRaises(ValueError):verify(root,self.archive,bad)
+            with self.assertRaisesRegex(ValueError, 'reading_mismatch'):
+                verify(root, self.archive, manifest, readings={'sad_cat_001': '別の読み'})
             envelope=(root/manifest['stories'][0]['audioFile']).with_suffix('.envelope.json')
             value=json.loads(envelope.read_text());value['audioSha256']='f'*64
             envelope.write_text(json.dumps(value))
