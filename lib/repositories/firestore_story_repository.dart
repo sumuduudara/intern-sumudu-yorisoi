@@ -186,12 +186,11 @@ class FirestoreStoryRepository extends StoryRepository {
         record.data,
         decodeTimestamp: (value) => (value as Timestamp).toDate(),
       );
-      // MVP is bundled MP3 only. Legacy URL stories remain usable in JSON,
-      // but can never silently become remote audio in the Firestore path.
+      // Legacy URLs never qualify. Treat only validated, immutable registered
+      // media references or shipped assets as available for selection.
       if (record.id != story.storyId ||
           !story.isPublishable ||
-          story.audioPath == null ||
-          story.audioUrl != null) {
+          !story.hasRegisteredOrBundledAudio) {
         return null;
       }
       return story;
@@ -202,7 +201,7 @@ class FirestoreStoryRepository extends StoryRepository {
 
   Future<bool> _hasAudio(Story story) async {
     try {
-      return await audioAvailable(story);
+      return story.audioDelivery != null || await audioAvailable(story);
     } catch (_) {
       throw const StoryDataException(StoryDataError.audioCheckFailed);
     }

@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yorisoi/domain/emotions/emotion_analysis_result.dart';
 import 'package:yorisoi/domain/stories/story.dart';
+import 'package:yorisoi/domain/stories/story_playback_request.dart';
 import 'package:yorisoi/repositories/fallback_story_repository.dart';
 import 'package:yorisoi/repositories/firestore_story_repository.dart';
 import 'package:yorisoi/repositories/json_story_repository.dart';
@@ -105,6 +107,108 @@ void main() {
   );
   Matcher code(StoryDataError error) =>
       isA<StoryDataException>().having((e) => e.code, 'code', error);
+
+  Map<String, dynamic> registered() {
+    final data = row();
+    final rev = data['revision'] as int;
+    final tag = rev.toString().padLeft(3, '0');
+    final configuration = 'a' * 64;
+    return data
+      ..['audioPath'] = null
+      ..['contentSha256'] = sha256
+          .convert(utf8.encode(data['storyText'] as String))
+          .toString()
+      ..['audioDelivery'] = {
+        'schemaVersion': 'yorisoi-firestore-media-v1',
+        'buildId': "happy_dog_001_r${tag}_$configuration",
+        'configurationSha256': configuration,
+        'audioSha256': 'b' * 64,
+        'sizeBytes': 300,
+        'credit': 'VOICEVOX:雀松朱司',
+        'parts': {
+          for (final part in [
+            'mp3_0',
+            'mp3_1',
+            'mp3_2',
+            'phonemes',
+            'envelope',
+          ])
+            part: {'sizeBytes': 100, 'sha256': 'c' * 64},
+        },
+      };
+  }
+
+  test(
+    'registered media is retained through repository and navigation',
+    () async {
+      final data = registered();
+      final item = FirestoreStoryRecord('happy_dog_001', data);
+      final source = _Source()
+        ..pages = [
+          [item],
+        ]
+        ..byId = item;
+      final repository = repo(
+        source,
+        audio: (_) async {
+          fail('Registered media does not probe the bundled asset manifest.');
+        },
+      );
+      final selection = (await repository.findByEmotion(EmotionCategory.happy))
+          .single;
+      final request = StoryPlaybackRequest.fromStory(selection);
+      expect(request.storyId, selection.storyId);
+      expect(request.revision, selection.revision);
+      expect(
+        request.audioDelivery!.documentPathFor('mp3_0'),
+        'storyCandidates/${selection.audioDelivery!.buildId}/parts/mp3_0',
+      );
+      expect(
+        request.audioDelivery!.documentPathFor('phonemes'),
+        endsWith('/parts/phonemes'),
+      );
+      expect(selection.toFirestore(encodeTimestamp: Timestamp.fromDate), data);
+      expect(
+        (await repository.findById(selection.storyId))!
+            .audioDelivery!
+            .audioSha256,
+        'b' * 64,
+      );
+    },
+  );
+
+  test(
+    'registered drafts, missing sidecars and stale bindings stay hidden',
+    () async {
+      final good = registered();
+      final media = good['audioDelivery'] as Map<String, Object?>;
+      for (final row in [
+        {...good, 'isActive': false},
+        {...good, 'humanApproved': false, 'approvalStatus': 'draft'},
+        {...good, 'contentSha256': 'd' * 64},
+        {
+          ...good,
+          'revision': (good['revision'] as int) + 1,
+          'audioSourceRevision': (good['revision'] as int) + 1,
+        },
+        {
+          ...good,
+          'audioDelivery': {...media, 'parts': <String, Object?>{}},
+        },
+        {...good, 'audioPath': 'assets/audio/happy/dog/story_001.mp3'},
+      ]) {
+        final record = FirestoreStoryRecord('happy_dog_001', row);
+        final source = _Source()
+          ..pages = [
+            [record],
+          ]
+          ..byId = record;
+        final repository = repo(source);
+        expect(await repository.findByEmotion(EmotionCategory.happy), isEmpty);
+        expect(await repository.findById('happy_dog_001'), isNull);
+      }
+    },
+  );
 
   test('real SDK Timestamp roundtrip and nested asset path', () {
     final story = Story.fromFirestore(
