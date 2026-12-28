@@ -18,6 +18,8 @@
   ],
   "fieldOverrides": [
     {"collectionGroup": "stories", "fieldPath": "storyText", "indexes": []},
-    {"collectionGroup": "stories", "fieldPath": "description", "indexes": []}
+    {"collectionGroup": "stories", "fieldPath": "description", "indexes": []},
+    {"collectionGroup": "parts", "fieldPath": "blob", "indexes": []},
+    {"collectionGroup": "storyCandidates", "fieldPath": "story", "indexes": []}
   ]
 }

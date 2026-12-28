@@ -1,15 +1,30 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
 import '../emotions/emotion_analysis_result.dart';
 import 'story_draft.dart';
+import 'story_audio_delivery.dart';
 
 /// Published-data metadata, separate from the generation/editing draft model.
 /// Parsing never changes approval, activates content or generates audio.
 class Story {
-  Story._(this._data, this.emotion, this.petType, this.createdAt);
+  Story._(
+    this._data,
+    this.emotion,
+    this.petType,
+    this.createdAt,
+    this.audioDelivery,
+  );
 
   final Map<String, Object?> _data;
   final EmotionCategory emotion;
   final StoryPet petType;
   final DateTime createdAt;
+  final StoryAudioDelivery? audioDelivery;
+
+  bool get hasRegisteredOrBundledAudio =>
+      audioUrl == null && (audioPath != null || audioDelivery != null);
 
   String get storyId => _data['storyId']! as String;
   int get revision => _data['revision']! as int;
@@ -135,6 +150,22 @@ class Story {
     if (path != null && path != expectedPath && path != nestedPath) invalid();
     if (url != null && !https(url)) invalid();
     if (path != null && url != null) invalid();
+    final descriptor = json['audioDelivery'];
+    final delivery = descriptor == null
+        ? null
+        : StoryAudioDelivery.parse(
+            descriptor,
+            storyId: id,
+            revision: revision,
+            pet: petKey,
+          );
+    if (delivery != null &&
+        (path != null ||
+            url != null ||
+            json['contentSha256'] !=
+                sha256.convert(utf8.encode(body)).toString())) {
+      invalid();
+    }
     if (image != null && !https(image)) invalid();
     final duration = json['duration'];
     if (duration != null &&
@@ -144,7 +175,7 @@ class Story {
     final source = json['audioSourceRevision'];
     if (source != null && (source is! int || source <= 0)) invalid();
     if (audio == 'ready' &&
-        ((path == null && url == null) ||
+        ((path == null && url == null && delivery == null) ||
             duration == null ||
             source != revision)) {
       invalid();
@@ -189,6 +220,8 @@ class Story {
         'language': 'ja-JP',
         'audioPath': path,
         'audioUrl': url,
+        if (delivery != null) 'audioDelivery': delivery.toJson(),
+        if (delivery != null) 'contentSha256': json['contentSha256'],
         'imageUrl': image,
         'duration': duration,
         'isActive': active,
@@ -202,6 +235,7 @@ class Story {
       emotion,
       pet,
       created,
+      delivery,
     );
   }
 

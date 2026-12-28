@@ -39,8 +39,7 @@ class StoryListController extends ChangeNotifier {
                     story.emotion == result.main &&
                     story.petType == StorySelection.approvedPets[result.main] &&
                     story.isPublishable &&
-                    story.audioPath != null &&
-                    story.audioUrl == null &&
+                    story.hasRegisteredOrBundledAudio &&
                     counts[story.storyId] == 1,
               )
               .toList()

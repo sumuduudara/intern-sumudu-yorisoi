@@ -2,30 +2,152 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function registrar() { return signedIn() && request.auth.token.get('storyRegistrar', false) == true; }
+    function reviewer() { return signedIn() && request.auth.token.get('storyReviewer', false) == true; }
+    function publisher() { return signedIn() && request.auth.token.get('storyPublisher', false) == true; }
+    function operator() { return registrar() || reviewer() || publisher(); }
     function released() {
       let library = get(/databases/$(database)/documents/storyLibraries/current).data;
       return library.publicationStatus == 'approved'
         && library.language == 'ja-JP'
         && library.schemaVersion == 'yorisoi-story-data-v1';
     }
-    function published() {
-      return resource.data.isActive == true
-        && resource.data.humanApproved == true
-        && resource.data.approvalStatus == 'approved_text'
-        && resource.data.audioStatus == 'ready'
-        && resource.data.language == 'ja-JP';
+    function published(story) {
+      return story.isActive == true
+        && story.humanApproved == true
+        && story.approvalStatus == 'approved_text'
+        && story.audioStatus == 'ready'
+        && story.language == 'ja-JP';
+    }
+    function hash(value) { return value is string && value.matches('[0-9a-f]{64}'); }
+    function pair(emotion, pet) {
+      return (emotion in ['sad', 'lonely'] && pet == 'cat')
+        || (emotion in ['anxious', 'stressed'] && pet == 'rabbit')
+        || (emotion in ['angry', 'happy'] && pet == 'dog')
+        || (emotion in ['calm', 'other'] && pet == 'dolphin');
+    }
+    function revisionTag(revision) {
+      return (revision < 10 ? 'r00' : (revision < 100 ? 'r0' : 'r')) + string(revision);
+    }
+    function draftStory(story, build) {
+      let media = story.audioDelivery;
+      return story.keys().hasOnly(['storyId', 'revision', 'emotion', 'petType', 'title',
+          'description', 'storyText', 'language', 'audioPath', 'audioUrl', 'imageUrl',
+          'duration', 'audioSourceRevision', 'displayOrder', 'contentSha256', 'createdAt',
+          'audioDelivery', 'humanApproved', 'approvalStatus', 'audioStatus', 'isActive'])
+        && story.storyId.matches(story.emotion + '_' + story.petType + '_[0-9]{3}')
+        && !story.storyId.matches('.*_000') && pair(story.emotion, story.petType)
+        && story.revision is int && story.revision > 0 && story.revision == story.audioSourceRevision
+        && story.createdAt is timestamp && story.displayOrder is int && story.displayOrder > 0
+        && story.title is string && story.title.size() > 0 && story.title.size() <= 80
+        && story.description is string && story.description.size() > 0 && story.description.size() <= 300
+        && story.storyText is string && story.storyText.size() > 0 && story.storyText.size() <= 4000
+        && story.duration is number && story.duration > 0 && story.duration < 600
+        && hash(story.contentSha256) && story.language == 'ja-JP'
+        && story.audioPath == null && story.audioUrl == null && story.imageUrl == null
+        && story.humanApproved == false && story.isActive == false
+        && story.approvalStatus == 'draft' && story.audioStatus == 'in_review'
+        && media.keys().hasOnly(['schemaVersion','buildId','configurationSha256',
+            'audioSha256','sizeBytes','credit','parts'])
+        && media.schemaVersion == 'yorisoi-firestore-media-v1' && media.buildId == build
+        && hash(media.configurationSha256) && hash(media.audioSha256)
+        && build == story.storyId + '_' + revisionTag(story.revision) + '_' + media.configurationSha256
+        && validParts(media.parts)
+        && media.sizeBytes == media.parts.mp3_0.sizeBytes + media.parts.mp3_1.sizeBytes + media.parts.mp3_2.sizeBytes
+        && ((story.petType == 'cat' && media.credit == 'VOICEVOX:ずんだもん')
+          || (story.petType == 'rabbit' && media.credit == 'VOICEVOX:雨晴はう')
+          || (story.petType == 'dog' && media.credit == 'VOICEVOX:雀松朱司')
+          || (story.petType == 'dolphin' && media.credit == 'VOICEVOX:白上虎太郎'));
+    }
+    function validPart(ref) {
+      return ref.keys().hasOnly(['sha256','sizeBytes']) && hash(ref.sha256)
+        && ref.sizeBytes is int && ref.sizeBytes > 0 && ref.sizeBytes <= 786432;
+    }
+    function validParts(parts) {
+      return parts.keys().hasOnly(['mp3_0','mp3_1','mp3_2','phonemes','envelope'])
+        && validPart(parts.mp3_0) && validPart(parts.mp3_1) && validPart(parts.mp3_2)
+        && validPart(parts.phonemes) && validPart(parts.envelope);
+    }
+    function candidate(build) { return get(/databases/$(database)/documents/storyCandidates/$(build)).data; }
+    function allParts(build) {
+      return exists(/databases/$(database)/documents/storyCandidates/$(build)/parts/mp3_0)
+        && exists(/databases/$(database)/documents/storyCandidates/$(build)/parts/mp3_1)
+        && exists(/databases/$(database)/documents/storyCandidates/$(build)/parts/mp3_2)
+        && exists(/databases/$(database)/documents/storyCandidates/$(build)/parts/phonemes)
+        && exists(/databases/$(database)/documents/storyCandidates/$(build)/parts/envelope);
+    }
+    function publication(storyId) {
+      let story = request.resource.data;
+      let build = story.audioDelivery.buildId;
+      let draft = candidate(build);
+      let review = get(/databases/$(database)/documents/storyApprovals/$(build)).data;
+      return publisher() && published(story) && story.storyId == storyId
+        && review.reviewerUid != request.auth.uid
+        && review.decision == 'approved' && review.buildId == build
+        && review.audioSha256 == story.audioDelivery.audioSha256
+        && review.contentSha256 == story.contentSha256
+        && story.diff(draft.story).affectedKeys().hasOnly(['isActive','humanApproved','approvalStatus','audioStatus']);
+    }
+    function publicPart(storyId, build) {
+      let story = get(/databases/$(database)/documents/stories/$(storyId)).data;
+      return released() && published(story) && story.audioSourceRevision == story.revision
+        && story.audioDelivery.buildId == build;
     }
     match /storyLibraries/current {
       allow get: if signedIn();
-      allow list, write: if false;
+      allow create, update: if publisher()
+        && request.resource.data.keys().hasOnly(['schemaVersion','language','publicationStatus'])
+        && request.resource.data.schemaVersion == 'yorisoi-story-data-v1'
+        && request.resource.data.language == 'ja-JP'
+        && request.resource.data.publicationStatus in ['approved','draft'];
     }
     match /stories/{storyId} {
-      allow get: if signedIn() && released() && published();
-      allow list: if signedIn() && released() && published()
+      allow get: if publisher() || (signedIn() && released() && published(resource.data));
+      allow list: if signedIn() && released() && published(resource.data)
         && request.query.limit != null && request.query.limit <= 10;
-      allow write: if false;
+      allow create: if publication(storyId);
+      allow update: if (publisher() && resource.data.isActive == true
+          && request.resource.data.isActive == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isActive']))
+        || (publication(storyId)
+          && ((resource.data.isActive == false && request.resource.data.revision > resource.data.revision)
+            || (resource.data.isActive == false
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isActive']))));
     }
-    // Authoring history, all other collections, and client writes are denied.
+    match /storyCandidates/{build} {
+      allow get: if operator();
+      allow create: if registrar()
+        && request.resource.data.keys().hasOnly(['registrarUid','story'])
+        && request.resource.data.registrarUid == request.auth.uid
+        && draftStory(request.resource.data.story, build);
+      match /parts/{part} {
+        function validWrite() {
+          let draft = getAfter(/databases/$(database)/documents/storyCandidates/$(build)).data;
+          let data = request.resource.data;
+          let ref = draft.story.audioDelivery.parts[part];
+          return draft.registrarUid == request.auth.uid
+            && data.keys().hasOnly(['blob','sha256','sizeBytes','storyId'])
+            && data.storyId == draft.story.storyId && data.sha256 == ref.sha256
+            && data.sizeBytes == ref.sizeBytes && data.blob is bytes && data.blob.size() == ref.sizeBytes;
+        }
+        allow create: if registrar() && validWrite();
+        allow get: if operator() || (signedIn() && publicPart(resource.data.storyId, build));
+      }
+    }
+    match /storyApprovals/{build} {
+      allow get: if operator();
+      allow create: if reviewer() && approval();
+      function approval() {
+        let draft = candidate(build);
+        let data = request.resource.data;
+        return draft.registrarUid != request.auth.uid
+          && data.keys().hasOnly(['reviewerUid','decision','buildId','audioSha256','contentSha256','reviewedAt'])
+          && data.reviewerUid == request.auth.uid && data.decision == 'approved'
+          && data.buildId == build && data.audioSha256 == draft.story.audioDelivery.audioSha256
+          && data.contentSha256 == draft.story.contentSha256 && data.reviewedAt == request.time
+          && allParts(build);
+      }
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yorisoi/domain/emotions/emotion_analysis_result.dart';
@@ -40,6 +41,75 @@ Future<void> openList(
 }
 
 void main() {
+  testWidgets(
+    'registered Dog media reaches the existing handoff while draft stays hidden',
+    (tester) async {
+      Story registered(int number, {required bool approved}) {
+        final data = storyFixture(
+          number: number,
+          approved: approved,
+          active: approved,
+          audioReady: approved,
+        ).toJson();
+        final id = data['storyId'] as String;
+        final tag = data['revision'].toString().padLeft(3, '0');
+        final hash = 'a' * 64;
+        return Story.fromJson({
+          ...data,
+          'audioPath': null,
+          'contentSha256': sha256
+              .convert(utf8.encode(data['storyText'] as String))
+              .toString(),
+          'audioDelivery': {
+            'schemaVersion': 'yorisoi-firestore-media-v1',
+            'buildId': '${id}_r${tag}_$hash',
+            'configurationSha256': hash,
+            'audioSha256': 'b' * 64,
+            'sizeBytes': 3,
+            'credit': 'VOICEVOX:雀松朱司',
+            'parts': {
+              for (final name in [
+                'mp3_0',
+                'mp3_1',
+                'mp3_2',
+                'phonemes',
+                'envelope',
+              ])
+                name: {'sizeBytes': 1, 'sha256': 'c' * 64},
+            },
+          },
+        });
+      }
+
+      await openList(
+        tester,
+        FakeStoryRepository(
+          items: [
+            registered(1, approved: true),
+            registered(2, approved: false),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('select-happy_dog_002')), findsNothing);
+      final select = find.byKey(const ValueKey('select-happy_dog_001'));
+      await tester.ensureVisible(select);
+      await tester.tap(select);
+      await tester.pumpAndSettle();
+      final request = tester
+          .widget<StorySelectionHandoffScreen>(
+            find.byType(StorySelectionHandoffScreen),
+          )
+          .request;
+      expect(request.storyId, 'happy_dog_001');
+      expect(
+        request.audioDelivery!.documentPathFor('envelope'),
+        endsWith('/parts/envelope'),
+      );
+      expect(find.text('再生画面は準備中です。音声は再生していません。'), findsOneWidget);
+    },
+  );
+
   for (final width in [320.0, 390.0, 520.0]) {
     for (final scale in [1.0, 2.0]) {
       testWidgets(
