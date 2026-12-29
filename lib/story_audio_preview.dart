@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 
 import 'app/theme/app_theme.dart';
 import 'domain/emotions/emotion_analysis_result.dart';
+import 'development/local_mp3_preview.dart';
 import 'presentation/screens/story_list_screen.dart';
 
 /// Local content review only. No Firebase initialization or live AI requests.
 void main() {
   if (!kDebugMode ||
-      !const bool.fromEnvironment('YORISOI_VOICE_PREVIEW') ||
+      (!const bool.fromEnvironment('YORISOI_VOICE_PREVIEW') &&
+          !localMp3PreviewEnabled) ||
       !['localhost', '127.0.0.1'].contains(Uri.base.host)) {
     throw StateError('Local debug voice preview only.');
   }
