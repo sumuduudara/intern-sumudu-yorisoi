@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -62,7 +61,6 @@ class _DolphinOriginalBodyState extends State<DolphinOriginalBody>
   void _sync() {
     final state = WidgetsBinding.instance.lifecycleState;
     final active =
-        kDebugMode &&
         !MediaQuery.disableAnimationsOf(context) &&
         TickerMode.valuesOf(context).enabled &&
         (state == null || state == AppLifecycleState.resumed);
@@ -82,9 +80,7 @@ class _DolphinOriginalBodyState extends State<DolphinOriginalBody>
   @override
   Widget build(BuildContext context) {
     final image = _base;
-    if (!kDebugMode ||
-        image == null ||
-        MediaQuery.disableAnimationsOf(context)) {
+    if (image == null || MediaQuery.disableAnimationsOf(context)) {
       return widget.portrait;
     }
     return AnimatedBuilder(

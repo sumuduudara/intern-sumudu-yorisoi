@@ -232,9 +232,17 @@ def handler_for(output):
                 allowed.update({r['audioFile']: 'audio/wav' for r in manifest['stories']})
                 allowed.update({str(Path(r['audioFile']).with_suffix('.envelope.json')): 'application/json'
                                 for r in manifest['stories'] if r.get('petType') in ('cat', 'rabbit', 'dog', 'dolphin')})
-                require(path in allowed, 'not_available')
-                target = (output / path).resolve()
-                require(output in target.parents, 'invalid_path')
+                if path == 'dolphin_wav_visemes.json':
+                    require(manifest.get('schemaVersion') == 'yorisoi-local-story-audio-v1' and
+                            manifest.get('status') == 'draft' and
+                            manifest.get('humanApproved') is False and
+                            manifest.get('audioApproved') is False, 'not_debug_draft')
+                    allowed[path] = 'application/json'
+                    target = Path(__file__).with_name('dolphin_wav_visemes.json')
+                else:
+                    require(path in allowed, 'not_available')
+                    target = (output / path).resolve()
+                    require(output in target.parents, 'invalid_path')
                 # Never serve altered PCM or a sidecar from another audio file.
                 for item in manifest['stories']:
                     if path == item['audioFile']:

@@ -20,16 +20,11 @@ import 'local_story_audio_test.dart' show FakeAudio;
 import 'issue16_narration_test.dart' show catalog, index;
 
 const _capture = Key('cat-seated-capture');
-CatFacePainter face(WidgetTester tester) =>
-    tester
-            .widget<CustomPaint>(
-              find.descendant(
-                of: find.byType(CatSpeechPortrait),
-                matching: find.byType(CustomPaint),
-              ),
-            )
-            .painter!
-        as CatFacePainter;
+const _videoPortrait = ValueKey('cat-video-portrait');
+
+CatLoopPainter videoPortrait(WidgetTester tester) =>
+    tester.widget<CustomPaint>(find.byKey(_videoPortrait)).painter!
+        as CatLoopPainter;
 
 Future<void> capture(WidgetTester tester, int frame) async {
   const directory = String.fromEnvironment('CAT_SEATED_CAPTURE_DIR');
@@ -60,7 +55,7 @@ void main() {
         .load();
   });
   testWidgets(
-    'original main Pet Radio Cat stays seated for the entire story and keeps facial/tail effects',
+    'original main Pet Radio Cat stays seated and renders a single video face throughout playback',
     (tester) async {
       final shadows = debugDisableShadows;
       try {
@@ -139,13 +134,17 @@ void main() {
             await precacheImage(AssetImage(asset), context);
           }
         });
-        for (var i = 0; i < 500 && face(tester).source == null; i++) {
+        for (
+          var i = 0;
+          i < 500 && find.byKey(_videoPortrait).evaluate().isEmpty;
+          i++
+        ) {
           await tester.pump();
           await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 2)),
           );
         }
-        expect(face(tester).source, isNotNull);
+        expect(find.byKey(_videoPortrait), findsOneWidget);
         expect(find.byType(CatRoomWalker), findsNothing);
         expect(
           tester
@@ -160,13 +159,12 @@ void main() {
         );
         await tester.tap(find.byKey(const Key('preview-audio-toggle')));
         await tester.pump();
-        var sawBlink = false, sawGaze = false, sawTail = false;
-        var minBreath = 2.0, maxBreath = 0.0;
+        final frames = <int>{};
         final mouths = <MouthState>{};
         final duration = source.duration.inMilliseconds;
-        for (var ms = 0; ms <= duration; ms += 100) {
+        for (var ms = 0; ms <= duration; ms += 50) {
           audio.positions.add(Duration(milliseconds: ms));
-          await tester.pump(const Duration(milliseconds: 100));
+          await tester.pump(const Duration(milliseconds: 50));
           expect(find.byType(CatRoomWalker), findsNothing);
           expect(
             tester.getRect(find.byKey(const Key('cat-room-portrait-layer'))),
@@ -177,45 +175,37 @@ void main() {
           for (final pose in ['walking', 'standing', 'yarn', 'jump', 'curl']) {
             expect(find.byKey(Key('cat-room-$pose-sprite')), findsNothing);
           }
-          final painter = face(tester);
-          mouths.add(painter.mouth);
-          sawBlink |= painter.blink > .1;
-          sawGaze |= painter.gaze.distance > 1;
-          final breathing = tester
-              .widget<Transform>(
-                find.descendant(
-                  of: portrait,
-                  matching: find.byWidgetPredicate(
-                    (w) =>
-                        w is Transform &&
-                        w.child is Stack &&
-                        w.alignment == Alignment.bottomCenter,
-                  ),
-                ),
-              )
-              .transform
-              .entry(1, 1);
-          if (breathing < minBreath) minBreath = breathing;
-          if (breathing > maxBreath) maxBreath = breathing;
-          sawTail |= find
-              .image(AssetImage('${catRoomCompleteAssets}seated_tail.png'))
-              .evaluate()
-              .isNotEmpty;
+          final portraitPainter = videoPortrait(tester);
+          frames.add(portraitPainter.frame);
+          mouths.add(portraitPainter.mouth);
+          if (ms == 5000) {
+            expect(portraitPainter.mouths, isNotNull);
+          }
+          expect(
+            find.descendant(
+              of: portrait,
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is CustomPaint && widget.painter is CatFacePainter,
+              ),
+            ),
+            findsNothing,
+          );
           if (ms <= 18000 && ms % 500 == 0) await capture(tester, ms ~/ 500);
         }
+        expect(frames, hasLength(132));
         expect(mouths, containsAll(MouthState.values));
-        expect(sawBlink, true);
-        expect(sawGaze, true);
-        expect(sawTail, true);
-        expect(minBreath, lessThan(.997));
-        expect(maxBreath, greaterThan(1.003));
         await tester.tap(find.byKey(const Key('preview-audio-toggle')));
         await tester.pump();
-        expect(face(tester).mouth, MouthState.closed);
+        final pausedFrame = videoPortrait(tester).frame;
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(videoPortrait(tester).frame, pausedFrame);
+        expect(videoPortrait(tester).mouth, MouthState.closed);
         audio.processingState = ProcessingState.completed;
         audio.states.add(PlayerState(false, ProcessingState.completed));
         await tester.pump();
-        expect(face(tester).mouth, MouthState.closed);
+        expect(videoPortrait(tester).frame, pausedFrame);
+        expect(videoPortrait(tester).mouth, MouthState.closed);
         expect(
           tester.getRect(find.byKey(const Key('cat-room-portrait-layer'))),
           rect,

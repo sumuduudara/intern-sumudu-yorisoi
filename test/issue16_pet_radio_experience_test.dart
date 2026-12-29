@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:yorisoi/app/theme/app_theme.dart';
 import 'package:yorisoi/development/local_story_audio.dart';
+import 'package:yorisoi/development/dolphin_visemes.dart';
 import 'package:yorisoi/development/speech_envelope.dart';
 import 'package:yorisoi/domain/stories/story_preview_loader.dart';
 import 'package:yorisoi/presentation/screens/pet_radio_preview_screen.dart';
@@ -25,6 +26,7 @@ import 'package:yorisoi/presentation/widgets/stories/rabbit_room_effects.dart';
 import 'package:yorisoi/presentation/widgets/stories/dolphin_room_view.dart';
 import 'package:yorisoi/presentation/widgets/stories/cat_radio_room_view.dart';
 import 'package:yorisoi/presentation/widgets/stories/dolphin_speech_portrait.dart';
+import 'package:yorisoi/presentation/widgets/stories/dolphin_original_body.dart';
 import 'package:yorisoi/services/audio/preview_audio_backend.dart';
 
 import 'local_story_audio_test.dart' show FakeAudio;
@@ -55,7 +57,9 @@ bool speaking(WidgetTester tester) {
     }
     if (p is CatFacePainter) return p.mouth != MouthState.closed;
     if (p is RabbitFacePainter) return p.mouth != MouthState.closed;
+    if (p is RabbitLoopPainter) return p.mouth != MouthState.closed;
     if (p is DogFacePainter) return p.mouth != MouthState.closed;
+    if (p is DogLoopPainter) return p.mouth != MouthState.closed;
     if (p is DolphinRadioPainter) return p.openness > .05;
   }
   throw StateError('Approved facial artwork must load before verification.');
@@ -146,6 +150,42 @@ void main() {
               0,
             ]);
           }
+          DolphinVisemes? visemes;
+          if (row['petType'] == 'dolphin') {
+            if (realRoot.isNotEmpty) {
+              visemes = await tester.runAsync<DolphinVisemes?>(
+                () async => DolphinVisemes.parse(
+                  await File('tool/dolphin_wav_visemes.json').readAsString(),
+                  audio.audioHash,
+                  audio.duration,
+                ),
+              );
+            } else {
+              // The fake WAV has a different hash from all bundled narration.
+              // Supply deterministic mora timing through the real parser.
+              final hops = (audio.duration.inMicroseconds * 24000 / 256000000)
+                  .round();
+              visemes = DolphinVisemes.parse(
+                jsonEncode({
+                  'version': 1,
+                  'stories': {
+                    audio.audioHash: [
+                      [8, 'pau'],
+                      [12, 'a'],
+                      [hops - 20, 'pau'],
+                    ],
+                  },
+                }),
+                audio.audioHash,
+                audio.duration,
+              );
+            }
+            expect(
+              visemes,
+              isNotNull,
+              reason: 'Dolphin needs matching mora timing',
+            );
+          }
           final fake = _Audio()..duration = audio.duration;
           var reduced = false;
           Widget host() => MaterialApp(
@@ -165,6 +205,7 @@ void main() {
                 playerFactory: () => fake,
                 audioLoader: (_) async => audio,
                 envelopeLoader: (_) async => envelope,
+                dolphinVisemesLoader: (_) async => visemes,
               ),
             ),
           );
@@ -212,6 +253,11 @@ void main() {
                   _ => p is DolphinOceanPainter && p.clouds != null,
                 },
               );
+              if (row['petType'] == 'rabbit') {
+                loaded =
+                    loaded &&
+                    painters.whereType<RabbitLoopPainter>().length == 1;
+              }
               if (loaded) break;
             } on StateError {
               /* Native raster decode is asynchronous. */
@@ -223,8 +269,12 @@ void main() {
           expect(
             loaded,
             true,
-            reason: 'Original facial layers must be present',
+            reason:
+                'The active character painter and room assets must be ready',
           );
+          if (row['petType'] == 'dolphin') {
+            expect(find.byType(DolphinOriginalBody), findsOneWidget);
+          }
           expect(find.text(story.title), findsOneWidget);
           expect(
             find.byKey(const Key('pet-radio-prerecorded')),
@@ -236,9 +286,31 @@ void main() {
           await tester.pump();
           await tester.tap(toggle);
           await tester.pump();
+          final timing = visemes;
           final voiceIndex = envelope.levels.indexWhere((v) => v >= .55);
-          expect(voiceIndex, greaterThanOrEqualTo(0));
-          final voiced = Duration(milliseconds: voiceIndex * 40);
+          final Duration voiced;
+          if (timing != null) {
+            final firstVowel = Iterable<int>.generate(3000, (i) => i * 10)
+                .firstWhere((ms) {
+                  final start = Duration(milliseconds: ms);
+                  return timing.opennessAt(start) > .25 &&
+                      timing.opennessAt(
+                            start + const Duration(milliseconds: 20),
+                          ) >
+                          .25;
+                });
+            voiced = Duration(milliseconds: firstVowel);
+            fake.positions.add(Duration.zero);
+            await tester.pump();
+            expect(
+              speaking(tester),
+              false,
+              reason: 'Opening silence must stay closed',
+            );
+          } else {
+            expect(voiceIndex, greaterThanOrEqualTo(0));
+            voiced = Duration(milliseconds: voiceIndex * 40);
+          }
           for (var i = 0; i < 8; i++) {
             fake.positions.add(voiced);
             await tester.pump(const Duration(milliseconds: 40));
@@ -303,6 +375,22 @@ void main() {
             false,
             reason: 'Reduced motion closes the mouth without replacing artwork',
           );
+          if (row['petType'] == 'rabbit') {
+            RabbitFacePainter fallback() => tester
+                .widgetList<CustomPaint>(find.byType(CustomPaint))
+                .map((widget) => widget.painter)
+                .whereType<RabbitFacePainter>()
+                .single;
+            // The fallback raster decodes separately from the active atlas.
+            for (var i = 0; i < 1500 && fallback().images.isEmpty; i++) {
+              await tester.runAsync(
+                () => Future<void>.delayed(const Duration(milliseconds: 3)),
+              );
+              await tester.pump();
+            }
+            expect(fallback().images.keys, unorderedEquals(RabbitFace.values));
+            expect(fallback().mouth, MouthState.closed);
+          }
           fake.errors.add(StateError('PRIVATE_TEST_ONLY'));
           await tester.pump(const Duration(milliseconds: 80));
           expect(fake.playing, false);

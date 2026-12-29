@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,59 @@ import 'package:yorisoi/development/speech_envelope.dart';
 import 'package:yorisoi/presentation/widgets/stories/cat_speech_portrait.dart';
 
 void main() {
+  test('mouth states paint distinct pixels only inside the muzzle', () async {
+    final sheet = ui.PictureRecorder();
+    final canvas = ui.Canvas(sheet);
+    for (final state in MouthState.values) {
+      canvas.drawRect(
+        Rect.fromLTWH(state.index * 80.0, 0, 80, 32),
+        Paint()..color = Colors.primaries[state.index],
+      );
+    }
+    final picture = sheet.endRecording();
+    final image = await picture.toImage(256, 288);
+    addTearDown(picture.dispose);
+    addTearDown(image.dispose);
+    final colors = <int>{};
+    for (final state in MouthState.values) {
+      final recorder = ui.PictureRecorder();
+      CatLoopPainter(
+        image,
+        Duration.zero,
+        mouths: image,
+        mouth: state,
+      ).paint(ui.Canvas(recorder), const Size(256, 258));
+      final frame = recorder.endRecording();
+      final rendered = await frame.toImage(256, 258);
+      final pixels = await rendered.toByteData();
+      colors.add(pixels!.getUint32((115 * 256 + 110) * 4));
+      expect(pixels.getUint32((95 * 256 + 110) * 4), 0);
+      rendered.dispose();
+      frame.dispose();
+    }
+    expect(colors, hasLength(3));
+  });
+
+  testWidgets(
+    'seated loop follows narration position and wraps at 8.8 seconds',
+    (tester) async {
+      final recorder = ui.PictureRecorder();
+      ui.Canvas(recorder);
+      final picture = recorder.endRecording();
+      final image = picture.toImageSync(1, 1);
+      addTearDown(picture.dispose);
+      addTearDown(image.dispose);
+      CatLoopPainter at(int ms) =>
+          CatLoopPainter(image, Duration(milliseconds: ms));
+      expect(at(2000).frame, 30);
+      expect(at(2000).shouldRepaint(at(2000)), isFalse);
+      expect(at(2100).shouldRepaint(at(2000)), isTrue);
+      expect(at(8799).frame, 131);
+      expect(at(8800).frame, 0);
+      expect(at(10800).frame, at(2000).frame);
+    },
+  );
+
   testWidgets('gentle blink and breathing respect reduced motion', (
     tester,
   ) async {
