@@ -12,6 +12,7 @@ import '../../domain/stories/story.dart';
 import '../../development/local_story_audio.dart';
 import '../../development/local_mp3_preview.dart';
 import '../../development/speech_envelope.dart';
+import '../../development/dolphin_visemes.dart';
 import '../../domain/stories/story_draft.dart';
 import '../widgets/stories/cat_speech_portrait.dart';
 import '../widgets/stories/cat_radio_room_view.dart';
@@ -43,6 +44,7 @@ class PetRadioPreviewScreen extends StatelessWidget {
     this.audioLoader,
     this.playerFactory,
     this.envelopeLoader,
+    this.dolphinVisemesLoader,
     this.preferences,
   }) : mp3Loader = null,
        published = false,
@@ -57,7 +59,8 @@ class PetRadioPreviewScreen extends StatelessWidget {
     this.onSynchronization,
   }) : published = true,
        audioLoader = null,
-       envelopeLoader = null;
+       envelopeLoader = null,
+       dolphinVisemesLoader = null;
 
   const PetRadioPreviewScreen.localMp3({
     super.key,
@@ -68,7 +71,8 @@ class PetRadioPreviewScreen extends StatelessWidget {
     this.onSynchronization,
   }) : published = false,
        audioLoader = null,
-       envelopeLoader = null;
+       envelopeLoader = null,
+       dolphinVisemesLoader = null;
 
   final Story story;
   final Future<StoryMediaPayload> Function()? mp3Loader;
@@ -78,6 +82,7 @@ class PetRadioPreviewScreen extends StatelessWidget {
   final Future<LocalStoryAudio> Function(Story)? audioLoader;
   final PreviewAudioBackend Function()? playerFactory;
   final Future<SpeechEnvelope> Function(LocalStoryAudio)? envelopeLoader;
+  final Future<DolphinVisemes?> Function(LocalStoryAudio)? dolphinVisemesLoader;
 
   // A replacement story must own a fresh player, subscriptions and load state.
   @override
@@ -104,6 +109,9 @@ class _RadioSession extends StatefulWidget {
 class _RadioSessionState extends State<_RadioSession> {
   PetRadioPreviewScreen get screen => widget.screen;
   late final PreviewAudioBackend _player;
+  // Retain the stream identities when optional timing arrives mid-playback.
+  late final Stream<Duration> _positions = _player.positionStream;
+  late final Stream<PlayerState> _states = _player.playerStateStream;
   LocalStoryAudio? _audio;
   Duration? _mp3Duration;
   String? _mp3Credit;
@@ -111,6 +119,7 @@ class _RadioSessionState extends State<_RadioSession> {
   Future<void>? _previousRelease;
   static _RadioSessionState? _activeMp3;
   SpeechEnvelope? _envelope;
+  DolphinVisemes? _dolphinVisemes;
   bool _actionBusy = false;
   bool _ready = false;
   bool _leaving = false;
@@ -176,6 +185,7 @@ class _RadioSessionState extends State<_RadioSession> {
     final generation = ++_loadGeneration;
     try {
       if (retry) {
+        _cancelMetadata?.call();
         setState(() {
           _error = null;
           _ready = false;
@@ -183,6 +193,7 @@ class _RadioSessionState extends State<_RadioSession> {
           _mp3Duration = null;
           _mp3Credit = null;
           _timingNotice = null;
+          _dolphinVisemes = null;
           _autoPlayNotice = null;
         });
         await _player.pause();
@@ -237,7 +248,7 @@ class _RadioSessionState extends State<_RadioSession> {
           _ready = true;
         });
         _scheduleAutoplay(generation, retry);
-        unawaited(_loadEnvelope(audio, generation));
+        unawaited(_loadAnimationMetadata(audio, generation));
       }
     } on StoryPlaybackException catch (error) {
       if (_live(generation)) setState(() => _error = error.error.message);
@@ -279,9 +290,9 @@ class _RadioSessionState extends State<_RadioSession> {
   ]) {
     screen.onSynchronization?.call((
       duration: duration,
-      position: _player.positionStream,
+      position: _positions,
       durationUpdates: player.durationStream,
-      states: _player.playerStateStream,
+      states: _states,
       timing: timing,
     ));
   }
@@ -317,6 +328,13 @@ class _RadioSessionState extends State<_RadioSession> {
       final timing = await _waitMetadata(payload.loadTiming());
       if (!_current(generation)) return;
       if (timing != null) {
+        final visemes = screen.story.petType == StoryPet.dolphin
+            ? DolphinVisemes.fromVerifiedTiming(timing)
+            : null;
+        setState(() {
+          _envelope = timing.envelope;
+          _dolphinVisemes = visemes;
+        });
         _notifySynchronization(player, payload.duration, timing);
         return;
       }
@@ -333,8 +351,23 @@ class _RadioSessionState extends State<_RadioSession> {
       _error == null &&
       generation == _loadGeneration;
 
-  Future<void> _loadEnvelope(LocalStoryAudio audio, int generation) async {
+  Future<DolphinVisemes?> _loadDolphinVisemes(LocalStoryAudio audio) =>
+      DolphinVisemes.load(audio.audioHash, audio.duration);
+
+  Future<void> _loadAnimationMetadata(
+    LocalStoryAudio audio,
+    int generation,
+  ) async {
     try {
+      if (screen.story.petType == StoryPet.dolphin) {
+        final visemes = await _waitMetadata(
+          (screen.dolphinVisemesLoader ?? _loadDolphinVisemes)(audio),
+        );
+        if (_current(generation) && identical(_audio, audio)) {
+          setState(() => _dolphinVisemes = visemes);
+        }
+        return;
+      }
       final envelope = await _waitMetadata(
         (screen.envelopeLoader ?? SpeechEnvelope.load)(audio),
       );
@@ -507,7 +540,7 @@ class _RadioSessionState extends State<_RadioSession> {
   }
 
   Widget _playbackStatus() => StreamBuilder<PlayerState>(
-    stream: _player.playerStateStream,
+    stream: _states,
     initialData: PlayerState(_player.playing, _player.processingState),
     builder: (context, snapshot) {
       final processing = snapshot.data?.processingState;
@@ -595,7 +628,7 @@ class _RadioSessionState extends State<_RadioSession> {
 
   Widget _progressControls({bool compact = false, Color? tint}) =>
       StreamBuilder<Duration>(
-        stream: _player.positionStream,
+        stream: _positions,
         builder: (context, snapshot) {
           final position = snapshot.data ?? Duration.zero;
           final reportedDuration = _player.duration;
@@ -667,7 +700,7 @@ class _RadioSessionState extends State<_RadioSession> {
       );
 
   Widget _playbackToggle({bool compact = false}) => StreamBuilder<PlayerState>(
-    stream: _player.playerStateStream,
+    stream: _states,
     builder: (context, snapshot) {
       final state = snapshot.data;
       final playing =
@@ -759,7 +792,7 @@ class _RadioSessionState extends State<_RadioSession> {
 
   Widget _catPlaybackToggle({bool compact = false}) =>
       StreamBuilder<PlayerState>(
-        stream: _player.playerStateStream,
+        stream: _states,
         builder: (context, snapshot) {
           final state = snapshot.data;
           final playing =
@@ -884,9 +917,18 @@ class _RadioSessionState extends State<_RadioSession> {
     ),
   );
 
+  bool _showAnimatedPortrait(BuildContext context) {
+    if (screen.mp3Loader == null) return kDebugMode;
+    return (screen.published || localMp3PreviewEnabled) &&
+        _current(_loadGeneration) &&
+        _envelope != null &&
+        !MediaQuery.disableAnimationsOf(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final design = StoryPetDesign.forPet(screen.story.petType);
+    final animatePortrait = _showAnimatedPortrait(context);
 
     if ((kDebugMode || screen.mp3Loader != null) &&
         screen.story.petType == StoryPet.cat) {
@@ -900,7 +942,7 @@ class _RadioSessionState extends State<_RadioSession> {
               child: SizedBox.expand(
                 child: CatRadioRoomView(
                   navigation: _navigation(design, catRoom: true),
-                  playerStates: _player.playerStateStream,
+                  playerStates: _states,
                   initialPlayerState: PlayerState(
                     _player.playing,
                     _player.processingState,
@@ -909,15 +951,15 @@ class _RadioSessionState extends State<_RadioSession> {
                   // Audio readiness must never enable the legacy walking rig.
                   walkingEnabled: false,
                   envelope: _envelope,
-                  positions: _player.positionStream,
-                  portrait: screen.mp3Loader != null
-                      ? Image.asset(design.artwork, fit: BoxFit.contain)
-                      : CatSpeechPortrait(
+                  positions: _positions,
+                  portrait: animatePortrait
+                      ? CatSpeechPortrait(
                           animateTail: true,
                           envelope: _envelope,
-                          positions: _player.positionStream,
-                          states: _player.playerStateStream,
-                        ),
+                          positions: _positions,
+                          states: _states,
+                        )
+                      : Image.asset(design.artwork, fit: BoxFit.contain),
                   controls: _catAudioControls(
                     compact: MediaQuery.sizeOf(context).height < 800,
                   ),
@@ -964,30 +1006,27 @@ class _RadioSessionState extends State<_RadioSession> {
                         style: storyText(26, weight: FontWeight.w900),
                       ),
                       const SizedBox(height: 24),
-                      if (kDebugMode &&
-                          screen.mp3Loader == null &&
+                      if (animatePortrait &&
                           screen.story.petType == StoryPet.rabbit)
                         PetEnvironmentIntegration(
                           pet: StoryPet.rabbit,
                           child: RabbitSpeechPortrait(
                             envelope: _envelope,
-                            positions: _player.positionStream,
-                            states: _player.playerStateStream,
+                            positions: _positions,
+                            states: _states,
                           ),
                         )
-                      else if (kDebugMode &&
-                          screen.mp3Loader == null &&
+                      else if (animatePortrait &&
                           screen.story.petType == StoryPet.dog)
                         PetEnvironmentIntegration(
                           pet: StoryPet.dog,
                           child: DogSpeechPortrait(
                             envelope: _envelope,
-                            positions: _player.positionStream,
-                            states: _player.playerStateStream,
+                            positions: _positions,
+                            states: _states,
                           ),
                         )
-                      else if (kDebugMode &&
-                          screen.mp3Loader == null &&
+                      else if (animatePortrait &&
                           screen.story.petType == StoryPet.dolphin)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -995,20 +1034,21 @@ class _RadioSessionState extends State<_RadioSession> {
                             pet: StoryPet.dolphin,
                             child: DolphinSpeechPortrait(
                               height: 288,
+                              visemes: _dolphinVisemes,
                               composeBody: (portrait) =>
                                   DolphinOriginalBody(portrait: portrait),
                               envelope: _envelope,
-                              positions: _player.positionStream,
-                              states: _player.playerStateStream,
+                              positions: _positions,
+                              states: _states,
                             ),
                           ),
                         )
-                      else if (kDebugMode && screen.mp3Loader == null)
+                      else if (animatePortrait)
                         PetSpeechPortrait(
                           pet: screen.story.petType,
                           envelope: _envelope,
-                          positions: _player.positionStream,
-                          states: _player.playerStateStream,
+                          positions: _positions,
+                          states: _states,
                         )
                       else
                         Image.asset(

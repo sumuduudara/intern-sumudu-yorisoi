@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../development/dolphin_mouth_motion.dart';
+import '../../../development/dolphin_visemes.dart';
 import '../../../development/speech_envelope.dart';
 import 'dolphin_radio_layers.dart';
 
@@ -19,10 +19,12 @@ class DolphinSpeechPortrait extends StatefulWidget {
     required this.positions,
     required this.states,
     this.layersLoader,
+    this.visemes,
     this.composeBody,
     this.height = 240,
   });
   final SpeechEnvelope? envelope;
+  final DolphinVisemes? visemes;
   final Stream<Duration> positions;
   final Stream<PlayerState> states;
   final Future<DolphinRadioLayers> Function()? layersLoader;
@@ -35,7 +37,7 @@ class DolphinSpeechPortrait extends StatefulWidget {
 }
 
 class _DolphinSpeechPortraitState extends State<DolphinSpeechPortrait>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final _mouth = DolphinMouthMotion();
   final _audioClock = Stopwatch();
   late final Ticker _ticker;
@@ -51,11 +53,10 @@ class _DolphinSpeechPortraitState extends State<DolphinSpeechPortrait>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _ticker = createTicker(_tick);
-    if (kDebugMode) {
-      _listen();
-      _load();
-    }
+    _listen();
+    _load();
   }
 
   void _listen() {
@@ -92,8 +93,9 @@ class _DolphinSpeechPortraitState extends State<DolphinSpeechPortrait>
         return;
       }
       setState(() => _layers = layers);
+      _updateMotion();
     } catch (_) {
-      // A missing debug layer keeps the approved static base and audio usable.
+      // A missing artwork layer keeps the approved static base and audio usable.
     }
   }
 
@@ -120,8 +122,10 @@ class _DolphinSpeechPortraitState extends State<DolphinSpeechPortrait>
 
   void _updateMotion() {
     _motion =
-        kDebugMode &&
-        widget.envelope != null &&
+        _layers != null &&
+        (WidgetsBinding.instance.lifecycleState == null ||
+            WidgetsBinding.instance.lifecycleState ==
+                AppLifecycleState.resumed) &&
         !MediaQuery.disableAnimationsOf(context) &&
         TickerMode.valuesOf(context).enabled;
     if (_motion && !_ticker.isActive) {
@@ -151,7 +155,7 @@ class _DolphinSpeechPortraitState extends State<DolphinSpeechPortrait>
       _position = Duration.zero;
       _audible = false;
       _mouth.reset();
-      if (kDebugMode) _listen();
+      _listen();
     }
     if (oldWidget.envelope != widget.envelope) {
       _mouth.reset();
@@ -160,7 +164,11 @@ class _DolphinSpeechPortraitState extends State<DolphinSpeechPortrait>
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _updateMotion();
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _positions?.cancel();
     _states?.cancel();
     _ticker.dispose();
@@ -176,7 +184,7 @@ class _DolphinSpeechPortraitState extends State<DolphinSpeechPortrait>
       return (1 - math.cos((phase - 4.88) / .12 * math.pi)) / 2;
     }
     if (phase >= 5 && phase < 5.05) return 1;
-    if (phase >= 5.05) {
+    if (phase >= 5.05 && phase < 5.2) {
       return (1 + math.cos((phase - 5.05) / .15 * math.pi)) / 2;
     }
     return 0;
@@ -184,13 +192,16 @@ class _DolphinSpeechPortraitState extends State<DolphinSpeechPortrait>
 
   @override
   Widget build(BuildContext context) {
-    if (!kDebugMode) {
-      return Image.asset(
-        'assets/images/story_list/pet_dolphin.png',
-        height: widget.height,
-        fit: BoxFit.contain,
-      );
-    }
+    final position =
+        _position + (_audible ? _audioClock.elapsed : Duration.zero);
+    final openness = !_audible || !_motion
+        ? 0.0
+        : widget.visemes?.opennessAt(position) ?? _mouth.openness;
+    final mouthState = openness == 0
+        ? MouthState.closed
+        : openness <= .42
+        ? MouthState.halfOpen
+        : MouthState.open;
     final seconds = _time.inMicroseconds / 1000000;
     return SizedBox(
       height: widget.height,
@@ -218,10 +229,10 @@ class _DolphinSpeechPortraitState extends State<DolphinSpeechPortrait>
                       label: 'イルカのラジオ',
                       image: true,
                       child: CustomPaint(
-                        key: ValueKey('dolphin-mouth-${_mouth.state.name}'),
+                        key: ValueKey('dolphin-mouth-${mouthState.name}'),
                         painter: DolphinRadioPainter(
                           _layers!,
-                          _mouth.openness,
+                          openness,
                           _blink,
                         ),
                       ),

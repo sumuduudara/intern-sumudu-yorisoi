@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:yorisoi/development/speech_envelope.dart';
+import 'package:yorisoi/development/dolphin_visemes.dart';
 import 'package:yorisoi/domain/emotions/emotion_analysis_result.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yorisoi/presentation/screens/pet_radio_preview_screen.dart';
@@ -44,17 +45,60 @@ void main() {
       final settings = AudioPreferences(store: MemoryAudioStore());
       await settings.setAutoPlay(true);
       final p = AutoplayAudio();
-      final sidecar = Completer<SpeechEnvelope>();
-      await open(t, p, settings, emotion: emotion, sidecar: sidecar);
+      final sidecar = Completer<void>();
+      var requested = false;
+      Future<Never> stalledMetadata() async {
+        requested = true;
+        await sidecar.future;
+        throw const FormatException('Invalid late animation metadata');
+      }
+
+      await open(
+        t,
+        p,
+        settings,
+        emotion: emotion,
+        envelopeLoader: (_) => stalledMetadata(),
+        dolphinVisemesLoader: (_) => stalledMetadata(),
+      );
+      expect(requested, isTrue);
+      expect(sidecar.isCompleted, isFalse);
       expect(p.playing, isTrue);
       await t.pump(const Duration(seconds: 16));
-      sidecar.completeError(const FormatException());
+      sidecar.complete();
       await t.pump();
       expect(p.playing, isTrue);
       expect(p.attempts, 1);
       await t.pumpWidget(const SizedBox());
     });
   }
+  testWidgets(
+    'Dolphin disposal cancels the deadline for pending phoneme timing',
+    (t) async {
+      final settings = AudioPreferences(store: MemoryAudioStore());
+      await settings.setAutoPlay(true);
+      final player = AutoplayAudio();
+      final sidecar = Completer<DolphinVisemes?>();
+      var requested = false;
+      await open(
+        t,
+        player,
+        settings,
+        emotion: EmotionCategory.calm,
+        dolphinVisemesLoader: (_) {
+          requested = true;
+          return sidecar.future;
+        },
+      );
+      expect(requested, isTrue);
+      expect(player.playing, isTrue);
+      await t.pumpWidget(const SizedBox());
+      await t.pump();
+      expect(player.calls.last, 'dispose');
+      expect(sidecar.isCompleted, isFalse);
+    },
+  );
+
   for (final scenario in ['reset', 'manual', 'replace', 'dispose']) {
     testWidgets('optimistic playing flag and late refusal: $scenario', (
       t,
@@ -193,6 +237,8 @@ Future<void> open(
   AudioPreferences settings, {
   Completer<LocalStoryAudio>? gate,
   Completer<SpeechEnvelope>? sidecar,
+  Future<SpeechEnvelope> Function(LocalStoryAudio)? envelopeLoader,
+  Future<DolphinVisemes?> Function(LocalStoryAudio)? dolphinVisemesLoader,
   int number = 1,
   EmotionCategory emotion = EmotionCategory.happy,
 }) async {
@@ -217,10 +263,13 @@ Future<void> open(
         preferences: settings,
         playerFactory: () => player,
         audioLoader: (_) => gate?.future ?? Future.value(audio),
-        envelopeLoader: (_) async {
-          if (sidecar != null) return sidecar.future;
-          throw const FormatException('No fixture sidecar');
-        },
+        dolphinVisemesLoader: dolphinVisemesLoader,
+        envelopeLoader:
+            envelopeLoader ??
+            (_) async {
+              if (sidecar != null) return sidecar.future;
+              throw const FormatException('No fixture sidecar');
+            },
       ),
     ),
   );

@@ -133,7 +133,11 @@ class VoicevoxTests(unittest.TestCase):
             root=Path(folder)
             (root/'audio.wav').write_bytes(b'RIFF'+b'x'*100)
             (root/'query.json').write_text('private local query')
-            (root/'manifest.json').write_text(json.dumps({'stories':[{'audioFile':'audio.wav','audioSha256':vox.sha(b'RIFF'+b'x'*100)}]}))
+            (root/'manifest.json').write_text(json.dumps({
+                'schemaVersion': 'yorisoi-local-story-audio-v1',
+                'status': 'draft', 'humanApproved': False, 'audioApproved': False,
+                'stories': [{'audioFile': 'audio.wav', 'audioSha256': vox.sha(b'RIFF'+b'x'*100)}],
+            }))
             server=vox.ThreadingHTTPServer(('127.0.0.1',0),vox.handler_for(root))
             worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
             try:
@@ -144,7 +148,12 @@ class VoicevoxTests(unittest.TestCase):
                     self.assertEqual(response.status,206)
                     self.assertEqual(response.read(),b'RIFF')
                     self.assertEqual(response.headers['Access-Control-Allow-Origin'],'http://localhost:8894')
-                for path,origin in [('query.json','http://localhost:8894'),('audio.wav','https://example.com')]:
+                visemes = urllib.request.Request(url+'dolphin_wav_visemes.json',
+                                                  headers={'Origin':'http://localhost:8894'})
+                with op.open(visemes) as response:
+                    self.assertEqual(json.load(response)['version'], 1)
+                for path,origin in [('query.json','http://localhost:8894'),('audio.wav','https://example.com'),
+                                    ('dolphin_wav_visemes.json','https://example.com')]:
                     with self.assertRaises(urllib.error.HTTPError):
                         op.open(urllib.request.Request(url+path,headers={'Origin':origin}))
                 (root/'audio.wav').write_bytes(b'ALTERED_AUDIO')

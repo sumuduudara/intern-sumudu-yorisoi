@@ -20,8 +20,7 @@ String dogFaceAsset(DogFace state) => switch (state) {
   DogFace.blink => 'assets/images/pets/dog_blink.png',
 };
 
-/// Only small registered facial regions are painted over the original Dog.
-/// The full-body source sprites are never switched as the base portrait.
+/// The original seated portrait remains available during loading and reduced motion.
 class DogSpeechPortrait extends StatefulWidget {
   const DogSpeechPortrait({
     super.key,
@@ -37,13 +36,98 @@ class DogSpeechPortrait extends StatefulWidget {
   State<DogSpeechPortrait> createState() => _DogSpeechPortraitState();
 }
 
-class _DogSpeechPortraitState extends State<DogSpeechPortrait> {
+class _DogSpeechPortraitState extends State<DogSpeechPortrait>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ticker;
+  final _clock = Stopwatch();
+  Duration _position = Duration.zero;
+  late final StreamSubscription<Duration> _positions;
+  late final StreamSubscription<PlayerState> _states;
+  ui.Image? _body;
+  ui.Image? _mouths;
+  bool _reduced = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduced = MediaQuery.disableAnimationsOf(context);
+    _syncTicker();
+  }
+
+  void _syncTicker() {
+    if (_clock.isRunning && !_reduced && TickerMode.valuesOf(context).enabled) {
+      if (!_ticker.isAnimating) _ticker.repeat();
+    } else {
+      _ticker.stop();
+    }
+  }
+
+  Future<ui.Image> _decode(String name) async {
+    final data = await rootBundle.load(
+      'assets/images/story_list/dog_animation/$name',
+    );
+    final codec = await ui.instantiateImageCodec(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+    );
+    try {
+      return (await codec.getNextFrame()).image;
+    } finally {
+      codec.dispose();
+    }
+  }
+
+  Future<void> _loadLoop() async {
+    ui.Image? body;
+    try {
+      body = await _decode('seated_loop.webp');
+      final mouths = await _decode('seated_mouths.png');
+      if (!mounted) {
+        mouths.dispose();
+        body.dispose();
+        return;
+      }
+      setState(() {
+        _body = body;
+        _mouths = mouths;
+      });
+    } on Exception {
+      body?.dispose();
+      // Keep the original seated Dog when a texture cannot be decoded.
+    }
+  }
+
   Map<DogFace, ui.Image> _images = const {};
 
   @override
   void initState() {
     super.initState();
+    _ticker = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 1),
+    );
+    _positions = widget.positions.listen((position) {
+      _position = position;
+      _clock.reset();
+      if (!_clock.isRunning && mounted) setState(() {});
+    });
+    _states = widget.states.listen((state) {
+      if (!mounted) return;
+      final active =
+          state.playing && state.processingState == ProcessingState.ready;
+      if (active == _clock.isRunning) return;
+      if (active) {
+        _clock.start();
+      } else {
+        _position += _clock.elapsed;
+        _clock
+          ..stop()
+          ..reset();
+      }
+      _syncTicker();
+      setState(() {});
+    });
     _loadFaces();
+    unawaited(_loadLoop());
   }
 
   Future<void> _loadFaces() async {
@@ -78,6 +162,11 @@ class _DogSpeechPortraitState extends State<DogSpeechPortrait> {
 
   @override
   void dispose() {
+    _positions.cancel();
+    _states.cancel();
+    _ticker.dispose();
+    _body?.dispose();
+    _mouths?.dispose();
     for (final image in _images.values) {
       image.dispose();
     }
@@ -85,16 +174,93 @@ class _DogSpeechPortraitState extends State<DogSpeechPortrait> {
   }
 
   @override
-  Widget build(BuildContext context) => PetSpeechPortrait(
-    pet: StoryPet.dog,
-    envelope: widget.envelope,
-    positions: widget.positions,
-    states: widget.states,
-    bodyPainter: (image, time) => DogSeatedPainter(image, time),
-    portraitClip: Clip.none,
-    animatedFacePainter: (mouth, blink, time) =>
-        DogFacePainter(_images, mouth, blink, time: time),
-  );
+  Widget build(BuildContext context) {
+    final body = _body;
+    final mouths = _mouths;
+    final envelope = widget.envelope;
+    if (!_reduced && body != null && mouths != null && envelope != null) {
+      return SizedBox(
+        height: 240,
+        child: AspectRatio(
+          aspectRatio: petPortraitSize(StoryPet.dog).aspectRatio,
+          child: AnimatedBuilder(
+            animation: _ticker,
+            builder: (context, _) {
+              final position = _position + _clock.elapsed;
+              final mouth = envelope.at(position, audible: _clock.isRunning);
+              return Semantics(
+                label: 'いぬのラジオ',
+                image: true,
+                child: CustomPaint(
+                  key: ValueKey('dog-mouth-${mouth.name}'),
+                  painter: DogLoopPainter(body, mouths, position, mouth),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+    }
+    return PetSpeechPortrait(
+      pet: StoryPet.dog,
+      envelope: widget.envelope,
+      positions: widget.positions,
+      states: widget.states,
+      bodyPainter: (image, time) => DogSeatedPainter(image, time),
+      portraitClip: Clip.none,
+      animatedFacePainter: (mouth, blink, time) =>
+          DogFacePainter(_images, mouth, blink, time: time),
+    );
+  }
+}
+
+/// Each frame carries three registered mouth patches below the nose.
+class DogLoopPainter extends CustomPainter {
+  DogLoopPainter(this.body, this.mouths, Duration position, this.mouth)
+    : frame = frameAt(position);
+
+  final ui.Image body;
+  final ui.Image mouths;
+  final int frame;
+  final MouthState mouth;
+
+  static int frameAt(Duration position) {
+    // Reverse at each end without holding the endpoint for a second frame.
+    final step =
+        position.inMicroseconds * 15 ~/ Duration.microsecondsPerSecond % 298;
+    return step < 150 ? step : 298 - step;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final column = frame % 10;
+    final row = frame ~/ 10;
+    final scale = size.height / 236;
+    final paint = Paint()..filterQuality = FilterQuality.low;
+    canvas.save();
+    canvas.translate(size.width / 2 - 115 * scale, size.height - 245 * scale);
+    canvas.scale(scale);
+    canvas.drawImageRect(
+      body,
+      Rect.fromLTWH(column * 238.0, row * 252.0, 238, 252),
+      const Rect.fromLTWH(0, 0, 238, 252),
+      paint,
+    );
+    canvas.drawImageRect(
+      mouths,
+      Rect.fromLTWH((column * 3 + mouth.index) * 84.0, row * 42.0, 84, 42),
+      const Rect.fromLTWH(70, 98, 84, 42),
+      paint,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(DogLoopPainter old) =>
+      frame != old.frame ||
+      mouth != old.mouth ||
+      body != old.body ||
+      mouths != old.mouths;
 }
 
 class DogFacePainter extends CustomPainter {

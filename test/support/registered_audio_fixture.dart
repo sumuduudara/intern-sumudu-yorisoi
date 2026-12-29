@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:yorisoi/domain/emotions/emotion_analysis_result.dart';
 import 'package:yorisoi/domain/stories/story.dart';
 import 'package:yorisoi/services/audio/story_media_loader.dart';
 
@@ -9,8 +10,18 @@ import 'fake_story_repository.dart';
 
 /// Synthetic structural MPEG fixture. Real decoding is verified in Chrome.
 class RegisteredAudioFixture {
-  RegisteredAudioFixture({int number = 1}) {
-    final data = storyFixture(number: number).toJson();
+  RegisteredAudioFixture({
+    int number = 1,
+    EmotionCategory emotion = EmotionCategory.happy,
+  }) {
+    final data = storyFixture(number: number, emotion: emotion).toJson();
+    final pet = data['petType'] as String;
+    const credits = {
+      'cat': 'VOICEVOX:ずんだもん',
+      'rabbit': 'VOICEVOX:雨晴はう',
+      'dog': 'VOICEVOX:雀松朱司',
+      'dolphin': 'VOICEVOX:白上虎太郎',
+    };
     final id = data['storyId'] as String;
     final revision = data['revision'] as int;
     final frames = 46;
@@ -35,7 +46,7 @@ class RegisteredAudioFixture {
       'phonemes': _encode({
         ...bind,
         'schemaVersion': 'yorisoi-phoneme-timeline-v1',
-        'petType': 'dog',
+        'petType': pet,
         'clock': 'gapless-decoded-pcm',
         'sampleRateHz': 24000,
         'decodedSamples': samples,
@@ -65,7 +76,7 @@ class RegisteredAudioFixture {
         'configurationSha256': config,
         'audioSha256': hash,
         'sizeBytes': bytes.length,
-        'credit': 'VOICEVOX:雀松朱司',
+        'credit': credits[pet],
         'parts': {
           for (final entry in parts.entries)
             entry.key: {

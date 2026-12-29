@@ -5,7 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:yorisoi/app/account_boundary.dart';
+import 'package:yorisoi/domain/emotions/emotion_analysis_result.dart';
 import 'package:yorisoi/presentation/screens/pet_radio_preview_screen.dart';
+import 'package:yorisoi/presentation/widgets/stories/cat_speech_portrait.dart';
+import 'package:yorisoi/presentation/widgets/stories/dog_speech_portrait.dart';
+import 'package:yorisoi/presentation/widgets/stories/dolphin_speech_portrait.dart';
+import 'package:yorisoi/presentation/widgets/stories/rabbit_speech_portrait.dart';
 import 'package:yorisoi/services/audio/preview_audio_backend.dart';
 import 'package:yorisoi/services/audio/story_media_loader.dart';
 import 'package:yorisoi/services/settings/audio_preferences.dart';
@@ -93,6 +98,8 @@ void main() {
         expect(received, [const Duration(milliseconds: 500)]);
         unawaited(subscription.cancel());
         expect(sync.single.timing, isNull);
+        final portrait = find.byType(DogSpeechPortrait);
+        expect(portrait, findsNothing);
         if (!autoplay) await press(t);
         expect(player.playing, true);
         await press(t);
@@ -107,6 +114,10 @@ void main() {
         timing.complete(radioFixture.timing());
         await t.pump();
         expect(sync.last.timing!.decodedSamples, 24576);
+        final animatedDog = t.widget<DogSpeechPortrait>(portrait);
+        expect(animatedDog.envelope, same(sync.last.timing!.envelope));
+        expect(animatedDog.positions, same(sync.first.position));
+        expect(animatedDog.states, same(sync.first.states));
         player.processingState = ProcessingState.completed;
         player.states.add(PlayerState(false, ProcessingState.completed));
         await t.pump();
@@ -124,6 +135,96 @@ void main() {
       },
     );
   }
+
+  for (final (emotion, portraitType) in [
+    (EmotionCategory.sad, CatSpeechPortrait),
+    (EmotionCategory.anxious, RabbitSpeechPortrait),
+    (EmotionCategory.happy, DogSpeechPortrait),
+    (EmotionCategory.calm, DolphinSpeechPortrait),
+  ]) {
+    testWidgets(
+      'published ${emotion.name} uses timing and honors reduced motion',
+      (t) async {
+        size(t);
+        final fixture = RegisteredAudioFixture(emotion: emotion);
+        final player = Mp3TestPlayer()..duration = runtimeDuration;
+        final sidecar = Completer<StorySpeechTiming>();
+        final reduceMotion = ValueNotifier(false);
+        addTearDown(reduceMotion.dispose);
+        await t.pumpWidget(
+          MaterialApp(
+            builder: (context, child) => ValueListenableBuilder<bool>(
+              valueListenable: reduceMotion,
+              builder: (_, reduced, _) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(disableAnimations: reduced),
+                child: child!,
+              ),
+            ),
+            home: PetRadioPreviewScreen.published(
+              story: fixture.story,
+              playerFactory: () => player,
+              preferences: AudioPreferences(store: MemoryAudioStore()),
+              mp3Loader: () async => StoryMediaPayload(
+                bytes: fixture.bytes,
+                duration: runtimeDuration,
+                credit: fixture.story.audioDelivery!.credit,
+                loadTiming: () => sidecar.future,
+              ),
+            ),
+          ),
+        );
+        await t.pump();
+        final portrait = find.byType(portraitType);
+        expect(portrait, findsNothing);
+        await press(t);
+        expect(player.playing, isTrue);
+        sidecar.complete(fixture.timing());
+        await t.pump();
+        expect(portrait, findsOneWidget);
+        if (portraitType == DolphinSpeechPortrait) {
+          expect(t.widget<DolphinSpeechPortrait>(portrait).visemes, isNotNull);
+        }
+        reduceMotion.value = true;
+        await t.pump();
+        expect(portrait, findsNothing);
+        expect(player.playing, isTrue);
+        reduceMotion.value = false;
+        await t.pump();
+        expect(portrait, findsOneWidget);
+        await t.pumpWidget(const SizedBox());
+        await t.pump();
+      },
+    );
+  }
+
+  testWidgets(
+    'invalid MP3 timing retains the static portrait and usable audio',
+    (t) async {
+      size(t);
+      final player = Mp3TestPlayer()..duration = runtimeDuration;
+      await t.pumpWidget(
+        MaterialApp(
+          home: PetRadioPreviewScreen.published(
+            story: radioFixture.story,
+            preferences: AudioPreferences(store: MemoryAudioStore()),
+            playerFactory: () => player,
+            mp3Loader: () async => media(
+              timing: () async =>
+                  throw const FormatException('test invalid timing'),
+            ),
+          ),
+        ),
+      );
+      await t.pump();
+      expect(find.byType(DogSpeechPortrait), findsNothing);
+      expect(find.text('口の動きのデータを確認できませんでした。音声は再生できます。'), findsOneWidget);
+      await press(t);
+      expect(player.playing, isTrue);
+      await t.pumpWidget(const SizedBox());
+      await t.pump();
+    },
+  );
 
   for (final error in StoryPlaybackError.values) {
     testWidgets(

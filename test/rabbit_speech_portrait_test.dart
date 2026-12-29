@@ -9,6 +9,86 @@ import 'package:yorisoi/development/speech_envelope.dart';
 import 'package:yorisoi/presentation/widgets/stories/rabbit_speech_portrait.dart';
 
 void main() {
+  test('Rabbit loop tracks position through both turns and replay', () {
+    final frames = List.generate(
+      239,
+      (i) => RabbitLoopPainter.frameAt(
+        Duration(microseconds: (i * 1000000 / 24).ceil()),
+      ),
+    );
+    expect(frames.toSet(), hasLength(120));
+    expect(frames[119], 119);
+    expect(frames.last, 0);
+    for (var i = 1; i < frames.length; i++) {
+      expect((frames[i] - frames[i - 1]).abs(), 1);
+    }
+  });
+
+  testWidgets('video Rabbit renders one face and follows seeks and pauses', (
+    tester,
+  ) async {
+    final positions = StreamController<Duration>.broadcast(sync: true);
+    final states = StreamController<PlayerState>.broadcast(sync: true);
+    addTearDown(positions.close);
+    addTearDown(states.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RabbitSpeechPortrait(
+          envelope: SpeechEnvelope(40, 1600, [
+            ...List.filled(10, 0.0),
+            ...List.filled(10, .3),
+            ...List.filled(20, .9),
+          ]),
+          positions: positions.stream,
+          states: states.stream,
+        ),
+      ),
+    );
+    final loop = find.byWidgetPredicate(
+      (w) => w is CustomPaint && w.painter is RabbitLoopPainter,
+    );
+    for (var i = 0; i < 400 && loop.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      await tester.pump();
+    }
+    RabbitLoopPainter painter() =>
+        tester.widget<CustomPaint>(loop).painter! as RabbitLoopPainter;
+    expect(loop, findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is RabbitFacePainter,
+      ),
+      findsNothing,
+    );
+    states.add(PlayerState(true, ProcessingState.ready));
+    for (final ms in [850, 450, 0]) {
+      positions.add(Duration(milliseconds: ms));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(
+        painter().mouth,
+        ms == 850
+            ? MouthState.open
+            : ms == 450
+            ? MouthState.halfOpen
+            : MouthState.closed,
+      );
+    }
+    for (final state in [
+      ProcessingState.buffering,
+      ProcessingState.ready,
+      ProcessingState.completed,
+    ]) {
+      states.add(PlayerState(true, ProcessingState.ready));
+      positions.add(const Duration(milliseconds: 900));
+      states.add(PlayerState(state == ProcessingState.buffering, state));
+      await tester.pump();
+      expect(painter().mouth, MouthState.closed);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('actual supplied sprites affect only registered facial regions', (
     tester,
   ) async {

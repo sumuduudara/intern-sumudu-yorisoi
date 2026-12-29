@@ -38,6 +38,8 @@ class _CatSpeechPortraitState extends State<CatSpeechPortrait>
   bool _audible = false;
   bool _reduceMotion = false;
   ui.Image? _source;
+  ui.Image? _loop;
+  ui.Image? _mouths;
   StreamSubscription<Duration>? _positions;
   StreamSubscription<PlayerState>? _states;
 
@@ -67,6 +69,42 @@ class _CatSpeechPortraitState extends State<CatSpeechPortrait>
       if (mounted) setState(() {});
     });
     _loadImage();
+    if (widget.animateTail) {
+      unawaited(_loadLoop());
+      unawaited(_loadLoop(mouths: true));
+    }
+  }
+
+  Future<void> _loadLoop({bool mouths = false}) async {
+    try {
+      final bytes = await rootBundle.load(
+        mouths
+            ? 'assets/images/story_list/cat_animation/seated_mouths.png'
+            : 'assets/images/story_list/cat_animation/seated_loop.webp',
+      );
+      final codec = await ui.instantiateImageCodec(
+        bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+      );
+      try {
+        final image = (await codec.getNextFrame()).image;
+        if (!mounted) {
+          image.dispose();
+          return;
+        }
+        setState(() {
+          if (mouths) {
+            _mouths = image;
+          } else {
+            _loop = image;
+          }
+        });
+      } finally {
+        codec.dispose();
+      }
+    } on Exception {
+      // Keep the original seated artwork if the animation cannot be decoded.
+      return;
+    }
   }
 
   Future<void> _loadImage() async {
@@ -100,6 +138,8 @@ class _CatSpeechPortraitState extends State<CatSpeechPortrait>
     _states?.cancel();
     _idle.dispose();
     _source?.dispose();
+    _loop?.dispose();
+    _mouths?.dispose();
     super.dispose();
   }
 
@@ -111,6 +151,26 @@ class _CatSpeechPortraitState extends State<CatSpeechPortrait>
       child: AnimatedBuilder(
         animation: _idle,
         builder: (context, _) {
+          final loop = _loop;
+          if (widget.animateTail && !_reduceMotion && loop != null) {
+            final position =
+                _position + (_audible ? _clock.elapsed : Duration.zero);
+            return Semantics(
+              label: 'ねこのラジオ',
+              image: true,
+              child: CustomPaint(
+                key: const ValueKey('cat-video-portrait'),
+                painter: CatLoopPainter(
+                  loop,
+                  position,
+                  mouths: widget.envelope == null ? null : _mouths,
+                  mouth:
+                      widget.envelope?.at(position, audible: _audible) ??
+                      MouthState.closed,
+                ),
+              ),
+            );
+          }
           final idleTime = _idle.value * 18;
           final time = idleTime % 6;
 
@@ -318,4 +378,71 @@ class CatFacePainter extends CustomPainter {
       mouth != old.mouth ||
       blink != old.blink ||
       gaze != old.gaze;
+}
+
+/// Renders one complete transparent frame from the original Cat footage.
+class CatLoopPainter extends CustomPainter {
+  CatLoopPainter(
+    this.atlas,
+    Duration position, {
+    this.mouths,
+    this.mouth = MouthState.closed,
+  }) : frame =
+           position.inMicroseconds * 15 ~/ Duration.microsecondsPerSecond % 132;
+
+  final ui.Image atlas;
+  final ui.Image? mouths;
+  final MouthState mouth;
+  final int frame;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final source = Rect.fromLTWH(
+      (frame % 12) * 256.0,
+      (frame ~/ 12) * 288.0,
+      256,
+      288,
+    );
+    // Match the original portrait height and keep the paws on its baseline.
+    // The extra transparent margin leaves room for the original head and tail motion.
+    final scale = size.height / 258;
+    final destination = Rect.fromLTWH(
+      size.width / 2 - 128 * scale,
+      size.height - 273 * scale,
+      256 * scale,
+      288 * scale,
+    );
+    canvas.drawImageRect(
+      atlas,
+      source,
+      destination,
+      Paint()..filterQuality = FilterQuality.low,
+    );
+    // Each tracked patch is transparent outside the mouth below the nose.
+    final expressions = mouths;
+    if (expressions == null) return;
+    canvas.drawImageRect(
+      expressions,
+      Rect.fromLTWH(
+        (frame % 12 * 3 + mouth.index) * 80.0,
+        (frame ~/ 12) * 32.0,
+        80,
+        32,
+      ),
+      Rect.fromLTWH(
+        destination.left + 72 * scale,
+        destination.top + 116 * scale,
+        80 * scale,
+        32 * scale,
+      ),
+      Paint()..filterQuality = FilterQuality.low,
+    );
+  }
+
+  @override
+  bool shouldRepaint(CatLoopPainter old) =>
+      old.frame != frame ||
+      old.atlas != atlas ||
+      old.mouths != mouths ||
+      old.mouth != mouth;
 }

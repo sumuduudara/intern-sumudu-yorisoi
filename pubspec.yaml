@@ -38,11 +38,16 @@ flutter:
     - assets/images/auth/
     - assets/images/pets/
     - assets/images/story_list/
+    - assets/images/story_list/dog_animation/seated_mouths.png
+    - assets/images/story_list/dog_animation/seated_loop.webp
+    - assets/images/story_list/cat_animation/seated_loop.webp
+    - assets/images/story_list/cat_animation/seated_mouths.png
     - assets/images/story_list/room_clouds/rabbit/
     - assets/images/story_list/room_clouds/dog/
     - assets/images/story_list/room_clouds/dolphin/
     - assets/images/story_list/cat_room_final/
     - assets/images/story_list/rabbit_animation/
+    # Artwork only. Development WAV timing is served from tool/ on localhost.
     - assets/images/story_list/dolphin_animation/
     - assets/images/story_list/cat_animation/walking/
     - assets/images/story_list/cat_animation/complete/
