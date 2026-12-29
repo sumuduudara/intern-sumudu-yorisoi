@@ -15,6 +15,12 @@ import 'package:yorisoi/repositories/json_story_repository.dart';
 import 'package:yorisoi/repositories/story_repository.dart';
 
 import 'support/processing_notice.dart';
+import 'published_pet_radio_test.dart'
+    show Mp3TestPlayer, media, runtimeDuration;
+
+import 'package:yorisoi/domain/stories/story_playback_request.dart';
+import 'package:yorisoi/presentation/screens/pet_radio_preview_screen.dart';
+
 import 'support/fake_story_repository.dart';
 import 'support/fake_emotion_analyzer.dart';
 
@@ -27,6 +33,7 @@ Future<void> openList(
   WidgetTester tester,
   StoryRepository repo, {
   OpenStory? open,
+  StoryListScreen Function()? screen,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -34,7 +41,9 @@ Future<void> openList(
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
     MaterialApp(
-      home: StoryListScreen(result: happy, repository: repo, openStory: open),
+      home:
+          screen?.call() ??
+          StoryListScreen(result: happy, repository: repo, openStory: open),
     ),
   );
   await tester.pump();
@@ -42,7 +51,7 @@ Future<void> openList(
 
 void main() {
   testWidgets(
-    'registered Dog media reaches the existing handoff while draft stays hidden',
+    'registered Dog media reaches Pet Radio while draft stays hidden',
     (tester) async {
       Story registered(int number, {required bool approved}) {
         final data = storyFixture(
@@ -81,13 +90,22 @@ void main() {
         });
       }
 
+      final repository = FakeStoryRepository(
+        items: [registered(1, approved: true), registered(2, approved: false)],
+      );
+      StoryPlaybackRequest? current;
+      final player = Mp3TestPlayer()..duration = runtimeDuration;
       await openList(
         tester,
-        FakeStoryRepository(
-          items: [
-            registered(1, approved: true),
-            registered(2, approved: false),
-          ],
+        repository,
+        screen: () => StoryListScreen(
+          result: happy,
+          repository: repository,
+          publishedPlayerFactory: () => player,
+          publishedMediaLoader: (request) async {
+            current = request;
+            return media();
+          },
         ),
       );
       await tester.pumpAndSettle();
@@ -95,18 +113,17 @@ void main() {
       final select = find.byKey(const ValueKey('select-happy_dog_001'));
       await tester.ensureVisible(select);
       await tester.tap(select);
-      await tester.pumpAndSettle();
-      final request = tester
-          .widget<StorySelectionHandoffScreen>(
-            find.byType(StorySelectionHandoffScreen),
-          )
-          .request;
-      expect(request.storyId, 'happy_dog_001');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(PetRadioPreviewScreen), findsOneWidget);
+      expect(current!.storyId, 'happy_dog_001');
       expect(
-        request.audioDelivery!.documentPathFor('envelope'),
+        current!.audioDelivery!.documentPathFor('envelope'),
         endsWith('/parts/envelope'),
       );
-      expect(find.text('再生画面は準備中です。音声は再生していません。'), findsOneWidget);
+      expect(player.calls, contains('verified-mp3'));
+      expect(find.text('再生画面は準備中です。音声は再生していません。'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
     },
   );
 

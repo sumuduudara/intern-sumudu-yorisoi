@@ -40,3 +40,65 @@ class Issue46BundleTest(unittest.TestCase):
             self.assertFalse(row['story']['isActive'])
             self.assertEqual(row['story']['audioStatus'], 'in_review')
             self.assertIsNone(row['story']['audioPath'])
+
+
+class Issue47ReviewServerTest(unittest.TestCase):
+    def test_loopback_serves_only_unchanged_review_media_to_allowed_origins(self):
+        import hashlib
+        from http.client import HTTPConnection
+        from http.server import ThreadingHTTPServer
+        import json
+        from threading import Thread
+        from unittest.mock import patch
+
+        from serve_mp3_review import handler
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            media = b'review media bytes'
+            digest = hashlib.sha256(media).hexdigest()
+            names = ['test.mp3', 'test.lipsync.json', 'test.envelope.json']
+            for name in names:
+                (root / name).write_bytes(media)
+            (root / 'unlisted.mp3').write_bytes(media)
+            (root / 'narrations.json').write_text(json.dumps({
+                'status': 'draft', 'humanApproved': False, 'audioApproved': False,
+            }))
+            (root / 'manifest.json').write_text(json.dumps({'stories': [{
+                'audioFile': names[0], 'audioSha256': digest,
+                'lipSync': {'path': names[1], 'sha256': digest},
+                'speechEnvelope': {'path': names[2], 'sha256': digest},
+            }]}))
+            with patch('serve_mp3_review.plan') as validate:
+                serve = handler(root, root, 8896)
+                validate.assert_called_once_with(root)
+            with ThreadingHTTPServer(('127.0.0.1', 0), serve) as server:
+                thread = Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                allowed = 'http://localhost:8896'
+
+                def fetch(path, origin=allowed, method='GET'):
+                    client = HTTPConnection(*server.server_address, timeout=5)
+                    try:
+                        client.request(method, path, headers={'Origin': origin})
+                        response = client.getresponse()
+                        return response.status, response.headers, response.read()
+                    finally:
+                        client.close()
+
+                try:
+                    code, headers, body = fetch('/test.mp3')
+                    self.assertEqual((code, body), (200, media))
+                    self.assertEqual(headers['Access-Control-Allow-Origin'], allowed)
+                    self.assertEqual(headers['Cache-Control'], 'no-store')
+                    self.assertEqual(fetch('/test.lipsync.json')[0], 200)
+                    self.assertEqual(fetch('/test.envelope.json')[0], 200)
+                    self.assertEqual(fetch('/test.mp3', 'https://example.test')[0], 403)
+                    self.assertEqual(fetch('/unlisted.mp3')[0], 404)
+                    self.assertEqual(fetch('/../test.mp3')[0], 404)
+                    self.assertEqual(fetch('/test.mp3', method='POST')[0], 501)
+                    (root / 'test.mp3').write_bytes(b'changed')
+                    self.assertEqual(fetch('/test.mp3')[0], 404)
+                finally:
+                    server.shutdown()
+                    thread.join()

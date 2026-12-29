@@ -10,6 +10,7 @@ import 'package:just_audio/just_audio.dart';
 import '../../app/account_boundary.dart';
 import '../../domain/stories/story.dart';
 import '../../development/local_story_audio.dart';
+import '../../development/local_mp3_preview.dart';
 import '../../development/speech_envelope.dart';
 import '../../domain/stories/story_draft.dart';
 import '../widgets/stories/cat_speech_portrait.dart';
@@ -23,8 +24,17 @@ import '../widgets/stories/dolphin_speech_portrait.dart';
 import '../widgets/stories/dolphin_original_body.dart';
 import '../widgets/stories/dolphin_room_view.dart';
 import '../../services/audio/preview_audio_backend.dart';
+import '../../services/audio/story_media_loader.dart';
 import '../../services/settings/audio_preferences.dart';
 import '../widgets/stories/story_list_design.dart';
+
+typedef RadioSync = ({
+  Duration duration,
+  Stream<Duration> position,
+  Stream<Duration?> durationUpdates,
+  Stream<PlayerState> states,
+  StorySpeechTiming? timing,
+});
 
 class PetRadioPreviewScreen extends StatelessWidget {
   const PetRadioPreviewScreen({
@@ -34,9 +44,36 @@ class PetRadioPreviewScreen extends StatelessWidget {
     this.playerFactory,
     this.envelopeLoader,
     this.preferences,
-  });
+  }) : mp3Loader = null,
+       published = false,
+       onSynchronization = null;
+
+  const PetRadioPreviewScreen.published({
+    super.key,
+    required this.story,
+    required this.mp3Loader,
+    this.playerFactory,
+    this.preferences,
+    this.onSynchronization,
+  }) : published = true,
+       audioLoader = null,
+       envelopeLoader = null;
+
+  const PetRadioPreviewScreen.localMp3({
+    super.key,
+    required this.story,
+    required this.mp3Loader,
+    this.playerFactory,
+    this.preferences,
+    this.onSynchronization,
+  }) : published = false,
+       audioLoader = null,
+       envelopeLoader = null;
 
   final Story story;
+  final Future<StoryMediaPayload> Function()? mp3Loader;
+  final bool published;
+  final ValueChanged<RadioSync>? onSynchronization;
   final AudioPreferences? preferences;
   final Future<LocalStoryAudio> Function(Story)? audioLoader;
   final PreviewAudioBackend Function()? playerFactory;
@@ -45,7 +82,13 @@ class PetRadioPreviewScreen extends StatelessWidget {
   // A replacement story must own a fresh player, subscriptions and load state.
   @override
   Widget build(BuildContext context) => _RadioSession(
-    key: ValueKey((story.storyId, story.revision)),
+    key: ValueKey((
+      story.storyId,
+      story.revision,
+      story.audioDelivery?.buildId,
+      published,
+      mp3Loader != null,
+    )),
     screen: this,
   );
 }
@@ -62,6 +105,11 @@ class _RadioSessionState extends State<_RadioSession> {
   PetRadioPreviewScreen get screen => widget.screen;
   late final PreviewAudioBackend _player;
   LocalStoryAudio? _audio;
+  Duration? _mp3Duration;
+  String? _mp3Credit;
+  String? _timingNotice;
+  Future<void>? _previousRelease;
+  static _RadioSessionState? _activeMp3;
   SpeechEnvelope? _envelope;
   bool _actionBusy = false;
   bool _ready = false;
@@ -84,20 +132,39 @@ class _RadioSessionState extends State<_RadioSession> {
     super.initState();
     _account = AccountLifetime.of(context);
     _account?.addListener(_endSession);
-    _player = screen.playerFactory?.call() ?? JustAudioPreviewBackend();
+    _player =
+        screen.playerFactory?.call() ??
+        JustAudioPreviewBackend(preferences: screen.preferences);
+    if (screen.mp3Loader != null) {
+      final previous = _activeMp3;
+      _activeMp3 = this;
+      if (previous != null) {
+        previous._endSession();
+        _previousRelease = previous._releaseWithPredecessor();
+      }
+    }
     final player = _player;
     if (player is PreviewAudioFailureSource) {
-      _failures = (player as PreviewAudioFailureSource).failures.listen(
-        (_) => _playbackFailed(),
-      );
+      _failures = (player as PreviewAudioFailureSource).failures.listen((_) {
+        if (_ready) _playbackFailed();
+      });
     }
-    _loadAudio();
+    if (_account?.ended == true) {
+      _endSession();
+    } else {
+      _loadAudio();
+    }
   }
 
   void _endSession() {
+    if (_leaving) return;
     _leaving = true;
     _ready = false;
     _loadGeneration++;
+    _cancelMetadata?.call();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
     // Stop immediately even when the settings binding delays disposal.
     unawaited(Future<void>.sync(_player.pause).catchError((Object _) {}));
     unawaited(_disposePlayer().catchError((Object _) {}));
@@ -113,34 +180,78 @@ class _RadioSessionState extends State<_RadioSession> {
           _error = null;
           _ready = false;
           _envelope = null;
+          _mp3Duration = null;
+          _mp3Credit = null;
+          _timingNotice = null;
           _autoPlayNotice = null;
         });
         await _player.pause();
         if (!mounted || _leaving) return;
       }
-      if (!kDebugMode) throw const FormatException('Debug only.');
-      final audio = await (screen.audioLoader ?? LocalStoryAudio.load)(
-        screen.story,
-      ).timeout(const Duration(seconds: 20));
-      if (!mounted || _leaving) return;
-      await _player.load(audio.uri).timeout(const Duration(seconds: 30));
-      if (!mounted || _leaving) return;
-      setState(() {
-        _audio = audio;
-        _ready = true;
-      });
-      if (!retry && !_initialPlaybackHandled) {
-        _initialPlaybackHandled = true;
-        unawaited(_autoPlayOnEntry(generation));
+      final loadMp3 = screen.mp3Loader;
+      if (loadMp3 != null) {
+        if (screen.published) {
+          if (!screen.story.isPublishable ||
+              screen.story.audioDelivery == null) {
+            throw const StoryPlaybackException(StoryPlaybackError.withdrawn);
+          }
+        } else if (!localMp3PreviewEnabled || screen.story.isPublishable) {
+          throw const StoryPlaybackException(StoryPlaybackError.permission);
+        }
+        await _previousRelease?.timeout(const Duration(seconds: 10));
+        if (!_live(generation)) return;
+        final payload = await loadMp3().timeout(const Duration(seconds: 20));
+        if (!_live(generation)) return;
+        final transport = _player;
+        if (transport is! VerifiedMp3Backend) {
+          throw StateError('MP3 backend required.');
+        }
+        final verified = transport as VerifiedMp3Backend;
+        final actual = await verified
+            .loadMp3(payload.bytes)
+            .timeout(const Duration(seconds: 30));
+        if (!_live(generation)) return;
+        if (actual == null ||
+            (actual - payload.duration).abs() >
+                const Duration(milliseconds: 24)) {
+          throw const StoryPlaybackException(StoryPlaybackError.invalid);
+        }
+        setState(() {
+          _mp3Duration = payload.duration;
+          _mp3Credit = payload.credit;
+          _ready = true;
+        });
+        _scheduleAutoplay(generation, retry);
+        _notifySynchronization(verified, payload.duration);
+        unawaited(_loadVerifiedTiming(payload, verified, generation));
+      } else {
+        if (!kDebugMode) throw const FormatException('Debug only.');
+        final audio = await (screen.audioLoader ?? LocalStoryAudio.load)(
+          screen.story,
+        ).timeout(const Duration(seconds: 20));
+        if (!_live(generation)) return;
+        await _player.load(audio.uri).timeout(const Duration(seconds: 30));
+        if (!_live(generation)) return;
+        setState(() {
+          _audio = audio;
+          _ready = true;
+        });
+        _scheduleAutoplay(generation, retry);
+        unawaited(_loadEnvelope(audio, generation));
       }
-      unawaited(_loadEnvelope(audio, generation));
+    } on StoryPlaybackException catch (error) {
+      if (_live(generation)) setState(() => _error = error.error.message);
     } on TimeoutException {
       if (mounted && !_leaving) {
         setState(() => _error = '音声の読み込みに時間がかかっています。接続を確認してください。');
       }
     } catch (_) {
       if (mounted && !_leaving) {
-        setState(() => _error = 'このお話の未承認ローカル音声は準備中です。');
+        setState(
+          () => _error = screen.mp3Loader == null
+              ? 'このお話の未承認ローカル音声は準備中です。'
+              : '音声を読み込めませんでした。もう一度お試しください。',
+        );
       }
     } finally {
       if (mounted && !_leaving) {
@@ -149,6 +260,70 @@ class _RadioSessionState extends State<_RadioSession> {
         _loadBusy = false;
       }
     }
+  }
+
+  bool _live(int generation) =>
+      mounted && !_leaving && generation == _loadGeneration;
+
+  void _scheduleAutoplay(int generation, bool retry) {
+    if ((screen.published || !retry) && !_initialPlaybackHandled) {
+      _initialPlaybackHandled = true;
+      unawaited(_autoPlayOnEntry(generation));
+    }
+  }
+
+  void _notifySynchronization(
+    VerifiedMp3Backend player,
+    Duration duration, [
+    StorySpeechTiming? timing,
+  ]) {
+    screen.onSynchronization?.call((
+      duration: duration,
+      position: _player.positionStream,
+      durationUpdates: player.durationStream,
+      states: _player.playerStateStream,
+      timing: timing,
+    ));
+  }
+
+  VoidCallback? _cancelMetadata;
+
+  Future<T?> _waitMetadata<T>(Future<T> source) async {
+    final cancelled = Completer<T?>();
+    final timer = Timer(
+      const Duration(seconds: 15),
+      () => cancelled.complete(null),
+    );
+    void cancel() {
+      timer.cancel();
+      if (!cancelled.isCompleted) cancelled.complete(null);
+    }
+
+    _cancelMetadata = cancel;
+    try {
+      return await Future.any<T?>([source, cancelled.future]);
+    } finally {
+      timer.cancel();
+      if (identical(_cancelMetadata, cancel)) _cancelMetadata = null;
+    }
+  }
+
+  Future<void> _loadVerifiedTiming(
+    StoryMediaPayload payload,
+    VerifiedMp3Backend player,
+    int generation,
+  ) async {
+    try {
+      final timing = await _waitMetadata(payload.loadTiming());
+      if (!_current(generation)) return;
+      if (timing != null) {
+        _notifySynchronization(player, payload.duration, timing);
+        return;
+      }
+    } catch (_) {
+      if (!_current(generation)) return;
+    }
+    setState(() => _timingNotice = '口の動きのデータを確認できませんでした。音声は再生できます。');
   }
 
   bool _current(int generation) =>
@@ -160,9 +335,9 @@ class _RadioSessionState extends State<_RadioSession> {
 
   Future<void> _loadEnvelope(LocalStoryAudio audio, int generation) async {
     try {
-      final envelope = await (screen.envelopeLoader ?? SpeechEnvelope.load)(
-        audio,
-      ).timeout(const Duration(seconds: 15));
+      final envelope = await _waitMetadata(
+        (screen.envelopeLoader ?? SpeechEnvelope.load)(audio),
+      );
       if (_current(generation) && identical(_audio, audio)) {
         setState(() => _envelope = envelope);
       }
@@ -204,6 +379,7 @@ class _RadioSessionState extends State<_RadioSession> {
 
   void _playbackFailed({String message = '音声を再生できませんでした。'}) {
     if (!mounted || _leaving) return;
+    _cancelMetadata?.call();
     setState(() {
       _ready = false;
       _error = message;
@@ -219,9 +395,10 @@ class _RadioSessionState extends State<_RadioSession> {
     if (!mounted || !_ready || _leaving) return;
     if (_autoPlayNotice != null) setState(() => _autoPlayNotice = null);
     // just_audio play() completes on pause/end; awaiting it would block pause.
+    final generation = _loadGeneration;
     unawaited(
       _player.play().catchError((Object _) {
-        _playbackFailed();
+        if (_current(generation)) _playbackFailed();
       }),
     );
   }
@@ -262,8 +439,13 @@ class _RadioSessionState extends State<_RadioSession> {
   Future<void> _disposePlayer() =>
       _playerDisposal ??= Future<void>.sync(_player.dispose);
 
-  Future<void> _goHome() async {
+  Future<void> _releaseWithPredecessor() async {
+    await Future.wait<void>([?_previousRelease, _disposePlayer()]);
+  }
+
+  Future<void> _leave({required bool home}) async {
     if (_leaving) return;
+    _cancelMetadata?.call();
     setState(() {
       _leaving = true;
       _ready = false;
@@ -278,7 +460,12 @@ class _RadioSessionState extends State<_RadioSession> {
       if (!mounted) return;
       // Login/registration and session restoration retain Home at the root.
       // Reuse it so its input and Firebase session remain untouched.
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      final navigator = Navigator.of(context);
+      if (home) {
+        navigator.popUntil((route) => route.isFirst);
+      } else if (navigator.canPop()) {
+        navigator.pop();
+      }
     } catch (_) {
       _playerDisposal = null; // Allow the user to retry teardown.
       if (!mounted) return;
@@ -298,9 +485,24 @@ class _RadioSessionState extends State<_RadioSession> {
 
   @override
   void dispose() {
+    _cancelMetadata?.call();
+    // Silence even when the navigation uses the platform back gesture.
+    if (!_leaving && _player.playing) {
+      unawaited(Future<void>.sync(_player.pause).catchError((Object _) {}));
+    }
+    _leaving = true;
+    _loadGeneration++;
+    final released = _releaseWithPredecessor().catchError((Object _) {});
+    if (identical(_activeMp3, this)) {
+      unawaited(
+        released.then((_) {
+          if (identical(_activeMp3, this)) _activeMp3 = null;
+        }),
+      );
+    }
     _account?.removeListener(_endSession);
     unawaited(_failures?.cancel());
-    unawaited(_disposePlayer().catchError((Object _) {}));
+    unawaited(released);
     super.dispose();
   }
 
@@ -315,7 +517,11 @@ class _RadioSessionState extends State<_RadioSession> {
               processing == ProcessingState.loading ||
               processing == ProcessingState.buffering);
       final completed = _ready && processing == ProcessingState.completed;
-      if (!waiting && !completed && _error == null && _autoPlayNotice == null) {
+      if (!waiting &&
+          !completed &&
+          _error == null &&
+          _autoPlayNotice == null &&
+          _timingNotice == null) {
         return const SizedBox.shrink();
       }
       return Semantics(
@@ -335,7 +541,9 @@ class _RadioSessionState extends State<_RadioSession> {
                     _autoPlayNotice ??
                     (completed
                         ? '再生が終わりました。もう一度聴けます。'
-                        : (_ready ? '音声を読み込んでいます…' : '音声を準備しています…')),
+                        : (waiting
+                              ? (_ready ? '音声を読み込んでいます…' : '音声を準備しています…')
+                              : _timingNotice ?? '')),
                 key: const Key('pet-radio-playback-status'),
                 textAlign: TextAlign.center,
                 style: storyText(13, color: storyMuted),
@@ -357,7 +565,7 @@ class _RadioSessionState extends State<_RadioSession> {
     children: [
       IconButton(
         key: const Key('pet-radio-back'),
-        onPressed: _leaving ? null : () => Navigator.of(context).pop(),
+        onPressed: _leaving ? null : () => _leave(home: false),
         icon: const Icon(Icons.arrow_back),
         color: catRoom ? catInk : null,
       ),
@@ -377,7 +585,7 @@ class _RadioSessionState extends State<_RadioSession> {
         child: IconButton(
           key: const Key('pet-radio-home'),
           tooltip: 'ホーム',
-          onPressed: _leaving ? null : _goHome,
+          onPressed: _leaving ? null : () => _leave(home: true),
           icon: const Icon(Icons.home_outlined, size: 22),
           color: catRoom ? catRose : storyPink,
         ),
@@ -396,7 +604,7 @@ class _RadioSessionState extends State<_RadioSession> {
           final duration =
               reportedDuration != null && reportedDuration > Duration.zero
               ? reportedDuration
-              : _audio?.duration ?? Duration.zero;
+              : _mp3Duration ?? _audio?.duration ?? Duration.zero;
           final max = duration.inMilliseconds.toDouble();
           return Column(
             children: [
@@ -510,19 +718,20 @@ class _RadioSessionState extends State<_RadioSession> {
           style: storyText(compact ? 18 : 20, weight: FontWeight.w700),
         ),
         SizedBox(height: compact ? 4 : 8),
-        Text(
-          'ローカル音声テスト（未承認・公開不可）',
-          style: storyText(compact ? 11 : 12, color: storyMuted),
-        ),
+        if (!screen.published)
+          Text(
+            'ローカル音声テスト（未承認・公開不可）',
+            style: storyText(compact ? 11 : 12, color: storyMuted),
+          ),
         Text(
           '事前収録のお話です（生配信ではありません）',
           key: const Key('pet-radio-prerecorded'),
           textAlign: TextAlign.center,
           style: storyText(11, color: storyMuted),
         ),
-        if (_audio != null)
+        if (_mp3Credit != null || _audio != null)
           Text(
-            _audio!.credit,
+            _mp3Credit ?? _audio!.credit,
             style: storyText(compact ? 11 : 12, color: storyMuted),
           ),
         SizedBox(
@@ -628,22 +837,23 @@ class _RadioSessionState extends State<_RadioSession> {
           padding: EdgeInsets.symmetric(vertical: 3),
           child: Column(
             children: [
-              Text(
-                'ローカル音声テスト（未承認・公開不可）',
-                textAlign: TextAlign.center,
-                style: storyText(compact ? 11 : 12, color: catMuted),
-              ),
+              if (!screen.published)
+                Text(
+                  'ローカル音声テスト（未承認・公開不可）',
+                  textAlign: TextAlign.center,
+                  style: storyText(compact ? 11 : 12, color: catMuted),
+                ),
               Text(
                 '事前収録のお話です（生配信ではありません）',
                 key: const Key('pet-radio-prerecorded'),
                 textAlign: TextAlign.center,
                 style: storyText(11, color: catMuted),
               ),
-              if (_audio != null)
+              if (_mp3Credit != null || _audio != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 5),
                   child: Text(
-                    _audio!.credit,
+                    _mp3Credit ?? _audio!.credit,
                     textAlign: TextAlign.center,
                     style: storyText(compact ? 11 : 12, color: catMuted),
                   ),
@@ -678,7 +888,8 @@ class _RadioSessionState extends State<_RadioSession> {
   Widget build(BuildContext context) {
     final design = StoryPetDesign.forPet(screen.story.petType);
 
-    if (kDebugMode && screen.story.petType == StoryPet.cat) {
+    if ((kDebugMode || screen.mp3Loader != null) &&
+        screen.story.petType == StoryPet.cat) {
       return TickerMode(
         enabled: !_leaving && _error == null,
         child: Scaffold(
@@ -699,12 +910,14 @@ class _RadioSessionState extends State<_RadioSession> {
                   walkingEnabled: false,
                   envelope: _envelope,
                   positions: _player.positionStream,
-                  portrait: CatSpeechPortrait(
-                    animateTail: true,
-                    envelope: _envelope,
-                    positions: _player.positionStream,
-                    states: _player.playerStateStream,
-                  ),
+                  portrait: screen.mp3Loader != null
+                      ? Image.asset(design.artwork, fit: BoxFit.contain)
+                      : CatSpeechPortrait(
+                          animateTail: true,
+                          envelope: _envelope,
+                          positions: _player.positionStream,
+                          states: _player.playerStateStream,
+                        ),
                   controls: _catAudioControls(
                     compact: MediaQuery.sizeOf(context).height < 800,
                   ),
@@ -751,7 +964,9 @@ class _RadioSessionState extends State<_RadioSession> {
                         style: storyText(26, weight: FontWeight.w900),
                       ),
                       const SizedBox(height: 24),
-                      if (kDebugMode && screen.story.petType == StoryPet.rabbit)
+                      if (kDebugMode &&
+                          screen.mp3Loader == null &&
+                          screen.story.petType == StoryPet.rabbit)
                         PetEnvironmentIntegration(
                           pet: StoryPet.rabbit,
                           child: RabbitSpeechPortrait(
@@ -761,6 +976,7 @@ class _RadioSessionState extends State<_RadioSession> {
                           ),
                         )
                       else if (kDebugMode &&
+                          screen.mp3Loader == null &&
                           screen.story.petType == StoryPet.dog)
                         PetEnvironmentIntegration(
                           pet: StoryPet.dog,
@@ -771,6 +987,7 @@ class _RadioSessionState extends State<_RadioSession> {
                           ),
                         )
                       else if (kDebugMode &&
+                          screen.mp3Loader == null &&
                           screen.story.petType == StoryPet.dolphin)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -786,7 +1003,7 @@ class _RadioSessionState extends State<_RadioSession> {
                             ),
                           ),
                         )
-                      else if (kDebugMode)
+                      else if (kDebugMode && screen.mp3Loader == null)
                         PetSpeechPortrait(
                           pet: screen.story.petType,
                           envelope: _envelope,

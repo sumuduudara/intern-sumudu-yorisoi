@@ -87,7 +87,7 @@ class StoryAudioDelivery {
         'configurationSha256': configuration,
         'sizeBytes': size,
         'credit': credit,
-        'parts': Map.unmodifiable(checked),
+        'parts': Map<String, Map<String, Object?>>.unmodifiable(checked),
       }),
     );
   }
@@ -95,6 +95,16 @@ class StoryAudioDelivery {
   String documentPathFor(String part) {
     if (!partNames.contains(part)) throw ArgumentError.value(part, 'part');
     return 'storyCandidates/$buildId/parts/$part';
+  }
+
+  ({String sha256, int sizeBytes}) part(String name) {
+    if (!partNames.contains(name)) throw ArgumentError.value(name, 'name');
+    final parts = _data['parts'] as Map<String, Map<String, Object?>>;
+    final value = parts[name]!;
+    return (
+      sha256: value['sha256'] as String,
+      sizeBytes: value['sizeBytes'] as int,
+    );
   }
 
   Map<String, Object?> toJson() => _data;

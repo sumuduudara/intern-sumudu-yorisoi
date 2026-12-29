@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import '../../services/settings/audio_preferences.dart';
+import '../../services/audio/story_media_loader.dart';
+import '../../services/audio/preview_audio_backend.dart';
+import '../../development/local_mp3_preview.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -33,11 +36,16 @@ class StoryListScreen extends StatefulWidget {
     this.repository,
     this.openStory,
     this.previewLoader,
+    this.publishedMediaLoader,
+    this.publishedPlayerFactory,
   });
   final EmotionAnalysisResult result;
   final StoryRepository? repository;
   final OpenStory? openStory;
+  final PreviewAudioBackend Function()? publishedPlayerFactory;
   final Future<List<StoryPreview>> Function(String emotion)? previewLoader;
+  final Future<StoryMediaPayload> Function(StoryPlaybackRequest)?
+  publishedMediaLoader;
 
   @override
   State<StoryListScreen> createState() => _StoryListScreenState();
@@ -47,7 +55,8 @@ class _StoryListScreenState extends State<StoryListScreen> {
   late final StoryListController _controller;
   bool get _voicePreview =>
       kDebugMode &&
-      (const bool.fromEnvironment('YORISOI_VOICE_PREVIEW') ||
+      (localMp3PreviewEnabled ||
+          const bool.fromEnvironment('YORISOI_VOICE_PREVIEW') ||
           widget.previewLoader != null);
 
   AudioPlayer? _previewPlayer;
@@ -92,9 +101,12 @@ class _StoryListScreenState extends State<StoryListScreen> {
       _previews = [];
     });
     try {
-      final items = await (widget.previewLoader ?? loadPreviewStories)(
-        widget.result.main.englishKey,
-      ).timeout(const Duration(seconds: 20));
+      final items =
+          await (widget.previewLoader ??
+                  (localMp3PreviewEnabled
+                      ? loadLocalMp3Stories
+                      : loadPreviewStories))(widget.result.main.englishKey)
+              .timeout(const Duration(seconds: 20));
       if (!mounted) return;
       setState(() {
         _previews = items;
@@ -105,7 +117,8 @@ class _StoryListScreenState extends State<StoryListScreen> {
       if (!mounted) return;
       setState(() {
         _previewLoading = false;
-        _previewError = 'ローカル音声サーバー（8895）と原稿の版を確認し、再試行してください。';
+        _previewError =
+            'ローカル音声サーバー（${localMp3PreviewEnabled ? 8897 : 8895}）と原稿の版を確認し、再試行してください。';
       });
     } finally {
       _previewRequestActive = false;
@@ -155,7 +168,13 @@ class _StoryListScreenState extends State<StoryListScreen> {
               name: '/local-draft-radio',
               arguments: {'storyId': story.storyId, 'revision': story.revision},
             ),
-            builder: (_) => PetRadioPreviewScreen(story: story),
+            builder: (_) => localMp3PreviewEnabled
+                ? PetRadioPreviewScreen.localMp3(
+                    story: story,
+                    playerFactory: widget.publishedPlayerFactory,
+                    mp3Loader: () => loadLocalMp3(story),
+                  )
+                : PetRadioPreviewScreen(story: story),
           ),
         );
       } catch (_) {
@@ -186,10 +205,22 @@ class _StoryListScreenState extends State<StoryListScreen> {
         await Navigator.of(context).push<void>(
           MaterialPageRoute(
             settings: RouteSettings(
-              name: '/story-selection',
+              name: request.audioDelivery == null
+                  ? '/story-selection'
+                  : '/pet-radio',
               arguments: request,
             ),
-            builder: (_) => StorySelectionHandoffScreen(request: request),
+            builder: (_) => request.audioDelivery == null
+                ? StorySelectionHandoffScreen(request: request)
+                : PetRadioPreviewScreen.published(
+                    story: story,
+                    playerFactory: widget.publishedPlayerFactory,
+                    mp3Loader: () =>
+                        (widget.publishedMediaLoader ??
+                        PublishedStoryMediaLoader.firebase(
+                          FirebaseFirestore.instance,
+                        ).load)(request),
+                  ),
           ),
         );
       }
